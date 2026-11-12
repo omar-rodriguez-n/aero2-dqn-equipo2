@@ -237,6 +237,10 @@ El empuje total por sentido se recupera con error de 2 %; `g0`, `g1` y `rinv` no
 
 El empuje cuadrático también cambia la identificación: la pendiente a 8 V es varias veces la de 3 V. La regla lineal de `calibrar_senales` elegía una escala con la que E2 activaba el paro de 50° en el gemelo. La regla nueva usa el ángulo medido con 3 V y la curva del rotor para predecir el nivel más alto de E2 (máximo 28°) y el sobrepaso de E1 (máximo 40°).
 
+## Bloque suelto de la red para Simulink
+
+`python python/exportar_bloque.py` escribe cada red como una función de MATLAB con los pesos adentro (`matlab/bloque_red/red_dqn_15V.m` y `red_dqn_24V.m`). `crear_bloque_red` las convierte en bloques de Simulink (`bloque_red_dqn.slx`) que entran con las cuentas del encoder y la referencia en grados y salen con los dos voltajes; incluyen el paro a 50° y deciden cada 50 ms con un reloj interno. Sirven para pegarlos en cualquier modelo que ya corra en el Aero, sin el resto del repositorio. `probar_red` comprueba que la función da el mismo voltaje que el gemelo en 800 pasos (diferencia de 0 V). Los pasos están en `matlab/bloque_red/LEEME.md`.
+
 ## Primera prueba en el Aero real
 
 {: .seguridad }
