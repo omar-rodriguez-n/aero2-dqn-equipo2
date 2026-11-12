@@ -72,6 +72,7 @@ Con el gemelo digital (no necesita MATLAB ni el laboratorio):
 | G4. Verificación cruzada | En MATLAB: `verificar_gemelo`; luego `python python/evaluar_gemelo.py figura_verificacion` | Tabla PASA / FALLA y `gemelo_verificacion.png` |
 | G5. Recalibrar con el laboratorio | `python python/recalibrar_gemelo.py datos` y repetir G2 a G4 | `config/gemelo_aero2.json` actualizado, `gemelo_recal_*.png` |
 | G5b. Bloque suelto de la red | `python python/exportar_bloque.py`; en MATLAB, dentro de `matlab/bloque_red`: `crear_bloque_red` | `red_dqn_*.m` y `bloque_red_dqn.slx` para pegar en cualquier modelo |
+| Todo desde MATLAB | `entrenar_gemelo` (entrena en Python las dos redes, elige la mejor semilla, exporta y arma los bloques); `entrenar_gemelo([])` solo exporta lo ya entrenado | Lo mismo que G2 y G5b con un comando |
 | G6. Desplegar | `agente_desplegar = 'gemelo_15V'; modelo_despliegue = 'gemelo'; preparar_despliegue` | `simulink/*.slx` con el agente del gemelo |
 
 `ejecutar_todo.m` encadena los pasos 1, 4, 5, 6, 7 y 8 (en Python, salvo que se defina `usar_python = false` antes). `actualizar_resultados.m` repite solo lo que depende del agente con aleatorización: lo reentrena, corre el estudio comparativo, la simulación y la robustez, y deja la salida de la consola en `resultados/bitacora_<fecha>.txt`.

@@ -335,11 +335,29 @@ def modo_entrenar(nombre, semillas):
         print(f'RESULTADO semilla={s} Jval={J:.3f} tiempo={t:.1f}', flush=True)
 
 
+def seleccionar(nombre, semillas=(1, 2, 3)):
+    import shutil
+    from scipy.io import loadmat
+    res = os.path.join(RAIZ, 'resultados')
+    cand = []
+    for sm in semillas:
+        f = os.path.join(res, f'agente_{nombre}_s{sm}.mat')
+        if os.path.exists(f):
+            cand.append((float(loadmat(f, squeeze_me=True)['Jval']), sm, f))
+            print(f'  {nombre} s{sm}: J_val {cand[-1][0]:.1f}')
+    J, sm, f = min(cand)
+    shutil.copyfile(f, os.path.join(res, f'agente_{nombre}.mat'))
+    print(f'Agente principal {nombre}: semilla {sm}, J_val {J:.1f}')
+
+
 if __name__ == '__main__':
     if len(sys.argv) >= 3 and sys.argv[1] == 'entrenar':
         modo_entrenar(sys.argv[2], sys.argv[3:])
+        seleccionar(sys.argv[2])
+    elif len(sys.argv) >= 3 and sys.argv[1] == 'seleccionar':
+        seleccionar(sys.argv[2])
     elif len(sys.argv) >= 2 and sys.argv[1] == 'info':
         modo_info()
     else:
-        print('Uso: python aero2_gemelo.py info | entrenar gemelo_15V [semillas...]')
+        print('Uso: python aero2_gemelo.py info | entrenar gemelo_15V [semillas...] | seleccionar gemelo_15V')
         sys.exit(1)
