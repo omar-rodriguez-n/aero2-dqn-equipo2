@@ -290,8 +290,8 @@ def figura_entrenamiento():
             k = np.where(T[:, 0] == float(a['pol'].episodio))[0]
             if len(k):
                 ax[1, j].semilogy(T[k[0], 0], T[k[0], 3], '*', color=COL['medido'], ms=13)
-        ax[0, j].set_title(f'Agente {nombre.replace("_", " ")}: recompensa promedio (25 episodios)'); ax[0, j].legend(fontsize=8)
-        ax[1, j].set_title('J_val medio en 7 plantas (estrella: punto elegido; huecos: algun paro)'); ax[1, j].set_xlabel('Episodio')
+        ax[0, j].set_title(f'Agente {nombre.replace("_", " ")}: recompensa promedio (25 episodios)', fontsize=10); ax[0, j].legend(fontsize=8)
+        ax[1, j].set_title('J_val medio en 11 plantas (estrella: punto elegido; hueco: algun paro)', fontsize=10); ax[1, j].set_xlabel('Episodio')
     ax[0, 0].set_ylabel('Recompensa'); ax[1, 0].set_ylabel('J_val')
     guardar(fig, 'gemelo_entrenamiento.png')
 

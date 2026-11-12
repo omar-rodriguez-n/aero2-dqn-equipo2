@@ -143,10 +143,12 @@ El bloque de QUARC (`ctrl_dqn_bloque.m`) ahora siempre arma las cinco observacio
 
 ## Agentes entrenados
 
-Se entrenan dos agentes, cada uno con tres semillas, y se elige el mejor punto de control por $$J_{val}$$ sobre la planta nominal y seis plantas sorteadas:
+Se entrenan dos agentes, cada uno con tres semillas de 1200 episodios (≈ 5 min por semilla). Cada 25 episodios se evalúan la red en línea y su promedio de Polyak sobre la planta nominal y diez plantas sorteadas, y se guarda el punto de control con menor $$J_{val}$$ medio:
 
-- `agente_gemelo_15V.mat`: saturación de 15 V, para las primeras pruebas.
-- `agente_gemelo_24V.mat`: saturación de 24 V, para la prueba final.
+| Agente | Uso | Semilla y episodio elegidos | $$J_{val}$$ medio en 11 plantas |
+| --- | --- | --- | --- |
+| `agente_gemelo_15V.mat` | Saturación de 15 V, primeras pruebas | semilla 2, episodio 900 | 214.8 (las otras semillas: 222.0 y 223.8) |
+| `agente_gemelo_24V.mat` | Saturación de 24 V, prueba final | semilla 1, episodio 750 | 205.7 (las otras: 239.3 y 267.9) |
 
 ![Curvas de entrenamiento](../assets/img/gemelo_entrenamiento.png)
 
@@ -158,7 +160,15 @@ Se entrenan dos agentes, cada uno con tres semillas, y se elige el mejor punto d
 ![Seguimiento con 24 V](../assets/img/gemelo_seguimiento_24V.png)
 ![Perturbación de par con 15 V](../assets/img/gemelo_perturbacion_par_15V.png)
 
-RESULTADOS_COMPARACION
+Lectura de la tabla, con el gemelo nominal:
+
+- **El RE+I sigue mejor la referencia.** En seguimiento su IAE es 15 a 17 % menor (108.5 contra 127.4 con 15 V; 101.6 contra 123.0 con 24 V), su error estacionario es de 0.2° a 0.4° contra 0.5° del DQN, y rechaza las perturbaciones con 40 a 60 % menos IAE.
+- **El DQN sobrepasa menos y gasta menos.** Sobrepaso de 18 a 21 % contra 26 a 28 %; esfuerzo de control 23 % menor con 15 V y 70 % menor con 24 V.
+- **El DQN cuida los motores.** La corriente RMS estimada por motor es 0.45 A con 15 V y 0.37 A con 24 V. El RE+I pide 0.59 A con 15 V y 1.07 A con 24 V, el doble de los 0.5 A continuos del amplificador: su ganancia de velocidad (106 V s/rad) convierte cada cuenta del encoder en un salto de 4.6 V y con 24 V conmuta de tope a tope.
+- **Los agentes anteriores no sirven para el Aero 2.** Entrenados con el Cuadro 3, en el gemelo quedan con 1.4° a 1.6° de error y 45 a 60 % de sobrepaso con 15 V, y con 24 V oscilan sin asentarse (10° de error, 185 % de sobrepaso). No hay que desplegarlos con 24 V.
+
+{: .nota }
+La corriente es una estimación con el modelo del sensor ajustado en estado estable; sirve para comparar controladores, no como valor exacto. En la planta real se mide con la gráfica `Corriente_motores`.
 
 ### Robustez de ±2 %
 
@@ -176,7 +186,12 @@ Variación de ±2 % en $$J_p$$, $$D_p$$, $$K_{sp}$$ y el coeficiente de empuje (
 
 ![Plantas no vistas](../assets/img/gemelo_rob_plantas.png)
 
-RESULTADOS_ROBUSTEZ
+- **±2 %**: el IAE del DQN cambia entre −2.3 % y +4.0 % con 15 V y entre −5.9 % y +2.2 % con 24 V; el del RE+I, entre −2.1 % y +2.7 %. Ninguno de los dos activa el paro. El peor error estacionario del DQN sube a 1.4° (15 V) y 2.0° (24 V).
+- **Plantas no vistas con 15 V**: el RE+I es mejor en mediana (55 contra 69) y en el peor caso (73 contra 83).
+- **Plantas no vistas con 24 V**: las medianas son parecidas (67 contra 64), pero la cola del DQN es más corta: percentil 90 de 77 contra 97 y peor caso de 88 contra 102. Con rangos 30 % más anchos la diferencia crece (peor caso 91 contra 137).
+- Ni el DQN del gemelo ni el RE+I activan el paro en ninguna corrida. Los agentes anteriores sí, con 24 V.
+
+En resumen: con el gemelo sin calibrar, el DQN es un controlador seguro y suave pero menos preciso que el RE+I. La diferencia de precisión debería reducirse al recalibrar, porque los rangos de aleatorización se estrechan y el agente deja de entrenar para plantas que no existen.
 
 ## Recalibrar con los datos del laboratorio
 
