@@ -91,6 +91,24 @@ def muestrear_planta(pnom, dr, rng):
     return p
 
 
+def perfil_episodio(c, r, N):
+    ref = np.zeros(N + 1)
+    k = 0
+    v = (2 * r.random() - 1) * c['refmax']
+    while k <= N:
+        L = math.floor((c['retencion'][0] + r.random() * (c['retencion'][1] - c['retencion'][0])) / c['Ts'])
+        ref[k:min(k + L, N + 1)] = v
+        k += L
+        v = (2 * r.random() - 1) * c['refmax']
+    td = np.zeros(N + 1)
+    if r.random() < c['pdist']:
+        k0 = int(r.integers(0, N))
+        L = math.floor((1 + 7 * r.random()) / c['Ts'])
+        td[k0:min(k0 + L, N + 1)] = (2 * r.random() - 1) * c['tdmax']
+    th0 = (2 * r.random() - 1) * c['th0max']
+    return ref, td, th0
+
+
 class Entorno:
     def __init__(self, cfg, pnom, rng):
         self.c = cfg; self.pn = pnom; self.rng = rng
@@ -99,21 +117,7 @@ class Entorno:
     def reset(self):
         c, r = self.c, self.rng
         p = muestrear_planta(self.pn, c['dr'], r)
-        N = self.N
-        ref = np.zeros(N + 1)
-        k = 0
-        v = (2 * r.random() - 1) * c['refmax']
-        while k <= N:
-            L = math.floor((c['retencion'][0] + r.random() * (c['retencion'][1] - c['retencion'][0])) / c['Ts'])
-            ref[k:min(k + L, N + 1)] = v
-            k += L
-            v = (2 * r.random() - 1) * c['refmax']
-        td = np.zeros(N + 1)
-        if r.random() < c['pdist']:
-            k0 = int(r.integers(0, N))
-            L = math.floor((1 + 7 * r.random()) / c['Ts'])
-            td[k0:min(k0 + L, N + 1)] = (2 * r.random() - 1) * c['tdmax']
-        th0 = (2 * r.random() - 1) * c['th0max']
+        ref, td, th0 = perfil_episodio(c, r, self.N)
         u0 = (2 * r.random() - 1) * c['u0frac'] * p['Vmax'] if c['modo'] == 'incremental' else 0.0
         self.p, self.ref, self.td = p, ref, td
         self.x = [th0, 0.0, par_rotor(u0, p)]
@@ -149,6 +153,22 @@ def politica(pol, o):
     return int(np.argmax(pol['W3'] @ h + pol['b3']))
 
 
+def paso_control(ctrl, thm, west, refk, u, z, Ts):
+    if ctrl['tipo'] == 'dqn':
+        pol = ctrl['pol']
+        a = politica(pol, observacion(pol, refk - thm, west, refk, u, z))
+        u = u + pol['A'][a] if pol['modo'] == 'incremental' else pol['A'][a]
+        u = min(max(u, -ctrl['Vsat']), ctrl['Vsat'])
+    else:
+        K = ctrl['K']
+        v = -(K[0] * (thm - refk) + K[1] * west + K[2] * z)
+        dz = (refk - thm) * Ts; dU = -K[2] * dz
+        if not ((v > ctrl['Vsat'] and dU > 0) or (v < -ctrl['Vsat'] and dU < 0)):
+            z += dz
+        u = min(max(v, -ctrl['Vsat']), ctrl['Vsat'])
+    return u, z
+
+
 def simular_lazo(ctrl, p, esc, Ts, thlim=60 * D2R):
     ref, td, dv = esc['ref'], esc['td'], esc['dv']
     N = len(ref) - 1
@@ -158,18 +178,7 @@ def simular_lazo(ctrl, p, esc, Ts, thlim=60 * D2R):
     TH = np.zeros(N + 1); U = np.zeros(N + 1); TH[0] = x0; U[0] = u
     n = N + 1
     for k in range(N):
-        if ctrl['tipo'] == 'dqn':
-            pol = ctrl['pol']
-            a = politica(pol, observacion(pol, ref[k] - thm, west, ref[k], u, z))
-            u = u + pol['A'][a] if pol['modo'] == 'incremental' else pol['A'][a]
-            u = min(max(u, -ctrl['Vsat']), ctrl['Vsat'])
-        else:
-            K = ctrl['K']
-            v = -(K[0] * (thm - ref[k]) + K[1] * west + K[2] * z)
-            dz = (ref[k] - thm) * Ts; dU = -K[2] * dz
-            if not ((v > ctrl['Vsat'] and dU > 0) or (v < -ctrl['Vsat'] and dU < 0)):
-                z += dz
-            u = min(max(v, -ctrl['Vsat']), ctrl['Vsat'])
+        u, z = paso_control(ctrl, thm, west, ref[k], u, z, Ts)
         ua = uant if p['retardo'] > 0 else u
         uant = u
         x = paso(x, ua + dv[k], td[k], p, Ts)
@@ -239,7 +248,7 @@ class Red:
         P = self.P
         return dict(W1=P[0].T.copy(), b1=P[1].copy(), W2=P[2].T.copy(), b2=P[3].copy(), W3=P[4].T.copy(), b3=P[5].copy(),
                     modo=cfg['modo'], A=np.asarray(cfg['A'], float), thn=float(cfg['thn']), wn=float(cfg['wn']), zn=float(cfg['zn']),
-                    Vmax=float(cfg['Vmax']), Ts=float(cfg['Ts']), episodio=float(episodio))
+                    Vmax=float(cfg['Vmax']), Vsat=float(cfg.get('Vsat', cfg['Vmax'])), Ts=float(cfg['Ts']), episodio=float(episodio))
 
 
 def flotante(o):
@@ -256,15 +265,16 @@ def flotante(o):
     return o
 
 
-def plantas_validacion(pnom, cfg, n=4, semilla=2024):
+def plantas_validacion(pnom, cfg, n=4, semilla=2024, muestrear=None):
     if not cfg['dr']['activa']:
         return [pnom]
     rv = np.random.default_rng(semilla)
-    return [pnom] + [muestrear_planta(pnom, cfg['dr'], rv) for _ in range(n)]
+    muestrear = muestrear or muestrear_planta
+    return [pnom] + [muestrear(pnom, cfg['dr'], rv) for _ in range(n)]
 
 
-def evaluar_pol(pol, pnom, esc, Ts):
-    th, u = simular_lazo(dict(tipo='dqn', pol=pol, Vsat=pnom['Vmax']), pnom, esc, Ts)
+def evaluar_pol(pol, pnom, esc, Ts, simular=None, Vsat=None):
+    th, u = (simular or simular_lazo)(dict(tipo='dqn', pol=pol, Vsat=Vsat or pnom['Vmax']), pnom, esc, Ts)
     m = metricas(th, u, esc['ref'], Ts)
     return m, m['IAE'] + 20 * m['essmax'] + 1e6 * (not m['completo'])
 
@@ -273,7 +283,8 @@ def entrenar(d, semilla, episodios=None, guardar=True, eco=True):
     cfg, pnom = d['cfg'], d['pnom']
     episodios = int(episodios or cfg['episodios'])
     rng = np.random.default_rng(semilla)
-    env = Entorno(cfg, pnom, rng)
+    Ent = d.get('Entorno', Entorno); sim = d.get('simular'); mues = d.get('muestrear'); Vs = cfg.get('Vsat')
+    env = Ent(cfg, pnom, rng)
     nobs = len(env.reset()); A = cfg['A']; na = len(A)
     tam = [nobs] + [int(c) for c in np.atleast_1d(cfg['capas'])] + [na]
     red = Red(tam, rng); obj = Red(tam, rng); obj.copiar(red)
@@ -282,12 +293,14 @@ def entrenar(d, semilla, episodios=None, guardar=True, eco=True):
     nb = ptr = pasos = 0
     eps = cfg['eps0']
     val = d['escenarios']['validacion']
-    plantas_val = plantas_validacion(pnom, cfg)
+    plantas_val = plantas_validacion(pnom, cfg, int(cfg.get('nval', 4)), 2024, mues)
     curva = dict(episodio=[], recompensa=[], promedio=[], pasos=[], evaluacion=[])
     tabla = []; mejor = (math.inf, None, 0)
     t0 = time.time()
+    nupd = int(cfg.get('nupd', 1)); lrfin = float(cfg.get('lrfin', cfg['lr']))
     for ep in range(1, episodios + 1):
         s = env.reset(); R = 0.0; k = 0
+        lr = cfg['lr'] + (lrfin - cfg['lr']) * (ep - 1) / max(episodios - 1, 1)
         for k in range(1, env.N + 1):
             a = int(rng.integers(na)) if rng.random() < eps else int(np.argmax(red.fwd(s[None])[0]))
             s2, r, fin = env.step(A[a])
@@ -297,12 +310,13 @@ def entrenar(d, semilla, episodios=None, guardar=True, eco=True):
             if eps > cfg['epsmin']:
                 eps *= 1 - cfg['epsdecay']
             if nb >= cfg['warm']:
-                idx = rng.integers(0, nb, B)
-                q2 = obj.fwd(S2[idx])
-                a2 = np.argmax(red.fwd(S2[idx]), 1)
-                y = Rr[idx] + cfg['gamma'] * (1 - Dd[idx]) * q2[np.arange(B), a2]
-                red.entrenar(S[idx], Aa[idx], y, cfg['lr'], cfg['gth'], cfg['l2'])
-                obj.copiar(red, cfg['tau'])
+                for _ in range(nupd):
+                    idx = rng.integers(0, nb, B)
+                    q2 = obj.fwd(S2[idx])
+                    a2 = np.argmax(red.fwd(S2[idx]), 1)
+                    y = Rr[idx] + cfg['gamma'] * (1 - Dd[idx]) * q2[np.arange(B), a2]
+                    red.entrenar(S[idx], Aa[idx], y, lr, cfg['gth'], cfg['l2'])
+                    obj.copiar(red, cfg['tau'])
             if fin:
                 break
         curva['episodio'].append(ep); curva['recompensa'].append(R); curva['pasos'].append(k)
@@ -310,13 +324,13 @@ def entrenar(d, semilla, episodios=None, guardar=True, eco=True):
         ev = math.nan
         if ep % int(cfg['evalcada']) == 0 or ep == episodios:
             pol = red.pol(cfg, ep)
-            m, J = evaluar_pol(pol, pnom, val, cfg['Ts'])
+            m, J = evaluar_pol(pol, pnom, val, cfg['Ts'], sim, Vs)
             if len(plantas_val) > 1:
-                J = float(np.mean([J] + [evaluar_pol(pol, pv, val, cfg['Ts'])[1] for pv in plantas_val[1:]]))
+                J = float(np.mean([J] + [evaluar_pol(pol, pv, val, cfg['Ts'], sim, Vs)[1] for pv in plantas_val[1:]]))
             tabla.append([ep, m['IAE'], m['essmax'], J])
             if J < mejor[0]:
                 mejor = (J, pol, ep)
-            envg = Entorno(cfg, pnom, np.random.default_rng(1000)); sg = envg.reset(); ev = 0.0
+            envg = Ent(cfg, pnom, np.random.default_rng(1000)); sg = envg.reset(); ev = 0.0
             for _ in range(envg.N):
                 sg, rg, fg = envg.step(A[int(np.argmax(red.fwd(sg[None])[0]))]); ev += rg
                 if fg:
@@ -343,6 +357,9 @@ def _trabajo(args):
 
 def modo_entrenar(archivo):
     d = cargar_json(archivo)
+    if d['pnom'].get('tipo') == 'gemelo':
+        import aero2_gemelo
+        aero2_gemelo.preparar(d)
     sem = d['semillas']
     if len(sem) == 1:
         res = [entrenar(d, sem[0])]
