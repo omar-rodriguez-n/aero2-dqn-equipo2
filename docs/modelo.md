@@ -9,6 +9,9 @@ nav_order: 3
 1. TOC
 {:toc}
 
+{: .importante }
+Esta página describe el modelo del Cuadro 3 con el que empezó el proyecto. Desde el 12 de noviembre el entrenamiento usa el [gemelo digital propio](gemelo), que modela cada rotor por separado, el empuje cuadrático y la fluctuación del empuje, y está ajustado a mediciones de un Aero 2 real.
+
 ## Por qué un modelo propio y no el gemelo digital
 
 El enunciado permite entrenar sobre el gemelo digital de Quanser o sobre el modelo no lineal propuesto. El gemelo digital no funcionó en las computadoras del CPB05, y además el modelo propio tiene ventajas para este proyecto:
@@ -104,7 +107,7 @@ El Cuadro 3 del enunciado coincide con los parámetros del **Quanser Aero de pri
 | Distancia del pivote a cada hélice $$D_t$$ | 0.167 m | `aero2_parameters.m` |
 | Rigidez $$K_{sp}$$ / amortiguamiento $$D_p$$ en 1 GDL | 0.0204 N m/rad / 0.00104 N m s/rad | Live script del laboratorio de control PID de Quanser |
 | Empuje por velocidad del rotor $$K_{pp}$$ | 2.52e-4 N/(rad/s) | Mismo live script |
-| Velocidad del rotor | ~1800 rpm con 15 V | Procedimiento de interfaz de hardware |
+| Velocidad del rotor | ~1800 rpm con 15 V (12.6 rad/s por volt); el laboratorio de control de velocidad usa 19 rad/s por volt, que no coincide con las mediciones reales ([gemelo](gemelo#lo-que-no-cuadra-en-la-documentación)) | Procedimiento de interfaz de hardware |
 | Motores | 18 V nominales, 0.54 A nominal, 8.4 Ω | Manual, tabla 2 |
 | Amplificador | ±18 V recomendado, ±24 V máximo, 0.5 A continuos, 2 A pico | Manual, tabla 2 |
 | Encoders | 0 y 1: motores (2048 cuentas); **2: cabeceo (2880)**; 3: guiñada (4096) | Manual y driver `pal/products/aero2.py` |

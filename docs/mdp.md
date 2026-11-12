@@ -27,6 +27,9 @@ Es el estado sugerido por el enunciado, $$[e_k, \dot\theta_k, \theta_{ref,k}]$$,
 - $$\hat{\dot\theta}_k$$ es la diferencia hacia atrás del ángulo cuantizado, igual que en la planta real.
 - Todas las entradas se normalizan a un orden de 1 para que la red no tenga que aprender escalas muy distintas.
 
+{: .importante }
+Los agentes entrenados con el [gemelo digital](gemelo#cambio-en-el-mdp-observación-con-integral) usan una quinta observación, la integral del error $$z_k$$. Con cuatro observaciones el agente no puede amortiguar e integrar a la vez, y con una planta de ganancia incierta queda un error estacionario de 1° a 3°.
+
 ## Acciones: incrementales en lugar de absolutas
 
 El enunciado sugiere un conjunto discreto de voltajes absolutos y, para el error estacionario, dos opciones: integral del error en el estado o acciones incrementales. Se eligieron **acciones incrementales** por tres razones:

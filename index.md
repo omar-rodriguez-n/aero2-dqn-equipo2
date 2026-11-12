@@ -21,6 +21,9 @@ Diseñar, entrenar e implementar un agente **DQN (Deep Q-Network)** que haga que
 {: .importante }
 El gemelo digital de Quanser no funcionó en las computadoras del CPB05, así que el equipo usa la **opción 1 del enunciado**: el modelo no lineal propuesto, con sus parámetros y la característica par-voltaje de los rotores **identificados experimentalmente en el Aero 2 real**. Ese modelo es el entorno de entrenamiento.
 
+{: .nota }
+Mientras llega la identificación completa, el entrenamiento usa un [gemelo digital propio](docs/gemelo): rotores, empuje cuadrático y fluctuación del empuje ajustados a mediciones de un Aero 2 real, con las mismas ecuaciones en Python y en MATLAB y recalibración automática con los datos del laboratorio.
+
 <div class="tarjetas">
   <div class="tarjeta"><strong>1 · Modelo</strong>Ecuación no lineal con zona muerta, asimetría, curvatura y saturación del rotor, dinámica del rotor, fricción y cuantización del encoder.</div>
   <div class="tarjeta"><strong>2 · Identificación</strong>Cuatro experimentos en el Aero real (oscilación libre, mapa estático, dinámica del rotor, validación cruzada).</div>

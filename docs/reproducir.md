@@ -62,6 +62,17 @@ Las pruebas 1 a 5 no necesitan toolboxes. Si la 6 o la 7 fallan, el mensaje de e
 | 9. Laboratorio: control | `preparar_despliegue`, `preparar_corrida(...)`, correr, `guardar_corrida('EXP_...', 'log_ctrl')` | `datos/EXP_*.mat` |
 | 10. Brecha sim-real | `analizar_experimento` | `exp_*.png`, `experimentos.md` |
 
+Con el gemelo digital (no necesita MATLAB ni el laboratorio):
+
+| Paso | Comando | Produce |
+| --- | --- | --- |
+| G1. Ver el gemelo | `python python/aero2_gemelo.py info` | Mapa estático y ganancias del RE+I en la consola |
+| G2. Entrenar | `python python/aero2_gemelo.py entrenar gemelo_15V 1 2 3` y lo mismo con `gemelo_24V` (≈ 5 min por semilla); desde MATLAB: `entrenar_python('gemelo_15V', 1:3)` | `resultados/agente_gemelo_*_s*.mat` |
+| G3. Evaluar | `python python/evaluar_gemelo.py todo` | Agentes principales, `gemelo_*.png`, tablas `gemelo_*.md`, `resultados/verificacion_gemelo.json` |
+| G4. Verificación cruzada | En MATLAB: `verificar_gemelo`; luego `python python/evaluar_gemelo.py figura_verificacion` | Tabla PASA / FALLA y `gemelo_verificacion.png` |
+| G5. Recalibrar con el laboratorio | `python python/recalibrar_gemelo.py datos` y repetir G2 a G4 | `config/gemelo_aero2.json` actualizado, `gemelo_recal_*.png` |
+| G6. Desplegar | `agente_desplegar = 'gemelo_15V'; modelo_despliegue = 'gemelo'; preparar_despliegue` | `simulink/*.slx` con el agente del gemelo |
+
 `ejecutar_todo.m` encadena los pasos 1, 4, 5, 6, 7 y 8 (en Python, salvo que se defina `usar_python = false` antes). `actualizar_resultados.m` repite solo lo que depende del agente con aleatorización: lo reentrena, corre el estudio comparativo, la simulación y la robustez, y deja la salida de la consola en `resultados/bitacora_<fecha>.txt`.
 
 {: .nota }
