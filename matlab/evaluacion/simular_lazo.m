@@ -2,6 +2,10 @@ function S = simular_lazo(c, p, esc, Ts, thlim)
 if nargin < 5
     thlim = 60*pi/180;
 end
+if isfield(p, 'tipo') && strcmp(p.tipo, 'gemelo')
+    S = gemelo_lazo(c, p, esc, Ts, thlim);
+    return
+end
 N = numel(esc.ref) - 1;
 x = [esc.x0; 0; aero2_par_rotor(esc.u0, p)];
 thm = round(esc.x0/p.q)*p.q;

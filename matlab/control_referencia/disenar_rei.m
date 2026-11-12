@@ -2,6 +2,9 @@ function rei = disenar_rei(p, Ts, polos)
 if nargin < 3
     polos = [-2, -2 + 1.2i, -2 - 1.2i];
 end
+if isfield(p, 'tipo') && strcmp(p.tipo, 'gemelo')
+    p = gemelo_modelo_lineal(p);
+end
 a0 = p.Ksp/p.Jp;
 a1 = p.Dp/p.Jp;
 b = 0.5*(p.Kp + p.Kn)/p.Jp;

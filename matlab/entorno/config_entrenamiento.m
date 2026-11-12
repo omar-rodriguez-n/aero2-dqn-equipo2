@@ -51,6 +51,13 @@ switch nombre
         cfg.modo = 'absoluto';
     case 'absoluto_integral_gauss'
         cfg.modo = 'absoluto_integral';
+    case {'gemelo_15V', 'gemelo_24V'}
+        cfg.modelo = 'gemelo';
+        cfg.Vsat = sscanf(nombre, 'gemelo_%dV');
+        cfg.dr.activa = true;
+        cfg.dr.escala = 1;
+        cfg.u0frac = 0.4;
+        cfg.nval = 6;
     case 'rec_cuadratica'
         cfg.rec = struct('tipo', 'cuadratica', 'sig', 0, 'we', 1, 'wv', 0.05, 'wdu', 0.1, 'wu', 0);
     case 'rec_absoluta'

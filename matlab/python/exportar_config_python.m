@@ -1,10 +1,13 @@
-function [archivo, cfg] = exportar_config_python(nombre, semillas, r, fuente)
+function [archivo, cfg] = exportar_config_python(nombre, semillas, r, fuente, archivo)
 cfg = config_entrenamiento(nombre);
-if nargin < 4
+if nargin < 4 || isempty(fuente)
     fuente = cfg.modelo;
 end
 pnom = parametros_aero2(fuente);
 cfg.Vmax = pnom.Vmax;
+if ~isfield(cfg, 'Vsat')
+    cfg.Vsat = pnom.Vmax;
+end
 if strcmp(cfg.modo, 'incremental')
     cfg.A = cfg.dU;
 else
@@ -17,7 +20,9 @@ ent.escenarios = escenarios(cfg.Ts);
 ent.semillas = semillas;
 ent.resultados = r.resultados;
 ent.K_rei = rd.K;
-archivo = fullfile(tempdir, ['aero2_' nombre '.json']);
+if nargin < 5
+    archivo = fullfile(tempdir, ['aero2_' nombre '.json']);
+end
 fid = fopen(archivo, 'w');
 fprintf(fid, '%s', jsonencode(ent));
 fclose(fid);

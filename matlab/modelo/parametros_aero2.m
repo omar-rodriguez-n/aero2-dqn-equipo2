@@ -2,6 +2,10 @@ function p = parametros_aero2(fuente)
 if nargin < 1
     fuente = 'auto';
 end
+if strcmp(fuente, 'gemelo')
+    p = gemelo_config();
+    return
+end
 p.Jp = 0.0219;
 p.Dp = 0.0071;
 p.Ksp = 0.0375;
