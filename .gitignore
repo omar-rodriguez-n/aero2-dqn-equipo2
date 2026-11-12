@@ -25,7 +25,6 @@ prototipo/log_*.txt
 
 datos/sinteticos_gemelo/
 resultados/log/
-resultados/verificacion_gemelo*.json
 resultados/verificacion_gemelo*.mat
 assets/img/tmp_*.png
 config/gemelo_aero2_ensayo.json
