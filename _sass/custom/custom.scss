@@ -1,0 +1,49 @@
+.side-bar {
+  background: linear-gradient(180deg, #0d1030 0%, #15114a 55%, #0d1030 100%);
+}
+
+.main {
+  background:
+    radial-gradient(ellipse at 85% 0%, rgba(108, 92, 231, 0.16) 0%, rgba(11, 13, 31, 0) 45%),
+    radial-gradient(ellipse at 10% 30%, rgba(51, 209, 255, 0.07) 0%, rgba(11, 13, 31, 0) 40%);
+}
+
+.main-content h1 {
+  background: linear-gradient(90deg, #c9c1ff 0%, #8fd8ff 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.main-content img {
+  border-radius: 10px;
+  border: 1px solid #2a2f66;
+  box-shadow: 0 6px 24px rgba(20, 10, 60, 0.45);
+}
+
+.main-content table {
+  font-size: 0.85rem;
+}
+
+.tarjetas {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 0.9rem;
+  margin: 1rem 0 1.5rem;
+}
+
+.tarjeta {
+  border: 1px solid #2a2f66;
+  border-radius: 12px;
+  padding: 0.9rem 1rem;
+  background: linear-gradient(160deg, rgba(108, 92, 231, 0.14), rgba(51, 209, 255, 0.05));
+}
+
+.tarjeta strong {
+  display: block;
+  color: #ece9ff;
+  margin-bottom: 0.25rem;
+}
+
+.estado-ok { color: #74f2a6; }
+.estado-pend { color: #ffd166; }

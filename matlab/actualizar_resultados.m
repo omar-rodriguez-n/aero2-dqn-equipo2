@@ -1,0 +1,11 @@
+r = configurar();
+rehash;
+diary(fullfile(r.resultados, sprintf('bitacora_%s.txt', datestr(now, 'yyyy-mm-dd_HHMM'))));
+fprintf('Inicio %s | Python: %s\n', datestr(now), python_ejecutable());
+entrenar_python('propuesto_dr', 1:3);
+usar_python = true;
+estudio_comparativo;
+evaluar_controladores;
+analisis_robustez;
+fprintf('Fin %s\n', datestr(now));
+diary off;

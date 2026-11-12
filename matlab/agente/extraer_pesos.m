@@ -1,0 +1,19 @@
+function pol = extraer_pesos(agente, cfg)
+red = getModel(getCritic(agente));
+L = red.Learnables;
+iw = find(strcmp(L.Parameter, 'Weights'));
+ib = find(strcmp(L.Parameter, 'Bias'));
+pol.W1 = double(extractdata(L.Value{iw(1)}));
+pol.b1 = double(extractdata(L.Value{ib(1)}));
+pol.W2 = double(extractdata(L.Value{iw(2)}));
+pol.b2 = double(extractdata(L.Value{ib(2)}));
+pol.W3 = double(extractdata(L.Value{iw(3)}));
+pol.b3 = double(extractdata(L.Value{ib(3)}));
+pol.modo = cfg.modo;
+pol.A = cfg.A(:);
+pol.thn = cfg.thn;
+pol.wn = cfg.wn;
+pol.zn = cfg.zn;
+pol.Vmax = cfg.Vmax;
+pol.Ts = cfg.Ts;
+end

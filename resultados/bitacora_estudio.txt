@@ -1,0 +1,128 @@
+usar_python = true;
+estudio_comparativo
+Entrenando absoluto_gauss en Python con 2 semilla(s) en paralelo...
+[absoluto_gauss s1] ep 25/600  R25    -65.7  eps 0.607  J_val 1001063.0      4 s 
+[absoluto_gauss s2] ep 25/600  R25    -85.0  eps 0.607  J_val    877.8      4 s 
+[absoluto_gauss s1] ep 50/600  R25    110.4  eps 0.368  J_val    268.1      9 s 
+[absoluto_gauss s2] ep 50/600  R25    121.9  eps 0.368  J_val    192.9      9 s 
+[absoluto_gauss s1] ep 75/600  R25    229.1  eps 0.223  J_val    206.5     14 s 
+[absoluto_gauss s2] ep 75/600  R25    237.9  eps 0.223  J_val    183.8     14 s 
+[absoluto_gauss s1] ep 100/600  R25    267.8  eps 0.135  J_val    172.0     20 s 
+[absoluto_gauss s2] ep 100/600  R25    268.5  eps 0.135  J_val    207.6     20 s 
+[absoluto_gauss s1] ep 125/600  R25    270.0  eps 0.082  J_val    182.2     25 s 
+[absoluto_gauss s2] ep 125/600  R25    281.0  eps 0.082  J_val    191.7     25 s 
+[absoluto_gauss s1] ep 150/600  R25    267.3  eps 0.050  J_val    189.8     31 s 
+[absoluto_gauss s2] ep 150/600  R25    290.7  eps 0.050  J_val    178.1     31 s 
+[absoluto_gauss s1] ep 175/600  R25    267.4  eps 0.030  J_val    166.7     37 s 
+[absoluto_gauss s2] ep 175/600  R25    284.7  eps 0.030  J_val    174.8     37 s 
+[absoluto_gauss s1] ep 200/600  R25    273.5  eps 0.020  J_val    187.6     42 s 
+[absoluto_gauss s2] ep 200/600  R25    279.8  eps 0.020  J_val    193.5     43 s 
+[absoluto_gauss s1] ep 225/600  R25    275.1  eps 0.020  J_val    165.4     48 s 
+[absoluto_gauss s2] ep 225/600  R25    281.2  eps 0.020  J_val    160.8     48 s 
+[absoluto_gauss s1] ep 250/600  R25    284.2  eps 0.020  J_val    165.6     54 s 
+[absoluto_gauss s2] ep 250/600  R25    288.8  eps 0.020  J_val    163.2     54 s 
+[absoluto_gauss s1] ep 275/600  R25    287.0  eps 0.020  J_val    152.1     59 s 
+[absoluto_gauss s2] ep 275/600  R25    280.3  eps 0.020  J_val    186.9     60 s 
+[absoluto_gauss s1] ep 300/600  R25    273.3  eps 0.020  J_val    165.8     65 s 
+[absoluto_gauss s2] ep 300/600  R25    284.0  eps 0.020  J_val    140.4     65 s 
+[absoluto_gauss s1] ep 325/600  R25    282.1  eps 0.020  J_val    158.0     70 s 
+[absoluto_gauss s2] ep 325/600  R25    291.7  eps 0.020  J_val    138.6     71 s 
+[absoluto_gauss s1] ep 350/600  R25    292.6  eps 0.020  J_val    143.0     76 s 
+[absoluto_gauss s2] ep 350/600  R25    276.5  eps 0.020  J_val    181.1     76 s 
+[absoluto_gauss s1] ep 375/600  R25    279.8  eps 0.020  J_val    224.7     81 s 
+[absoluto_gauss s2] ep 375/600  R25    242.2  eps 0.020  J_val    200.2     81 s 
+[absoluto_gauss s1] ep 400/600  R25    281.6  eps 0.020  J_val    155.6     87 s 
+[absoluto_gauss s2] ep 400/600  R25    273.7  eps 0.020  J_val    148.0     87 s 
+[absoluto_gauss s1] ep 425/600  R25    258.5  eps 0.020  J_val    175.6     92 s 
+[absoluto_gauss s2] ep 425/600  R25    247.5  eps 0.020  J_val    153.5     93 s 
+[absoluto_gauss s1] ep 450/600  R25    270.5  eps 0.020  J_val    144.9     98 s 
+[absoluto_gauss s2] ep 450/600  R25    269.3  eps 0.020  J_val    152.0     99 s 
+[absoluto_gauss s1] ep 475/600  R25    278.7  eps 0.020  J_val    195.1    104 s 
+[absoluto_gauss s2] ep 475/600  R25    276.9  eps 0.020  J_val    130.3    104 s 
+[absoluto_gauss s1] ep 500/600  R25    277.0  eps 0.020  J_val    185.3    109 s 
+[absoluto_gauss s2] ep 500/600  R25    278.6  eps 0.020  J_val    127.3    110 s 
+[absoluto_gauss s1] ep 525/600  R25    279.4  eps 0.020  J_val    138.6    115 s 
+[absoluto_gauss s2] ep 525/600  R25    285.8  eps 0.020  J_val    165.7    115 s 
+[absoluto_gauss s1] ep 550/600  R25    290.5  eps 0.020  J_val    127.2    120 s 
+[absoluto_gauss s2] ep 550/600  R25    285.9  eps 0.020  J_val    165.9    120 s 
+[absoluto_gauss s1] ep 575/600  R25    295.0  eps 0.020  J_val    160.3    126 s 
+[absoluto_gauss s2] ep 575/600  R25    296.2  eps 0.020  J_val    137.2    126 s 
+[absoluto_gauss s1] ep 600/600  R25    282.1  eps 0.020  J_val    175.2    131 s 
+[absoluto_gauss s1] listo en 2.2 min; mejor punto de control: episodio 550, J_val 127.2 -> D:\ronie\Documents\IBERO\CONTROL\Inteligente\aero2-dqn-equipo2\aero2-dqn-equipo2\resultados\agente_absoluto_gauss_s1.mat 
+[absoluto_gauss s2] ep 600/600  R25    293.4  eps 0.020  J_val    165.7    132 s 
+[absoluto_gauss s2] listo en 2.2 min; mejor punto de control: episodio 500, J_val 127.3 -> D:\ronie\Documents\IBERO\CONTROL\Inteligente\aero2-dqn-equipo2\aero2-dqn-equipo2\resultados\agente_absoluto_gauss_s2.mat 
+RESULTADO semilla=1 Jval=127.160 tiempo=131.4 
+RESULTADO semilla=2 Jval=127.275 tiempo=131.6 
+Agente principal absoluto_gauss: episodio 550, J_val 127.2
+Entrenando absoluto_integral_gauss en Python con 2 semilla(s) en paralelo...
+[absoluto_integral_gauss s2] ep 25/600  R25    -81.1  eps 0.607  J_val    754.2      5 s 
+[absoluto_integral_gauss s1] ep 25/600  R25    -55.7  eps 0.607  J_val    232.5      5 s 
+[absoluto_integral_gauss s1] ep 50/600  R25    111.2  eps 0.368  J_val    934.4     10 s 
+[absoluto_integral_gauss s2] ep 50/600  R25    109.4  eps 0.368  J_val    240.4     10 s 
+[absoluto_integral_gauss s1] ep 75/600  R25    239.5  eps 0.223  J_val    247.8     15 s 
+[absoluto_integral_gauss s2] ep 75/600  R25    241.3  eps 0.223  J_val    178.6     15 s 
+[absoluto_integral_gauss s1] ep 100/600  R25    267.7  eps 0.135  J_val    163.8     21 s 
+[absoluto_integral_gauss s2] ep 100/600  R25    280.0  eps 0.135  J_val    150.1     21 s 
+[absoluto_integral_gauss s1] ep 125/600  R25    272.2  eps 0.082  J_val    183.7     26 s 
+[absoluto_integral_gauss s2] ep 125/600  R25    274.1  eps 0.082  J_val    156.1     26 s 
+[absoluto_integral_gauss s1] ep 150/600  R25    271.6  eps 0.050  J_val    155.2     31 s 
+[absoluto_integral_gauss s2] ep 150/600  R25    285.4  eps 0.050  J_val    157.9     31 s 
+[absoluto_integral_gauss s1] ep 175/600  R25    281.3  eps 0.030  J_val    161.0     36 s 
+[absoluto_integral_gauss s2] ep 175/600  R25    285.4  eps 0.030  J_val    161.2     36 s 
+[absoluto_integral_gauss s1] ep 200/600  R25    270.0  eps 0.020  J_val    196.7     41 s 
+[absoluto_integral_gauss s2] ep 200/600  R25    290.5  eps 0.020  J_val    141.0     41 s 
+[absoluto_integral_gauss s1] ep 225/600  R25    273.7  eps 0.020  J_val    153.6     47 s 
+[absoluto_integral_gauss s2] ep 225/600  R25    293.2  eps 0.020  J_val    179.6     47 s 
+[absoluto_integral_gauss s1] ep 250/600  R25    261.9  eps 0.020  J_val    156.9     52 s 
+[absoluto_integral_gauss s2] ep 250/600  R25    258.7  eps 0.020  J_val    186.7     52 s 
+[absoluto_integral_gauss s1] ep 275/600  R25    281.0  eps 0.020  J_val    142.7     57 s 
+[absoluto_integral_gauss s2] ep 275/600  R25    284.4  eps 0.020  J_val    159.8     57 s 
+[absoluto_integral_gauss s1] ep 300/600  R25    289.7  eps 0.020  J_val    136.9     63 s 
+[absoluto_integral_gauss s2] ep 300/600  R25    266.4  eps 0.020  J_val    160.3     63 s 
+[absoluto_integral_gauss s1] ep 325/600  R25    287.5  eps 0.020  J_val    162.0     68 s 
+[absoluto_integral_gauss s2] ep 325/600  R25    281.5  eps 0.020  J_val    133.5     68 s 
+[absoluto_integral_gauss s1] ep 350/600  R25    264.3  eps 0.020  J_val    145.5     73 s 
+[absoluto_integral_gauss s2] ep 350/600  R25    248.3  eps 0.020  J_val    460.0     73 s 
+[absoluto_integral_gauss s1] ep 375/600  R25    278.7  eps 0.020  J_val    189.5     79 s 
+[absoluto_integral_gauss s2] ep 375/600  R25    258.3  eps 0.020  J_val    244.5     79 s 
+[absoluto_integral_gauss s1] ep 400/600  R25    267.2  eps 0.020  J_val    145.9     84 s 
+[absoluto_integral_gauss s2] ep 400/600  R25    260.1  eps 0.020  J_val    148.7     84 s 
+[absoluto_integral_gauss s1] ep 425/600  R25    262.0  eps 0.020  J_val    181.4     89 s 
+[absoluto_integral_gauss s2] ep 425/600  R25    246.3  eps 0.020  J_val    121.7     90 s 
+[absoluto_integral_gauss s1] ep 450/600  R25    279.9  eps 0.020  J_val    197.8     95 s 
+[absoluto_integral_gauss s2] ep 450/600  R25    266.7  eps 0.020  J_val    165.5     95 s 
+[absoluto_integral_gauss s1] ep 475/600  R25    266.1  eps 0.020  J_val    233.9    100 s 
+[absoluto_integral_gauss s2] ep 475/600  R25    266.6  eps 0.020  J_val    146.3    100 s 
+[absoluto_integral_gauss s1] ep 500/600  R25    269.2  eps 0.020  J_val    162.7    105 s 
+[absoluto_integral_gauss s2] ep 500/600  R25    288.0  eps 0.020  J_val    154.2    106 s 
+[absoluto_integral_gauss s1] ep 525/600  R25    243.7  eps 0.020  J_val    179.8    111 s 
+[absoluto_integral_gauss s2] ep 525/600  R25    289.1  eps 0.020  J_val    127.2    111 s 
+[absoluto_integral_gauss s1] ep 550/600  R25    268.9  eps 0.020  J_val    138.5    116 s 
+[absoluto_integral_gauss s2] ep 550/600  R25    285.6  eps 0.020  J_val    120.7    116 s 
+[absoluto_integral_gauss s1] ep 575/600  R25    267.8  eps 0.020  J_val    211.3    121 s 
+[absoluto_integral_gauss s2] ep 575/600  R25    273.5  eps 0.020  J_val    123.9    121 s 
+[absoluto_integral_gauss s1] ep 600/600  R25    235.1  eps 0.020  J_val    120.2    126 s 
+[absoluto_integral_gauss s1] listo en 2.1 min; mejor punto de control: episodio 600, J_val 120.2 -> D:\ronie\Documents\IBERO\CONTROL\Inteligente\aero2-dqn-equipo2\aero2-dqn-equipo2\resultados\agente_absoluto_integral_gauss_s1.mat 
+[absoluto_integral_gauss s2] ep 600/600  R25    285.0  eps 0.020  J_val    135.2    126 s 
+[absoluto_integral_gauss s2] listo en 2.1 min; mejor punto de control: episodio 550, J_val 120.7 -> D:\ronie\Documents\IBERO\CONTROL\Inteligente\aero2-dqn-equipo2\aero2-dqn-equipo2\resultados\agente_absoluto_integral_gauss_s2.mat 
+RESULTADO semilla=1 Jval=120.227 tiempo=125.9 
+RESULTADO semilla=2 Jval=120.688 tiempo=126.5 
+Agente principal absoluto_integral_gauss: episodio 600, J_val 120.2
+                   <strong>Variante</strong>                    <strong>Semilla</strong>    <strong>EpisodioElegido</strong>    <strong>IAE_degS_</strong>    <strong>e_ssProm_deg_</strong>    <strong>e_ssMax_deg_</strong>     <strong>Mp___</strong>       <strong>TV_V_</strong>      <strong>e_ssConPert_V_deg_</strong>    <strong>Entrenamiento_min_</strong>
+    <strong>_______________________________________</strong>    <strong>_______</strong>    <strong>_______________</strong>    <strong>_________</strong>    <strong>_____________</strong>    <strong>____________</strong>    <strong>________</strong>    <strong>________</strong>    <strong>__________________</strong>    <strong>__________________</strong>
+
+    {'Incremental + gaussiana (propuesto)'}     {'1'}         {'550'}        {'93.5' }      {'0.17'}         {'0.39'}      {'4.9' }    {'1545'}         {'0.15'}              {'1.9'}      
+    {'Incremental + gaussiana (propuesto)'}     {'2'}         {'550'}        {'103.1'}      {'0.41'}         {'0.72'}      {'9.7' }    {'833' }         {'0.51'}              {'1.8'}      
+    {'Incremental + cuadratica'           }     {'1'}         {'575'}        {'145.9'}      {'1.26'}         {'2.82'}      {'33.5'}    {'2672'}         {'0.34'}              {'1.7'}      
+    {'Incremental + cuadratica'           }     {'2'}         {'500'}        {'154.7'}      {'1.38'}         {'2.78'}      {'38.5'}    {'565' }         {'0.55'}              {'1.7'}      
+    {'Incremental + absoluta'             }     {'1'}         {'325'}        {'133.3'}      {'1.33'}         {'3.50'}      {'17.7'}    {'1145'}         {'0.56'}              {'1.9'}      
+    {'Incremental + absoluta'             }     {'2'}         {'200'}        {'156.6'}      {'1.65'}         {'3.44'}      {'24.5'}    {'732' }         {'0.79'}              {'1.9'}      
+    {'21 niveles + gaussiana'             }     {'1'}         {'550'}        {'80.4' }      {'0.33'}         {'0.89'}      {'4.1' }    {'5100'}         {'0.21'}              {'2.2'}      
+    {'21 niveles + gaussiana'             }     {'2'}         {'500'}        {'87.3' }      {'0.32'}         {'0.66'}      {'8.6' }    {'4488'}         {'0.26'}              {'2.2'}      
+    {'21 niveles con integral + gaussiana'}     {'1'}         {'600'}        {'83.7' }      {'0.49'}         {'1.08'}      {'7.6' }    {'8522'}         {'0.28'}              {'2.1'}      
+    {'21 niveles con integral + gaussiana'}     {'2'}         {'550'}        {'81.8' }      {'0.26'}         {'0.49'}      {'5.7' }    {'7037'}         {'0.19'}              {'2.1'}      
+    {'21 niveles + absoluta'              }     {'1'}         {'100'}        {'108.8'}      {'0.96'}         {'1.98'}      {'14.7'}    {'4954'}         {'0.70'}              {'2.1'}      
+    {'21 niveles + absoluta'              }     {'2'}         {'225'}        {'118.5'}      {'1.24'}         {'1.78'}      {'13.8'}    {'5412'}         {'0.53'}              {'2.2'}      
+    {'21 niveles con integral + absoluta' }     {'1'}         {'300'}        {'96.2' }      {'0.61'}         {'1.35'}      {'12.2'}    {'6425'}         {'0.39'}              {'2.1'}      
+    {'21 niveles con integral + absoluta' }     {'2'}         {'150'}        {'107.1'}      {'0.72'}         {'1.30'}      {'10.5'}    {'6535'}         {'0.60'}              {'2.1'}      
+

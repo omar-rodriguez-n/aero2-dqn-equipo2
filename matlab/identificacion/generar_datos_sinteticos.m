@@ -1,0 +1,30 @@
+r = configurar();
+S = senales_identificacion();
+Ts = 0.01;
+verdad = parametros_aero2('nominal');
+verdad.Jp = 0.0232;
+verdad.Ksp = 0.0204;
+verdad.Dp = 0.00104;
+verdad.Kp = 0.00118;
+verdad.Kn = 0.00097;
+verdad.dzp = 0.7;
+verdad.dzn = 0.9;
+verdad.cp = 0.25;
+verdad.cn = 0.30;
+verdad.tm = 0.12;
+verdad.tc = 2.5e-4;
+save(fullfile(r.sinteticos, 'verdad.mat'), 'verdad');
+nombres = {'E1', 'E2', 'E3', 'E4'};
+rng(7);
+for i = 1:numel(nombres)
+    E = S.(nombres{i});
+    [u, t] = muestrear_senal(E.cambios, E.T, Ts);
+    th = aero2_simular(u, verdad, Ts, [0; 0], 2);
+    c.t = t;
+    c.theta = round((th + 0.0005*randn(size(th)))/verdad.q)*verdad.q;
+    c.u = u;
+    c.paro = zeros(size(t));
+    c.fecha = 'sintetico';
+    save(fullfile(r.sinteticos, [nombres{i} '_sint.mat']), 'c');
+    fprintf('%s sintetico: %d muestras, theta en [%.1f, %.1f] deg\n', nombres{i}, numel(t), min(th)*180/pi, max(th)*180/pi);
+end
