@@ -326,7 +326,7 @@ def escala_recomendada(th3, pn, umax=3.0):
 
 
 def experimento(t, u, q, rng, Vsat=15.0, x0=(0.0, 0.0, 0.0, 0.0), td=None, guia=None):
-    C = g.constantes(q); nd = int(round(q['retardo'] / 0.002)); x = x0
+    C = g.constantes(q); nd = int(round(q['retardo'] / 0.002)); x = x0; kn = g.coef_ruido(q, TS); n = (0.0, 0.0)
     th = np.zeros(len(t)); ua = np.zeros(len(t)); paro = np.zeros(len(t)); parado = False
     cola = [0.0] * (nd + 1)
     for i in range(len(t)):
@@ -334,12 +334,13 @@ def experimento(t, u, q, rng, Vsat=15.0, x0=(0.0, 0.0, 0.0, 0.0), td=None, guia=
         parado = parado or abs(m) > 50 / D
         v = 0.0 if parado else min(max(u[i], -Vsat), Vsat)
         th[i] = m; ua[i] = v; paro[i] = float(parado)
+        n, tn = g.ruido_empuje(n, x, C, kn, rng)
         for j in range(5):
             cola.append(v); va = cola.pop(0)
             if guia is not None and guia[i] is not None:
                 x = (guia[i], 0.0, 0.0, 0.0)
             else:
-                x = g.rk4(x, va, 0.0 if td is None else td[i], C, 0.002)
+                x = g.rk4(x, va, tn + (0.0 if td is None else td[i]), C, 0.002)
     return dict(t=t.reshape(-1, 1), theta=th.reshape(-1, 1), u=ua.reshape(-1, 1), paro=paro.reshape(-1, 1), fecha='sintetico')
 
 
@@ -347,7 +348,7 @@ def generar_sinteticos(carpeta, semilla=7):
     pn, _ = g.cargar_config(RESPALDO if os.path.exists(RESPALDO) else None)
     S = json.load(open(JSON_SENALES))
     rng = np.random.default_rng(semilla)
-    v = dict(pn, Ksp=0.0236, Dp=0.0016, tc=1.2e-4, th0=0.0, g0=1.12, g1=0.9, rinv=0.6, Vd=0.65, Jeq=5.3e-5, retardo=0.016, ka=8e-6, pruido=0.03, kq=pn['kq'] * 1.08)
+    v = dict(pn, Ksp=0.0215, Dp=0.0009, tc=1.2e-4, th0=0.0, g0=1.1, g1=0.92, rinv=0.62, Vd=0.6, Jeq=7.2e-5, retardo=0.012, ka=1.1e-5, pruido=0.03, kq=pn['kq'] * 1.06, sigF=0.04)
     os.makedirs(carpeta, exist_ok=True)
     for f in glob.glob(os.path.join(carpeta, '*.mat')):
         os.remove(f)
