@@ -21,6 +21,16 @@ Las dos leen **un solo archivo de parámetros**, `config/gemelo_aero2.json`, que
 {: .importante }
 El gemelo está ajustado a mediciones de **otro Aero 2 real** (datos públicos del Politecnico di Milano) y a la documentación de Quanser. Falta calibrarlo con datos de **nuestro** equipo; para eso está `python/recalibrar_gemelo.py`, que lee las corridas P1, P2 y E1 a E4 del laboratorio.
 
+## Gemelo visual
+
+```
+python python/gemelo_visual.py
+```
+
+![Gemelo visual](../assets/img/gemelo_visual.png)
+
+Abre una ventana con el Aero animado en tiempo real (cuerpo, rotores, flechas de empuje, línea de referencia y límites del paro) y tres gráficas en vivo: ángulo, voltaje y velocidad de los rotores. Se puede elegir el controlador (DQN de 15 V, DQN de 24 V, RE+I o voltaje manual), mover la referencia, darle un empujón, quitar el ruido y cambiar entre la planta nominal y una sorteada. Usa la misma dinámica y los mismos agentes que el entrenamiento; solo necesita `numpy`, `scipy` y `matplotlib`.
+
 ## De dónde salen los números
 
 Hay tres fuentes, en este orden de prioridad:

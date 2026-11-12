@@ -25,6 +25,7 @@ preparar_despliegue
 El entrenamiento actual usa un gemelo propio del Aero 2 (rotores, empuje cuadrático, fluctuación del empuje, encoder y retardo), ajustado a mediciones de un Aero 2 real y con las mismas ecuaciones en Python y en MATLAB. No necesita MATLAB ni el laboratorio:
 
 ```
+python python/gemelo_visual.py
 python python/aero2_gemelo.py info
 python python/aero2_gemelo.py entrenar gemelo_15V 1 2 3
 python python/aero2_gemelo.py entrenar gemelo_24V 1 2 3
@@ -32,7 +33,7 @@ python python/evaluar_gemelo.py todo
 python python/recalibrar_gemelo.py datos
 ```
 
-El último comando recalibra el gemelo con las corridas P1, P2 y E1 a E4 del laboratorio. Para desplegar: `agente_desplegar = 'gemelo_15V'; modelo_despliegue = 'gemelo'; preparar_despliegue`. Todo está explicado en `docs/gemelo.md`.
+El primero abre el gemelo visual: el Aero animado, las gráficas en vivo y controles para cambiar de controlador, mover la referencia, empujarlo y sortear plantas. El último comando recalibra el gemelo con las corridas P1, P2 y E1 a E4 del laboratorio. Para desplegar: `agente_desplegar = 'gemelo_15V'; modelo_despliegue = 'gemelo'; preparar_despliegue`. Todo está explicado en `docs/gemelo.md`.
 
 ## Carpetas
 
