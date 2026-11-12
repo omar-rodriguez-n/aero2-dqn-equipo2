@@ -1,6 +1,6 @@
 function [env, obsInfo, actInfo, cfg] = crear_entorno(cfg, pnom)
 cfg.Vmax = pnom.Vmax;
-if strcmp(cfg.modo, 'incremental')
+if strncmp(cfg.modo, 'incremental', 11)
     cfg.A = cfg.dU;
 else
     cfg.A = linspace(-pnom.Vmax, pnom.Vmax, cfg.niveles);

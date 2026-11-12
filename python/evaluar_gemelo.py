@@ -304,8 +304,8 @@ def exportar_verificacion():
     for nom, q in [('nominal', p)] + [(f'planta sorteada {i + 1}', q) for i, q in enumerate(plantas_prueba(p, 2, 1.0, 99))]:
         abierto.append(dict(nombre=nom, p=num(q), u=u.tolist(), X=g.simular_abierto(u, q, Ts).tolist()))
     cerrado = []
-    q0 = dict(p, pruido=0.0)
-    q1 = dict(plantas_prueba(p, 1, 1.0, 98)[0], pruido=0.0)
+    q0 = dict(p, pruido=0.0, sigF=0.0)
+    q1 = dict(plantas_prueba(p, 1, 1.0, 98)[0], pruido=0.0, sigF=0.0)
     for Vsat in (15.0, 24.0):
         c = g.controlador_rei(p, Ts, Vsat)
         for nomp, q in (('nominal', q0), ('sorteada', q1)):

@@ -58,6 +58,11 @@ switch nombre
         cfg.dr.escala = 1;
         cfg.u0frac = 0.4;
         cfg.nval = 6;
+        cfg.modo = 'incremental_integral';
+        cfg.zn = 0.25;
+        cfg.episodios = 900;
+        cfg.epsdecay = 4e-5;
+        cfg.lrfin = 2e-4;
     case 'rec_cuadratica'
         cfg.rec = struct('tipo', 'cuadratica', 'sig', 0, 'we', 1, 'wv', 0.05, 'wdu', 0.1, 'wu', 0);
     case 'rec_absoluta'

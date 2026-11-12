@@ -3,7 +3,7 @@ a = 0;
 if strcmp(c.tipo, 'dqn')
     o = observacion_dqn(c.pol, ref - thm, west, ref, uprev, c.z);
     a = politica_dqn(c.pol, o);
-    if strcmp(c.pol.modo, 'incremental')
+    if strncmp(c.pol.modo, 'incremental', 11)
         u = uprev + c.pol.A(a);
     else
         u = c.pol.A(a);

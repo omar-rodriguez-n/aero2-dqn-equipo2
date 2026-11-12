@@ -8,7 +8,11 @@ switch R.tipo
     case 'absoluta'
         r = -(R.we*abs(en) + R.wv*abs(wn) + R.wdu*abs(du)/Vmax + R.wu*abs(u)/Vmax);
     case 'gauss'
-        r = exp(-(e/R.sig)^2) - R.we*abs(en) - R.wv*wn^2 - R.wdu*(du/Vmax)^2;
+        gs = exp(-(e/R.sig)^2);
+        if isfield(R, 'sig2') && R.sig2 > 0
+            gs = 0.5*gs + 0.5*exp(-(e/R.sig2)^2);
+        end
+        r = gs - R.we*abs(en) - R.wv*wn^2 - R.wdu*(du/Vmax)^2;
     otherwise
         error('Recompensa desconocida: %s', R.tipo);
 end

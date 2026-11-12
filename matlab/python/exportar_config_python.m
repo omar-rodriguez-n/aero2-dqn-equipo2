@@ -8,7 +8,7 @@ cfg.Vmax = pnom.Vmax;
 if ~isfield(cfg, 'Vsat')
     cfg.Vsat = pnom.Vmax;
 end
-if strcmp(cfg.modo, 'incremental')
+if strncmp(cfg.modo, 'incremental', 11)
     cfg.A = cfg.dU;
 else
     cfg.A = linspace(-pnom.Vmax, pnom.Vmax, cfg.niveles);

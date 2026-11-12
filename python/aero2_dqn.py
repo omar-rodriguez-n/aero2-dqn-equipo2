@@ -54,9 +54,19 @@ def paso(x, u, td, p, Ts, n=5):
     return [th, w, tr]
 
 
+def incremental(modo):
+    return modo.startswith('incremental')
+
+
+def con_integral(modo):
+    return modo.endswith('integral')
+
+
 def observacion(m, e, west, ref, u, z):
     if m['modo'] == 'incremental':
         return np.array([e / m['thn'], west / m['wn'], ref / m['thn'], u / m['Vmax']])
+    if m['modo'] == 'incremental_integral':
+        return np.array([e / m['thn'], west / m['wn'], ref / m['thn'], u / m['Vmax'], z / m['zn']])
     if m['modo'] == 'absoluto_integral':
         return np.array([e / m['thn'], west / m['wn'], ref / m['thn'], z / m['zn']])
     return np.array([e / m['thn'], west / m['wn'], ref / m['thn']])
@@ -68,7 +78,10 @@ def recompensa(e, west, du, u, cfg, Vmax):
         return -(R['we'] * en ** 2 + R['wv'] * wn ** 2 + R['wdu'] * (du / Vmax) ** 2 + R['wu'] * (u / Vmax) ** 2)
     if R['tipo'] == 'absoluta':
         return -(R['we'] * abs(en) + R['wv'] * abs(wn) + R['wdu'] * abs(du) / Vmax + R['wu'] * abs(u) / Vmax)
-    return math.exp(-(e / R['sig']) ** 2) - R['we'] * abs(en) - R['wv'] * wn ** 2 - R['wdu'] * (du / Vmax) ** 2
+    gs = math.exp(-(e / R['sig']) ** 2)
+    if R.get('sig2', 0) > 0:
+        gs = 0.5 * gs + 0.5 * math.exp(-(e / R['sig2']) ** 2)
+    return gs - R['we'] * abs(en) - R['wv'] * wn ** 2 - R['wdu'] * (du / Vmax) ** 2
 
 
 def muestrear_planta(pnom, dr, rng):
@@ -118,7 +131,7 @@ class Entorno:
         c, r = self.c, self.rng
         p = muestrear_planta(self.pn, c['dr'], r)
         ref, td, th0 = perfil_episodio(c, r, self.N)
-        u0 = (2 * r.random() - 1) * c['u0frac'] * p['Vmax'] if c['modo'] == 'incremental' else 0.0
+        u0 = (2 * r.random() - 1) * c['u0frac'] * p['Vmax'] if incremental(c['modo']) else 0.0
         self.p, self.ref, self.td = p, ref, td
         self.x = [th0, 0.0, par_rotor(u0, p)]
         self.thm = round(th0 / p['q']) * p['q']
@@ -127,7 +140,7 @@ class Entorno:
 
     def step(self, a):
         c, p = self.c, self.p
-        un = min(max(self.u + a, -p['Vmax']), p['Vmax']) if c['modo'] == 'incremental' else a
+        un = min(max(self.u + a, -p['Vmax']), p['Vmax']) if incremental(c['modo']) else a
         du = un - self.u
         self.u = un
         ua = self.uant if p['retardo'] > 0 else un
@@ -138,7 +151,7 @@ class Entorno:
         self.west = (thn - self.thm) / c['Ts']
         self.thm = thn
         e = self.ref[self.k] - self.thm
-        if c['modo'] == 'absoluto_integral':
+        if con_integral(c['modo']):
             self.z = min(max(self.z + e * c['Ts'], -3 * c['zn']), 3 * c['zn'])
         r = recompensa(e, self.west, du, self.u, c, c['Vmax'])
         fin = abs(self.x[0]) > c['thlim']
@@ -157,7 +170,7 @@ def paso_control(ctrl, thm, west, refk, u, z, Ts):
     if ctrl['tipo'] == 'dqn':
         pol = ctrl['pol']
         a = politica(pol, observacion(pol, refk - thm, west, refk, u, z))
-        u = u + pol['A'][a] if pol['modo'] == 'incremental' else pol['A'][a]
+        u = u + pol['A'][a] if incremental(pol['modo']) else pol['A'][a]
         u = min(max(u, -ctrl['Vsat']), ctrl['Vsat'])
     else:
         K = ctrl['K']
@@ -184,7 +197,7 @@ def simular_lazo(ctrl, p, esc, Ts, thlim=60 * D2R):
         x = paso(x, ua + dv[k], td[k], p, Ts)
         thn = round(x[0] / p['q']) * p['q']
         west = (thn - thm) / Ts; thm = thn
-        if ctrl['tipo'] == 'dqn' and ctrl['pol']['modo'] == 'absoluto_integral':
+        if ctrl['tipo'] == 'dqn' and con_integral(ctrl['pol']['modo']):
             z = min(max(z + (ref[k + 1] - thm) * Ts, -3 * ctrl['pol']['zn']), 3 * ctrl['pol']['zn'])
         TH[k + 1] = x[0]; U[k + 1] = u
         if abs(x[0]) > thlim:
@@ -206,8 +219,9 @@ def metricas(th, u, ref, Ts):
 
 
 class Red:
-    def __init__(self, tam, rng):
-        self.P = []
+    def __init__(self, tam, rng, duelo=False):
+        self.P = []; self.duelo = duelo
+        tam = list(tam[:-1]) + [tam[-1] + int(duelo)]
         for fi, fo in zip(tam[:-1], tam[1:]):
             lim = math.sqrt(6.0 / (fi + fo))
             self.P += [rng.uniform(-lim, lim, (fi, fo)), np.zeros(fo)]
@@ -219,6 +233,8 @@ class Red:
             z = h @ self.P[2 * i] + self.P[2 * i + 1]
             h = np.maximum(z, 0) if i < L - 1 else z
             act.append(h)
+        if self.duelo:
+            h = h[..., -1:] + h[..., :-1] - h[..., :-1].mean(-1, keepdims=True)
         return (h, act) if guardar else h
 
     def copiar(self, o, tau=1.0):
@@ -229,6 +245,8 @@ class Red:
         q, act = self.fwd(x, True)
         B = x.shape[0]; idx = np.arange(B)
         g = np.zeros_like(q); g[idx, a] = (q[idx, a] - y) / B
+        if self.duelo:
+            g = np.concatenate([g - g.mean(1, keepdims=True), g.sum(1, keepdims=True)], 1)
         L = len(self.P) // 2; gr = [None] * len(self.P)
         for i in reversed(range(L)):
             gr[2 * i] = act[i].T @ g + l2 * self.P[2 * i]
@@ -245,8 +263,8 @@ class Red:
             self.P[j] -= lr * (self.m[j] / (1 - 0.9 ** self.t)) / (np.sqrt(self.v[j] / (1 - 0.999 ** self.t)) + 1e-8)
 
     def pol(self, cfg, episodio=0):
-        P = self.P
-        return dict(W1=P[0].T.copy(), b1=P[1].copy(), W2=P[2].T.copy(), b2=P[3].copy(), W3=P[4].T.copy(), b3=P[5].copy(),
+        P = self.P; na = P[5].size - int(self.duelo)
+        return dict(W1=P[0].T.copy(), b1=P[1].copy(), W2=P[2].T.copy(), b2=P[3].copy(), W3=P[4].T[:na].copy(), b3=P[5][:na].copy(),
                     modo=cfg['modo'], A=np.asarray(cfg['A'], float), thn=float(cfg['thn']), wn=float(cfg['wn']), zn=float(cfg['zn']),
                     Vmax=float(cfg['Vmax']), Vsat=float(cfg.get('Vsat', cfg['Vmax'])), Ts=float(cfg['Ts']), episodio=float(episodio))
 
@@ -287,7 +305,8 @@ def entrenar(d, semilla, episodios=None, guardar=True, eco=True):
     env = Ent(cfg, pnom, rng)
     nobs = len(env.reset()); A = cfg['A']; na = len(A)
     tam = [nobs] + [int(c) for c in np.atleast_1d(cfg['capas'])] + [na]
-    red = Red(tam, rng); obj = Red(tam, rng); obj.copiar(red)
+    duelo = bool(cfg.get('duelo', False))
+    red = Red(tam, rng, duelo); obj = Red(tam, rng, duelo); obj.copiar(red)
     Nb = int(cfg['buffer']); B = int(cfg['B'])
     S = np.zeros((Nb, nobs)); S2 = np.zeros((Nb, nobs)); Aa = np.zeros(Nb, int); Rr = np.zeros(Nb); Dd = np.zeros(Nb)
     nb = ptr = pasos = 0

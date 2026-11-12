@@ -37,8 +37,7 @@ for vg_i = 1:numel(vg_lazo)
             vg_ctrl = crear_controlador('dqn', vg_pol, vg_p, vg_c.Vsat);
             vg_S = gemelo_lazo(vg_ctrl, vg_p, vg_e, vg_Ts);
         else
-            vg_blq = struct('W1', vg_pol.W1, 'b1', vg_pol.b1, 'W2', vg_pol.W2, 'b2', vg_pol.b2, 'W3', vg_pol.W3, 'b3', vg_pol.b3, ...
-                'A', vg_pol.A(:), 'thn', vg_pol.thn, 'wn', vg_pol.wn, 'Vmax', vg_pol.Vmax, 'Ts', vg_Ts, 'Vsat', vg_c.Vsat, 'th_paro', 50*pi/180);
+            vg_blq = bloque_dqn(vg_pol, vg_Ts, vg_c.Vsat, 50*pi/180);
             clear ctrl_dqn_bloque
             vg_C = gemelo_constantes(vg_p);
             vg_nd = gemelo_retardo(vg_p, vg_Ts, 5);

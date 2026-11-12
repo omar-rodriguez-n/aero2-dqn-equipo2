@@ -27,8 +27,7 @@ vf_ok = abs(vf_m.IAE - 100.247) < 0.5;
 vf_V(end+1, :) = {'3. Politica DQN (pesos del prototipo)', vf_est{vf_ok + 1}, sprintf('IAE = %.3f (esperado 100.247); e_ss = %.3f (esperado 0.180)', vf_m.IAE, vf_m.ess)};
 fprintf('%s\n', vf_V{end, 1});
 
-pol_blq = struct('W1', vf_pol.W1, 'b1', vf_pol.b1, 'W2', vf_pol.W2, 'b2', vf_pol.b2, 'W3', vf_pol.W3, 'b3', vf_pol.b3, ...
-    'A', vf_pol.A(:), 'thn', vf_pol.thn, 'wn', vf_pol.wn, 'Vmax', 24, 'Ts', vf_Ts, 'Vsat', 24, 'th_paro', 50*pi/180);
+pol_blq = bloque_dqn(vf_pol, vf_Ts, 24, 50*pi/180);
 clear ctrl_dqn_bloque
 vf_x = [0; 0; 0];
 vf_thm = 0;
@@ -105,8 +104,7 @@ else
         preparar_despliegue;
         hw.Vsat = 24;
         rei_blq.Vsat = 24;
-        pol_blq = struct('W1', vf_pol.W1, 'b1', vf_pol.b1, 'W2', vf_pol.W2, 'b2', vf_pol.b2, 'W3', vf_pol.W3, 'b3', vf_pol.b3, ...
-            'A', vf_pol.A(:), 'thn', vf_pol.thn, 'wn', vf_pol.wn, 'Vmax', 24, 'Ts', vf_Ts, 'Vsat', 24, 'th_paro', 50*pi/180);
+        pol_blq = bloque_dqn(vf_pol, vf_Ts, 24, 50*pi/180);
         load_system(fullfile(r.raiz, 'simulink', 'aero2_control_sim.slx'));
         vf_ref = [85.582, 100.247];
         vf_txt = '';

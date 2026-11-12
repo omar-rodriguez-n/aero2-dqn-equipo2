@@ -34,7 +34,7 @@ for k = 1:N
     thn = round(x(1)/p.q)*p.q;
     west = (thn - thm)/Ts;
     thm = thn;
-    if strcmp(c.tipo, 'dqn') && strcmp(c.pol.modo, 'absoluto_integral')
+    if strcmp(c.tipo, 'dqn') && any(strcmp(c.pol.modo, {'absoluto_integral', 'incremental_integral'}))
         c.z = min(max(c.z + (esc.ref(k + 1) - thm)*Ts, -3*c.pol.zn), 3*c.pol.zn);
     end
     S.th(k + 1) = x(1);

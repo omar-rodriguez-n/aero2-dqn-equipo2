@@ -1,6 +1,6 @@
 function [o, r, fin, ls] = aero2_step(a, ls, cfg)
 p = ls.p;
-if strcmp(cfg.modo, 'incremental')
+if strncmp(cfg.modo, 'incremental', 11)
     un = min(max(ls.u + a, -p.Vmax), p.Vmax);
 else
     un = a;
@@ -19,7 +19,7 @@ thn = round(ls.x(1)/p.q)*p.q;
 ls.west = (thn - ls.thm)/cfg.Ts;
 ls.thm = thn;
 e = ls.ref(ls.k) - ls.thm;
-if strcmp(cfg.modo, 'absoluto_integral')
+if any(strcmp(cfg.modo, {'absoluto_integral', 'incremental_integral'}))
     ls.z = min(max(ls.z + e*cfg.Ts, -3*cfg.zn), 3*cfg.zn);
 end
 r = recompensa_dqn(e, ls.west, du, ls.u, cfg, cfg.Vmax);

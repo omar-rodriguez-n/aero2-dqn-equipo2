@@ -17,7 +17,7 @@ if rand < cfg.pdist
     td(k0:min(k0 + L - 1, N + 1)) = (2*rand - 1)*cfg.tdmax;
 end
 th0 = (2*rand - 1)*cfg.th0max;
-if strcmp(cfg.modo, 'incremental')
+if strncmp(cfg.modo, 'incremental', 11)
     u0 = (2*rand - 1)*cfg.u0frac*p.Vmax;
 else
     u0 = 0;
