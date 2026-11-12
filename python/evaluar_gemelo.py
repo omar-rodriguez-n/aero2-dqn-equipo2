@@ -107,7 +107,10 @@ def seleccionar(nombre, semillas=(1, 2, 3)):
 
 def correr(ctrl, p, esc, Ts=0.05, semilla=0):
     th, u, X = g.simular_lazo(ctrl, p, esc, Ts, semilla=semilla, completo=True)
-    return th, u, X, metricas(th, u, esc, Ts)
+    m = metricas(th, u, esc, Ts)
+    I = np.array([g.corriente(u[k], X[k, 2], X[k, 3], p) for k in range(1, len(u))])
+    m['irms'] = float(np.sqrt(np.mean(I ** 2))); m['imax'] = float(np.max(np.abs(I))); m['thmax'] = float(np.max(np.abs(th)) * D)
+    return th, u, X, m
 
 
 def lista_controladores(p, Vsat, Ts=0.05):
@@ -124,18 +127,20 @@ def lista_controladores(p, Vsat, Ts=0.05):
 
 
 def fmt(m):
-    return [f'{m["IAE"]:.1f}', f'{m["ess"]:.2f}', f'{m["Mp"]:.1f}', f'{m["ts"]:.2f}', f'{m["dmax"]:.1f}', f'{m["energia"]:.0f}', f'{m["TV"]:.0f}', 'no' if m['completo'] else 'SI']
+    return [f'{m["IAE"]:.1f}', f'{m["ess"]:.2f}', f'{m["Mp"]:.1f}', f'{m["ts"]:.2f}', f'{m["dmax"]:.1f}', f'{m["energia"]:.0f}', f'{m["TV"]:.0f}', f'{m["irms"]:.2f}', 'no' if m['completo'] else 'SI']
 
 
 def figura_respuestas(S, esc, titulo, archivo, Ts=0.05):
     fig, ax = plt.subplots(2, 1, figsize=(10, 6.2), sharex=True, gridspec_kw=dict(height_ratios=[2, 1]))
     t = np.arange(len(esc['ref'])) * Ts
     ax[0].step(t, esc['ref'] * D, where='post', color=COL['ref'], lw=1.2, ls='--', label='referencia')
-    for nom, th, u, col in S:
-        ax[0].plot(t[:len(th)], th * D, color=col, lw=1.6, label=nom)
-        ax[1].step(t[:len(u)], u, where='post', color=col, lw=1.1)
-    ax[0].set_ylabel('θ [deg]'); ax[0].set_title(titulo); ax[0].legend(loc='upper center', bbox_to_anchor=(0.5, -0.02), ncol=3, fontsize=8, frameon=True)
-    ax[1].set_ylabel('u [V]'); ax[1].set_xlabel('t [s]')
+    for i, (nom, th, u, col) in reversed(list(enumerate(S))):
+        ax[0].plot(t[:len(th)], th * D, color=col, lw=1.9 if i < 2 else 1.0, alpha=1.0 if i < 2 else 0.75, label=nom)
+        if i < 2:
+            ax[1].step(t[:len(u)], u, where='post', color=col, lw=1.0, alpha=0.9)
+    h, l = ax[0].get_legend_handles_labels()
+    ax[0].set_ylabel('θ [deg]'); ax[0].set_title(titulo); ax[0].legend(h[::-1], l[::-1], loc='upper center', bbox_to_anchor=(0.5, -0.02), ncol=3, fontsize=8, frameon=True)
+    ax[1].set_ylabel(f'u [V] ({S[0][0]} y {S[1][0]})' if len(S) > 1 else 'u [V]'); ax[1].set_xlabel('t [s]')
     guardar(fig, archivo)
 
 
@@ -152,7 +157,7 @@ def comparar():
                 filas.append([f'{Vsat:.0f} V', e.replace('_', ' '), nom] + fmt(m))
                 S.append((nom, th, u, col))
             figura_respuestas(S, E[e], f'{E[e]["descripcion"]} (gemelo nominal, saturacion {Vsat:.0f} V)', f'gemelo_{e}_{Vsat:.0f}V.png', Ts)
-    enc = ['Saturacion', 'Escenario', 'Controlador', 'IAE [deg s]', 'e_ss [deg]', 'Mp [%]', 't_s [s]', 'Desv. max pert. [deg]', 'Esfuerzo [V^2 s]', 'TV [V]', 'Paro']
+    enc = ['Saturacion', 'Escenario', 'Controlador', 'IAE [deg s]', 'e_ss [deg]', 'Mp [%]', 't_s [s]', 'Desv. max pert. [deg]', 'Esfuerzo [V^2 s]', 'TV [V]', 'Corriente RMS [A]', 'Paro']
     tabla_md('gemelo_metricas.md', enc, filas)
     for f in filas:
         print(' | '.join(f))
@@ -163,20 +168,21 @@ def robustez_2pct():
     p, E, cfg = contexto()
     Ts = cfg['Ts']; esc = E['seguimiento']
     claves = ('Jp', 'Dp', 'Ksp', 'kf')
+    semillas = (0, 1, 2)
     filas = []; datos = {}
     for Vsat in (15.0, 24.0):
         for nom, c, col in lista_controladores(p, Vsat, Ts):
-            base_m = correr(c, p, esc, Ts)[3]
+            iae0 = float(np.mean([correr(c, p, esc, Ts, semilla=sm)[3]['IAE'] for sm in semillas]))
             cam = []; ess = []; comp = True
             for v in itertools.product((-0.02, 0.0, 0.02), repeat=4):
                 q = dict(p)
                 for k, dv in zip(claves, v):
                     q[k] = p[k] * (1 + dv)
-                m = correr(c, q, esc, Ts)[3]
-                cam.append(100 * (m['IAE'] / base_m['IAE'] - 1)); ess.append(m['essmax']); comp = comp and m['completo']
+                M = [correr(c, q, esc, Ts, semilla=sm)[3] for sm in semillas]
+                cam.append(100 * (np.mean([m['IAE'] for m in M]) / iae0 - 1)); ess.append(np.mean([m['essmax'] for m in M])); comp = comp and all(m['completo'] for m in M)
             datos[(Vsat, nom)] = (np.array(cam), col)
-            filas.append([f'{Vsat:.0f} V', nom, f'{base_m["IAE"]:.1f}', f'{np.min(cam):+.1f}', f'{np.max(cam):+.1f}', f'{np.mean(np.abs(cam)):.1f}', f'{np.max(ess):.2f}', 'no' if comp else 'SI'])
-    tabla_md('gemelo_robustez_2pct.md', ['Saturacion', 'Controlador', 'IAE nominal [deg s]', 'Cambio minimo [%]', 'Cambio maximo [%]', 'Cambio medio abs. [%]', 'e_ss max [deg]', 'Paro'], filas)
+            filas.append([f'{Vsat:.0f} V', nom, f'{iae0:.1f}', f'{np.min(cam):+.1f}', f'{np.max(cam):+.1f}', f'{np.mean(np.abs(cam)):.1f}', f'{np.max(ess):.2f}', 'no' if comp else 'SI'])
+    tabla_md('gemelo_robustez_2pct.md', ['Saturacion', 'Controlador', 'IAE nominal [deg s]', 'Cambio minimo [%]', 'Cambio maximo [%]', 'Cambio medio abs. [%]', 'e_ss max peor caso [deg]', 'Paro'], filas)
     fig, ax = plt.subplots(1, 2, figsize=(11, 4.2), sharey=True)
     for i, Vsat in enumerate((15.0, 24.0)):
         k = [x for x in datos if x[0] == Vsat]
@@ -185,7 +191,7 @@ def robustez_2pct():
         for b, x in zip(bp['boxes'], k):
             b.set_facecolor(datos[x][1]); b.set_edgecolor(COL['texto']); b.set_alpha(0.85)
         ax[i].set_xticks(range(1, len(k) + 1)); ax[i].set_xticklabels([x[1].replace(' (', '\n(').replace(' con ', '\ncon ') for x in k], fontsize=8)
-        ax[i].set_title(f'Variacion de ±2 % en Jp, Dp, Ksp y empuje (81 casos), saturacion {Vsat:.0f} V', fontsize=10)
+        ax[i].set_title(f'±2 % en Jp, Dp, Ksp y empuje (81 casos, promedio de 3 corridas), {Vsat:.0f} V', fontsize=9.5)
     ax[0].set_ylabel('Cambio del IAE [%]')
     guardar(fig, 'gemelo_rob_2pct.png')
     for f in filas:
@@ -212,19 +218,21 @@ def robustez_plantas(n=40):
                 filas.append([etiqueta, f'{Vsat:.0f} V', nom, f'{np.median(iae[ok]) if ok.any() else float("nan"):.1f}', f'{np.percentile(iae[ok], 90) if ok.any() else float("nan"):.1f}',
                               f'{np.max(iae[ok]) if ok.any() else float("nan"):.1f}', f'{np.median(ess[ok]) if ok.any() else float("nan"):.2f}', f'{int(np.sum(~ok))} de {n}'])
     tabla_md('gemelo_robustez_plantas.md', ['Plantas de prueba', 'Saturacion', 'Controlador', 'IAE mediana [deg s]', 'IAE p90', 'IAE max', 'e_ss max mediana [deg]', 'Paros'], filas)
-    fig, ax = plt.subplots(1, 2, figsize=(11, 4.4), sharey=True)
-    for i, Vsat in enumerate((15.0, 24.0)):
-        k = [x for x in datos if x[1] == Vsat]
-        nombres = []
-        for j, x in enumerate(k):
-            iae, ok, col = datos[x]
-            xs = j + 1 + np.random.default_rng(j).uniform(-0.18, 0.18, len(iae))
-            ax[i].scatter(xs[ok], iae[ok], s=14, color=col, alpha=0.8, edgecolors='none')
-            ax[i].scatter(xs[~ok], np.full(np.sum(~ok), np.nanmax(iae[ok]) * 1.08 if ok.any() else 1), s=22, marker='x', color=COL['medido'])
-            nombres.append(x[2].replace('DQN ', 'DQN\n').replace(' con ', '\ncon ').replace(' (', '\n(') + ('\n[+30 %]' if x[0] > 1 else ''))
-        ax[i].set_xticks(range(1, len(k) + 1)); ax[i].set_xticklabels(nombres, fontsize=6.5)
-        ax[i].set_title(f'{n} plantas no vistas, saturacion {Vsat:.0f} V (x = paro por 50°)', fontsize=10)
-    ax[0].set_ylabel('IAE en seguimiento suave [deg s]')
+    fig, ax = plt.subplots(2, 2, figsize=(11, 7.4), sharey='col')
+    for r, (escala, etiqueta) in enumerate(((1.0, 'dentro del rango de entrenamiento'), (1.3, 'con rangos 30 % mas anchos'))):
+        for i, Vsat in enumerate((15.0, 24.0)):
+            k = [x for x in datos if x[1] == Vsat and x[0] == escala]
+            tope = max(np.nanmax(datos[x][0][datos[x][1]]) for x in k if datos[x][1].any())
+            for j, x in enumerate(k):
+                iae, ok, col = datos[x]
+                xs = j + 1 + np.random.default_rng(j).uniform(-0.2, 0.2, len(iae))
+                ax[r, i].scatter(xs[ok], iae[ok], s=15, color=col, alpha=0.85, edgecolors='none')
+                ax[r, i].scatter(xs[~ok], np.full(int(np.sum(~ok)), tope * 1.07), s=30, marker='x', color=COL['medido'])
+            ax[r, i].set_xticks(range(1, len(k) + 1))
+            ax[r, i].set_xticklabels([x[2].replace(' gemelo', '\ngemelo').replace('DQN anterior con aleatorizacion', 'DQN anterior\ncon aleatorizacion').replace(' (Cuadro 3)', '\n(Cuadro 3)') for x in k], fontsize=8)
+            ax[r, i].set_title(f'{n} plantas no vistas {etiqueta}, {Vsat:.0f} V', fontsize=9.5)
+        ax[r, 0].set_ylabel('IAE en seguimiento suave [deg s]')
+    ax[1, 0].set_xlabel('x amarilla: paro por pasar de 50°')
     guardar(fig, 'gemelo_rob_plantas.png')
     for f in filas:
         print(' | '.join(f))
@@ -339,11 +347,37 @@ def figura_verificacion():
     tabla_md('gemelo_verificacion.md', ['Caso', 'Diferencia maxima en theta [deg]', 'Diferencia maxima en u [V]'], filas)
 
 
+def tablas_config():
+    p, c = g.cargar_config()
+    orden = ['Jp', 'Ksp', 'Dp', 'ka', 'tc', 'Dt', 'Rm', 'kt', 'km', 'Jeq', 'kv', 'kq', 'kf', 'rinv', 'g0', 'g1', 'rho', 'Vd', 'sigF', 'tauF', 'Vmax', 'q', 'retardo', 'pruido', 'th0', 'Ri', 'ki']
+    nombres = dict(Jp='Inercia de cabeceo', Ksp='Rigidez por gravedad', Dp='Amortiguamiento viscoso', ka='Amortiguamiento aerodinamico', tc='Friccion de Coulomb del pivote', Dt='Brazo del empuje',
+                   Rm='Resistencia del motor', kt='Constante de par', km='Constante contraelectromotriz', Jeq='Inercia de rotor y helice', kv='Arrastre viscoso del rotor', kq='Arrastre cuadratico de la helice',
+                   kf='Coeficiente de empuje', rinv='Empuje en reversa / hacia adelante', g0='Factor de empuje del rotor 0', g1='Factor de empuje del rotor 1', rho='Densidad relativa del aire', Vd='Voltaje muerto',
+                   sigF='Fluctuacion del empuje', tauF='Correlacion de la fluctuacion', Vmax='Voltaje maximo', q='Resolucion del encoder', retardo='Retardo del lazo', pruido='Ruido del encoder',
+                   th0='Desfase del cero del encoder', Ri='Resistencia aparente del sensor de corriente', ki='Constante aparente del sensor de corriente')
+    tabla_md('gemelo_parametros.md', ['Parametro', 'Clave', 'Valor', 'Unidad', 'Certeza', 'Fuente'],
+             [[nombres[k], f'`{k}`', f'{p[k]:.4g}', c['detalle'][k]['unidad'], c['detalle'][k]['certeza'], c['detalle'][k]['fuente']] for k in orden if k in p])
+    filas = []
+    for k in orden:
+        if k in c['dr']:
+            e = c['dr'][k]
+            lo, hi = (e['lo'] * p[k], e['hi'] * p[k]) if e['tipo'] == 'rel' else (e['lo'], e['hi'])
+            filas.append([nombres[k], f'`{k}`', f'{p[k]:.4g}', f'{lo:.3g} a {hi:.3g}', {'rel': 'uniforme', 'abs': 'uniforme', 'log': 'log-uniforme'}[e['tipo']]])
+    tabla_md('gemelo_dr.md', ['Parametro', 'Clave', 'Nominal', 'Rango en el entrenamiento', 'Distribucion'], filas)
+    filas = []
+    for u in (1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11):
+        a, b2 = g.rotor_ss(u, p), g.rotor_ss(-u, p)
+        t = g.par_estatico(u, p); sn = t / p['Ksp']
+        filas.append([f'{u}', f'{a:.0f}', f'{1e3 * t:.2f}', f'{math.degrees(math.asin(sn)):.1f}' if abs(sn) <= 1 else 'sin equilibrio', f'{max(g.corriente(u, a, b2, p)[0], 0):.2f}'])
+    tabla_md('gemelo_mapa.md', ['u [V]', 'Rotor [rad/s]', 'Par [mN m]', 'Angulo de equilibrio [deg]', 'Corriente por motor [A]'], filas)
+    print('Tablas de configuracion escritas; sostener 10/20/30 grados pide %.1f/%.1f/%.1f V' % tuple(g.voltaje_para(x / D, p) for x in (10, 20, 30)))
+
+
 if __name__ == '__main__':
     modos = dict(seleccionar=lambda: [seleccionar('gemelo_15V'), seleccionar('gemelo_24V')], comparar=comparar, robustez=lambda: [robustez_2pct(), robustez_plantas()],
-                 mapa=figura_mapa, entrenamiento=figura_entrenamiento, verificacion=exportar_verificacion, figura_verificacion=figura_verificacion)
+                 mapa=figura_mapa, entrenamiento=figura_entrenamiento, verificacion=exportar_verificacion, figura_verificacion=figura_verificacion, tablas=tablas_config)
     if len(sys.argv) < 2 or sys.argv[1] not in list(modos) + ['todo']:
         print('Uso: python evaluar_gemelo.py ' + ' | '.join(list(modos) + ['todo']))
         sys.exit(1)
-    for m in (['seleccionar', 'mapa', 'entrenamiento', 'comparar', 'robustez', 'verificacion'] if sys.argv[1] == 'todo' else [sys.argv[1]]):
+    for m in (['seleccionar', 'tablas', 'mapa', 'entrenamiento', 'comparar', 'robustez', 'verificacion'] if sys.argv[1] == 'todo' else [sys.argv[1]]):
         modos[m]()

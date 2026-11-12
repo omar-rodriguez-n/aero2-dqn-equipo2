@@ -307,6 +307,9 @@ def entrenar(d, semilla, episodios=None, guardar=True, eco=True):
     tam = [nobs] + [int(c) for c in np.atleast_1d(cfg['capas'])] + [na]
     duelo = bool(cfg.get('duelo', False))
     red = Red(tam, rng, duelo); obj = Red(tam, rng, duelo); obj.copiar(red)
+    beta = float(cfg.get('polyak', 0)); prom = None
+    if beta > 0:
+        prom = Red(tam, np.random.default_rng(0), duelo); prom.copiar(red)
     Nb = int(cfg['buffer']); B = int(cfg['B'])
     S = np.zeros((Nb, nobs)); S2 = np.zeros((Nb, nobs)); Aa = np.zeros(Nb, int); Rr = np.zeros(Nb); Dd = np.zeros(Nb)
     nb = ptr = pasos = 0
@@ -336,16 +339,22 @@ def entrenar(d, semilla, episodios=None, guardar=True, eco=True):
                     y = Rr[idx] + cfg['gamma'] * (1 - Dd[idx]) * q2[np.arange(B), a2]
                     red.entrenar(S[idx], Aa[idx], y, lr, cfg['gth'], cfg['l2'])
                     obj.copiar(red, cfg['tau'])
+                    if prom is not None:
+                        prom.copiar(red, beta)
             if fin:
                 break
         curva['episodio'].append(ep); curva['recompensa'].append(R); curva['pasos'].append(k)
         curva['promedio'].append(float(np.mean(curva['recompensa'][-25:])))
         ev = math.nan
         if ep % int(cfg['evalcada']) == 0 or ep == episodios:
-            pol = red.pol(cfg, ep)
-            m, J = evaluar_pol(pol, pnom, val, cfg['Ts'], sim, Vs)
-            if len(plantas_val) > 1:
-                J = float(np.mean([J] + [evaluar_pol(pol, pv, val, cfg['Ts'], sim, Vs)[1] for pv in plantas_val[1:]]))
+            J = math.inf
+            for cand in ([red] if prom is None or nb < cfg['warm'] else [red, prom]):
+                polc = cand.pol(cfg, ep)
+                mc, Jc = evaluar_pol(polc, pnom, val, cfg['Ts'], sim, Vs)
+                if len(plantas_val) > 1:
+                    Jc = float(np.mean([Jc] + [evaluar_pol(polc, pv, val, cfg['Ts'], sim, Vs)[1] for pv in plantas_val[1:]]))
+                if Jc < J:
+                    J, m, pol = Jc, mc, polc
             tabla.append([ep, m['IAE'], m['essmax'], J])
             if J < mejor[0]:
                 mejor = (J, pol, ep)
