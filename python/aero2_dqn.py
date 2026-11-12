@@ -319,7 +319,7 @@ def entrenar(d, semilla, episodios=None, guardar=True, eco=True):
     curva = dict(episodio=[], recompensa=[], promedio=[], pasos=[], evaluacion=[])
     tabla = []; mejor = (math.inf, None, 0)
     t0 = time.time()
-    nupd = int(cfg.get('nupd', 1)); lrfin = float(cfg.get('lrfin', cfg['lr']))
+    nupd = int(cfg.get('nupd', 1)); lrfin = float(cfg.get('lrfin', cfg['lr'])); aviso = d.get('aviso')
     for ep in range(1, episodios + 1):
         s = env.reset(); R = 0.0; k = 0
         lr = cfg['lr'] + (lrfin - cfg['lr']) * (ep - 1) / max(episodios - 1, 1)
@@ -346,6 +346,7 @@ def entrenar(d, semilla, episodios=None, guardar=True, eco=True):
         curva['episodio'].append(ep); curva['recompensa'].append(R); curva['pasos'].append(k)
         curva['promedio'].append(float(np.mean(curva['recompensa'][-25:])))
         ev = math.nan
+        punto = None
         if ep % int(cfg['evalcada']) == 0 or ep == episodios:
             J = math.inf
             for cand in ([red] if prom is None or nb < cfg['warm'] else [red, prom]):
@@ -358,6 +359,7 @@ def entrenar(d, semilla, episodios=None, guardar=True, eco=True):
             tabla.append([ep, m['IAE'], m['essmax'], J])
             if J < mejor[0]:
                 mejor = (J, pol, ep)
+            punto = (J, pol)
             envg = Ent(cfg, pnom, np.random.default_rng(1000)); sg = envg.reset(); ev = 0.0
             for _ in range(envg.N):
                 sg, rg, fg = envg.step(A[int(np.argmax(red.fwd(sg[None])[0]))]); ev += rg
@@ -366,6 +368,8 @@ def entrenar(d, semilla, episodios=None, guardar=True, eco=True):
             if eco:
                 print(f'[{cfg["nombre"]} s{semilla}] ep {ep}/{episodios}  R25 {curva["promedio"][-1]:8.1f}  eps {eps:.3f}  J_val {J:8.1f}  {time.time() - t0:5.0f} s', flush=True)
         curva['evaluacion'].append(ev)
+        if aviso is not None:
+            aviso(dict(ep=ep, episodios=episodios, R=R, promedio=curva['promedio'][-1], eps=eps, pasos=pasos, punto=punto, mejor=mejor[0], mejor_ep=mejor[2], t=time.time() - t0))
     tiempo = time.time() - t0
     pol = mejor[1]
     salida = dict(pol=pol, curva={k: np.asarray(v, float) for k, v in curva.items()}, tabla=np.asarray(tabla, float),

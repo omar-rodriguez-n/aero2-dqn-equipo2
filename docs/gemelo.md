@@ -31,6 +31,16 @@ python python/gemelo_visual.py
 
 Abre una ventana con el Aero animado en tiempo real (cuerpo, rotores, flechas de empuje, línea de referencia y límites del paro) y tres gráficas en vivo: ángulo, voltaje y velocidad de los rotores. Se puede elegir el controlador (DQN de 15 V, DQN de 24 V, RE+I o voltaje manual), mover la referencia, darle un empujón, quitar el ruido y cambiar entre la planta nominal y una sorteada. Usa la misma dinámica y los mismos agentes que el entrenamiento; solo necesita `numpy`, `scipy` y `matplotlib`.
 
+### Ver el entrenamiento
+
+```
+python python/entrenar_visual.py gemelo_15V
+```
+
+![Entrenamiento visual](../assets/img/gemelo_entrenamiento_visual.png)
+
+Entrena una semilla (la 7, para no tocar los agentes principales) y muestra en vivo la recompensa por episodio, el examen de cada 25 episodios sobre 11 plantas, y la prueba del agente de ese momento con el Aero animado. Opciones: `--episodios 600` para una corrida corta y `--sin-animacion` para que tarde menos.
+
 ## De dónde salen los números
 
 Hay tres fuentes, en este orden de prioridad:

@@ -26,6 +26,7 @@ El entrenamiento actual usa un gemelo propio del Aero 2 (rotores, empuje cuadrá
 
 ```
 python python/gemelo_visual.py
+python python/entrenar_visual.py gemelo_15V
 python python/aero2_gemelo.py info
 python python/aero2_gemelo.py entrenar gemelo_15V 1 2 3
 python python/aero2_gemelo.py entrenar gemelo_24V 1 2 3
