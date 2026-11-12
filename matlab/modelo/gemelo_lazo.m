@@ -13,6 +13,9 @@ thm = round(esc.x0/p.q)*p.q;
 west = 0;
 v1 = u;
 v2 = u;
+kr = exp(-Ts/max(p.tauF, 1e-3));
+sr = p.sigF*sqrt(1 - kr^2);
+nr = [0 0];
 S.t = esc.t;
 S.ref = esc.ref;
 S.th = zeros(N + 1, 1);
@@ -28,7 +31,12 @@ m = N + 1;
 for k = 1:N
     [u, c, a] = paso_controlador(c, thm, west, esc.ref(k), u);
     v = min(max(u + esc.dv(k), -c.Vsat), c.Vsat);
-    x = gemelo_avanzar(x, v, v1, v2, esc.td(k), C, h, n, nd);
+    tn = 0;
+    if sr > 0
+        nr = kr*nr + sr*randn(1, 2);
+        tn = nr(1)*(C(5)*x(3)*abs(x(3)) + C(6)*x(3)^2) - nr(2)*(C(7)*x(4)*abs(x(4)) + C(8)*x(4)^2);
+    end
+    x = gemelo_avanzar(x, v, v1, v2, esc.td(k) + tn, C, h, n, nd);
     v2 = v1;
     v1 = v;
     thn = round(x(1)/p.q)*p.q;
@@ -37,7 +45,7 @@ for k = 1:N
     end
     west = (thn - thm)/Ts;
     thm = thn;
-    if strcmp(c.tipo, 'dqn') && strcmp(c.pol.modo, 'absoluto_integral')
+    if strcmp(c.tipo, 'dqn') && any(strcmp(c.pol.modo, {'absoluto_integral', 'incremental_integral'}))
         c.z = min(max(c.z + (esc.ref(k + 1) - thm)*Ts, -3*c.pol.zn), 3*c.pol.zn);
     end
     S.th(k + 1) = x(1);
