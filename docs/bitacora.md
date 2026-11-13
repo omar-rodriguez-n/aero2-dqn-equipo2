@@ -27,7 +27,7 @@ Anotar en cada sesión: fecha y hora, número de serie del Aero, saturación usa
 
 | Sesión | Notas |
 | --- | --- |
-| Lab 1 | |
+| Lab 1 (12 nov 2026) | Prueba manual de signos y primera prueba de la red en el Aero real con el bloque suelto; todo pasó sin paros. Mediciones: 4.8° con 3 V, 13.1° con 5 V, periodo libre 6.15 s, decaimiento 0.65 por ciclo. Modelo: `q_aero2_2dofVOR.slx`. Pendiente: registrar θ, u y referencia. |
 | Lab 2 | |
 | Lab 3 | |
 | Lab 4 | |
