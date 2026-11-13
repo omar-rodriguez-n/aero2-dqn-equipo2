@@ -63,6 +63,6 @@ flowchart LR
 | Configuración | Aero 2, helicóptero de 2 GDL: rotor frontal horizontal (canal 0), trasero vertical (canal 1) |
 | Referencias | Cabeceo ±20°, guiñada ±60° |
 | Periodo del agente $$T_s$$ | 0.05 s (20 Hz); QUARC corre a 2 ms |
-| Saturación | ±12 V por rotor (el fabricante permite ±24 V y recomienda ±18 V) |
+| Saturación | ±8 V por rotor (el fabricante permite ±24 V y recomienda ±18 V; sostener ±20° de cabeceo pide unos 5 V) |
 | Paro automático | $$\lvert\theta\rvert > 40°$$ o $$\lvert\psi\rvert > 300°$$ |
 | Encoders | Cabeceo 2880 cuentas por vuelta (0.125°), guiñada 4096 (0.088°); la guiñada gira sin tope |

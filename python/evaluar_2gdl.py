@@ -136,6 +136,15 @@ def entrenamiento(nombre='gemelo2', semillas=(1, 2, 3)):
         k = np.where(T[:, 0] == float(a['episodio']))[0]
         if len(k):
             ax[1].semilogy(T[k[0], 0], T[k[0], 5], '*', color=COL['medido'], ms=14)
+    filas = []
+    elegido = loadmat(os.path.join(m.RES, f'agente_{nombre}.mat'), squeeze_me=True) if os.path.exists(os.path.join(m.RES, f'agente_{nombre}.mat')) else None
+    for s in semillas:
+        f = os.path.join(m.RES, f'agente_{nombre}_s{s}.mat')
+        if os.path.exists(f):
+            a = loadmat(f, squeeze_me=True)
+            usado = elegido is not None and abs(float(elegido['Jval']) - float(a['Jval'])) < 1e-9 and float(elegido['semilla']) == float(a['semilla'])
+            filas.append([f'{s}' + (' (entregada)' if usado else ''), f'{float(a["episodio"]):.0f}', f'{float(a["Jval"]):.1f}', f'{float(a["tiempo"]) / 60:.0f} min', f'{float(a["pasos"]) / 1e6:.2f} millones'])
+    tabla_md('2gdl_agente.md', ['Semilla', 'Episodio elegido', 'J de validación', 'Tiempo', 'Pasos de experiencia'], filas)
     ax[0].set_ylabel('Recompensa (promedio de 25)'); ax[0].legend(fontsize=8); ax[0].set_title('Entrenamiento del DQN de 2 GDL')
     ax[1].set_ylabel('J de validación'); ax[1].set_xlabel('Episodio'); ax[1].set_title('Examen en la planta nominal y 6 sorteadas (estrella: red elegida)')
     guardar(fig, '2gdl_entrenamiento.png')

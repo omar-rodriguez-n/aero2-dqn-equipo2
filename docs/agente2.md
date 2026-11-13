@@ -15,7 +15,7 @@ nav_order: 4
 | --- | --- | --- |
 | Número de agentes | **Uno** que decide los dos voltajes | Los ejes están acoplados: el voltaje que sostiene el cabeceo tuerce la guiñada. Un solo agente ve los dos errores y aprende la compensación; dos agentes separados se estorban |
 | Acciones | Incrementos de voltaje por rotor, 7 niveles cada uno: −2, −0.6, −0.15, 0, +0.15, +0.6, +2 V. Juntos son **7 × 7 = 49 acciones** | Como en 1 GDL: los incrementos dan voltajes finos con pocas acciones y evitan saltos. Los pasos grandes llevan rápido a la zona de trabajo y los chicos ajustan |
-| Saturación | **±12 V** por rotor | Con 12 V el rotor frontal no puede llevar el cabeceo más allá de ~32° en estado estacionario, así que el agente explora sin chocar con los topes. Sostener ±20° pide unos 8 a 9 V |
+| Saturación | **±8 V** por rotor | Como helicóptero, el cabeceo de nuestro Aero es un péndulo flojo (periodo de 10.4 s): sostener ±20° pide solo unos 5 V y con 12 V el agente llegaba a los topes al explorar. Con 8 V sobra para la guiñada (el rotor trasero vence la fricción y compensa el par de reacción del frontal) |
 | Periodo | 50 ms (20 Hz) | Igual que en 1 GDL y que el bloque de Simulink |
 | Error de guiñada | Envuelto a (−180°, 180°] | La guiñada gira sin tope; el agente toma el camino corto y no hay discontinuidad cuando da la vuelta |
 
@@ -69,3 +69,4 @@ $$J = \mathrm{IAE}_\theta + \tfrac13\mathrm{IAE}_\psi + 20\,e_{ss,\theta}^{max} 
 | Problema | Qué se vio | Cambio |
 | --- | --- | --- |
 | Episodios de 3 s | Con acciones al azar y saturación de 18 V, el voltaje deambulaba y la guiñada se iba a girar o el cabeceo pasaba de 40°: el 80 % de los episodios terminaba por la guiñada | Saturación de ±12 V, pasos de voltaje más chicos y error de guiñada envuelto sin terminar el episodio. Los episodios al azar pasaron de 144 a 416 pasos en promedio y el agente empezó a aprender |
+| Planta más floja de lo previsto | En el Aero real el periodo libre del cabeceo como helicóptero fue de 10.4 s (6.15 s en 1 GDL) y la guiñada no se movió con 3 V en un solo rotor. El primer agente se había entrenado con una rigidez tres veces mayor | Rigidez y fricción de guiñada medidas en el gemelo, saturación de ±8 V y reentrenamiento |

@@ -52,7 +52,7 @@ def derivada(th, w, ps, r, a, b, v0, v1, tdp, tdy, C, sin=math.sin, cos=math.cos
     T1 = s1 * b * ab + c1 * b * b
     g = cg * a
     dw = (T0 + kp * Jeq * m1 + tdp - (Dp + ka * (aa + ab)) * w - Ksp * sin(th - th0) - tc * tanh(50 * w) - Jc * st * ct * r * r - g * r * st) * iJp
-    dr = (T1 * ct + ky * Jeq * m0 * ct + tdy - (Dy + kay * (aa + ab)) * r - tcy * tanh(20 * r) + 2 * Jc * st * ct * w * r + g * w * st) / (Jy0 - Jc * st * st)
+    dr = (T1 * ct + ky * Jeq * m0 * ct + tdy - (Dy + kay * (aa + ab)) * r - tcy * tanh(50 * r) + 2 * Jc * st * ct * w * r + g * w * st) / (Jy0 - Jc * st * st)
     return w, dw, r, dr, m0 - a3 * a * aa, m1 - a3 * b * ab
 
 

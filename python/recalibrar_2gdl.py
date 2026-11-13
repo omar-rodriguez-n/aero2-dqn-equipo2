@@ -191,15 +191,16 @@ def modo_ensayo():
     tabla_md('2gdl_ensayo_calibracion.md', ['Parámetro', 'Valor con que se generaron los datos', 'Ajustado', 'Error'], filas)
 
 
-def modo_datos(archivo, salida=None, orden=None):
+def modo_datos(archivo, salida=None, orden=None, nombres=None):
     p0, _ = m.cargar_config()
     r = cargar(archivo, tuple(orden.split(',')) if orden else ('t', 'th', 'ps', 'v0', 'v1'))
     S = segmentos(r)
     print(f'{len(S)} segmentos de {r["t"][-1]:.0f} s')
     for s in S:
         print(f'  {r["t"][s["i0"]]:6.1f}-{r["t"][s["i1"] - 1]:6.1f} s  V0 {s["v0"]:5.1f}  V1 {s["v1"]:5.1f}')
-    p, sol = ajustar(r, S, p0)
-    for n in PARAMS:
+    nombres = nombres.split(',') if nombres else PARAMS
+    p, sol = ajustar(r, S, p0, nombres)
+    for n in nombres:
         print(f'  {n:5s} antes {p0[n]: .5g}  ahora {p[n]: .5g}')
     for f in informe(p, r, S):
         print('  {t0:6.1f}-{t1:6.1f} s V0 {v0:5.1f} V1 {v1:5.1f}: theta final {th_med:6.1f} / {th_sim:6.1f} grados, guinada {wy_med:7.1f} / {wy_sim:7.1f} grados/s'.format(**f))
@@ -213,6 +214,6 @@ if __name__ == '__main__':
     if len(sys.argv) >= 2 and sys.argv[1] == 'ensayo':
         modo_ensayo()
     elif len(sys.argv) >= 3 and sys.argv[1] == 'datos':
-        modo_datos(sys.argv[2], sys.argv[3] if len(sys.argv) > 3 else None, sys.argv[4] if len(sys.argv) > 4 else None)
+        modo_datos(sys.argv[2], sys.argv[3] if len(sys.argv) > 3 and sys.argv[3] != '-' else None, sys.argv[4] if len(sys.argv) > 4 and sys.argv[4] != '-' else None, sys.argv[5] if len(sys.argv) > 5 else None)
     else:
         print('Uso: python recalibrar_2gdl.py ensayo | datos EXP_ident2dof_01.mat [salida.json] [orden]')
