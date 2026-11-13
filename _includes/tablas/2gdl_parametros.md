@@ -19,4 +19,4 @@
 | Zona muerta [V] | `Vd` | 0.3 | Rm, kt, km, Jeq, kv, kq, kf, rinv, Vd ajustados con mediciones de otro Aero 2 real (Politecnico di Milano) y Vd con nuestro Aero | alta |
 | Retardo [s] | `retardo` | 0.006 | Gemelo de 1 GDL (mediciones de otro Aero 2) | media |
 
-<small>Generada automaticamente el 2026-11-13 14:15</small>
+<small>Generada automaticamente el 2026-11-13 14:16</small>

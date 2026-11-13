@@ -264,7 +264,7 @@ def disenar_lqr(p, Ts, Q=(1 / (4 * D2R) ** 2, 0.05, 1 / (3 * D2R) ** 2, 0.05, 10
 
 
 def controlador_lqr(p, Ts, Vsat, **kw):
-    c = dict(tipo='lqr', Vsat=Vsat, p=dict(p), vlin=4.0, tf=0.05, zlim=0.5)
+    c = dict(tipo='lqr', Vsat=Vsat, p=dict(p), vlin=10.0, tf=0.05, zlim=0.5)
     c.update(kw)
     if 'K' not in c:
         c['K'] = disenar_lqr(p, Ts)

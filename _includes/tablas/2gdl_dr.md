@@ -26,4 +26,4 @@
 | Probabilidad de ruido del encoder [–] | `pruido` | 0.02 | 0 a 0.15 |
 | Fluctuación del empuje [–] | `sigF` | 0.04 | 0.01 a 0.07 |
 
-<small>Generada automaticamente el 2026-11-13 14:15</small>
+<small>Generada automaticamente el 2026-11-13 14:16</small>
