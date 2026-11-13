@@ -249,7 +249,7 @@ def politica(pol, o):
     return int(np.argmax(pol['W3'] @ h + pol['b3']))
 
 
-def disenar_lqr(p, Ts, Q=(1 / (4 * D2R) ** 2, 0.05, 1 / (3 * D2R) ** 2, 0.05, 10.0, 5.0), R=(1 / 0.004 ** 2, 1 / 0.004 ** 2)):
+def disenar_lqr(p, Ts, Q=(1 / (5 * D2R) ** 2, 0.05, 1 / (8 * D2R) ** 2, 0.05, 5.0, 2.0), R=(1 / 0.002 ** 2, 1 / 0.002 ** 2)):
     Jy = p['Jy0']
     A = np.zeros((6, 6)); B = np.zeros((6, 2))
     A[0, 1] = 1; A[1, 0] = -p['Ksp'] * math.cos(p['th0']) / p['Jp']; A[1, 1] = -p['Dp'] / p['Jp']
@@ -264,7 +264,7 @@ def disenar_lqr(p, Ts, Q=(1 / (4 * D2R) ** 2, 0.05, 1 / (3 * D2R) ** 2, 0.05, 10
 
 
 def controlador_lqr(p, Ts, Vsat, **kw):
-    c = dict(tipo='lqr', Vsat=Vsat, p=dict(p), vlin=10.0, tf=0.05, zlim=0.5)
+    c = dict(tipo='lqr', Vsat=Vsat, p=dict(p), vlin=8.0, tf=0.4, zlim=0.5)
     c.update(kw)
     if 'K' not in c:
         c['K'] = disenar_lqr(p, Ts)

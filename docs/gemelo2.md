@@ -63,6 +63,21 @@ Cada episodio usa una planta distinta. Los rangos son anchos mientras el gemelo 
 
 {% include tablas/2gdl_dr.md %}
 
+## Lo que se midió en nuestro Aero (13 nov)
+
+Una corrida de 254 s con la configuración de helicóptero: 3 V en el rotor trasero, 3 V en el frontal y oscilaciones libres del cabeceo. Con ella se ajustaron $$K_{sp}, D_p, \tau_c, \theta_0, g_0$$ y $$k_p$$:
+
+| Hallazgo | Valor |
+| --- | --- |
+| Rigidez de cabeceo | 0.0074 N m/rad (periodo libre de unos 11 s). Quanser reporta 0.00744 para el helicóptero; en 1 GDL nuestro Aero tenía 0.0242 |
+| Empuje del rotor frontal | 0.81 del de las mediciones públicas |
+| Golpe del rotor trasero en el cabeceo | Al prender el trasero a 3 V la nariz sube 10° y se asienta en 2°: el par de reacción del arranque del rotor ($$k_p = 0.51$$) |
+| Guiñada | Gira libre con la mano, pero **no se movió con 3 V en ningún rotor**: la fricción seca supera unos 0.0008 N m. Se sortea entre 0.0008 y 0.004 N m |
+
+![Cabeceo medido contra el gemelo](../assets/img/2gdl_calibracion.png)
+
+{% include tablas/2gdl_calibracion.md %}
+
 ## Calibración con el laboratorio
 
 `python python/recalibrar_2gdl.py datos EXP_ident2dof_01.mat config/gemelo2_aero2.json` lee la corrida de identificación (cabeceo, guiñada, $$V_0$$, $$V_1$$), la parte en tramos de voltaje constante, detecta los tramos en que alguien movió el Aero con la mano (con los motores apagados la energía mecánica solo puede bajar; si sube, hubo una mano) y ajusta 11 parámetros a la vez simulando cada tramo desde su estado medido: $$K_{sp}, D_p, \tau_c, \theta_0, g_0, r_{inv}, g_1, D_y, \tau_{cy}, k_y, k_p$$.

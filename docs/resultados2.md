@@ -23,9 +23,13 @@ con estado $$[\theta - \theta_{ref},\ \dot\theta,\ \psi - \psi_{ref},\ \dot\psi,
 2. Se invierte el empuje cuadrático del rotor frontal para obtener $$V_0$$, restando el par de reacción que mete el rotor trasero en el cabeceo.
 3. Se invierte el empuje del rotor trasero para obtener $$V_1$$, restando el par de reacción que el rotor frontal mete en la guiñada (desacoplo).
 
-Cerca de 0 V el empuje cuadrático tiene ganancia casi nula y su inversa ganancia infinita, así que por debajo de 10 V la inversión se reemplaza por una recta; sin eso el voltaje castañeteaba. La velocidad se filtra con una constante de tiempo de 50 ms. Es un controlador clásico fuerte: usa el modelo para cancelar la gravedad, la no linealidad del empuje y el acoplamiento, que es justo lo que el agente tiene que aprender solo.
+Cerca de 0 V el empuje cuadrático tiene ganancia casi nula y su inversa ganancia infinita, así que por debajo de 10 V la inversión se reemplaza por una recta; sin eso el voltaje castañeteaba. La velocidad se filtra con una constante de tiempo de 0.4 s. Es un controlador clásico fuerte: usa el modelo para cancelar la gravedad, la no linealidad del empuje y el acoplamiento, que es justo lo que el agente tiene que aprender solo.
 
 ## Comparación
+
+{: .nota }
+El LQR+I tiene un compromiso que no se pudo resolver: con ganancias altas sigue bien la guiñada pero los voltajes castañetean de tope a tope (±8 V) porque el modelo lineal ignora el retardo de los rotores y el golpe de su par de reacción; con ganancias bajas (las de abajo) los voltajes son suaves pero la fricción de la guiñada lo deja 2° a 4° lejos de la referencia. El DQN aprendió a dar el empujón que vence la fricción y luego bajar el voltaje.
+
 
 {% include tablas/2gdl_metricas.md %}
 
