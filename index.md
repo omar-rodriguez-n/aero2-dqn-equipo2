@@ -4,7 +4,7 @@ layout: home
 nav_order: 1
 ---
 
-# Control de cabeceo del Aero 2 con Deep Q-Learning
+# Control de cabeceo y guiñada del Aero 2 con Deep Q-Learning
 {: .fs-8 }
 
 Equipo 2 · Omar · Valerie · Regina — Control Inteligente y Laboratorio, IBERO Otoño 2026
@@ -16,57 +16,53 @@ Equipo 2 · Omar · Valerie · Regina — Control Inteligente y Laboratorio, IBE
 
 ## Objetivo
 
-Diseñar, entrenar e implementar un agente **DQN (Deep Q-Network)** que haga que el ángulo de cabeceo $$\theta$$ del Quanser Aero 2 (un grado de libertad, guiñada bloqueada) siga una referencia $$\theta_{ref}$$, primero en simulación y después en la planta real, evaluando su desempeño ante perturbaciones y variaciones paramétricas y comparándolo con un controlador por variables de estado.
+Diseñar, entrenar e implementar **un agente DQN (Deep Q-Network)** que controle a la vez el **cabeceo** $$\theta$$ y la **guiñada** $$\psi$$ del Quanser Aero 2 en configuración de **helicóptero de 2 GDL** (rotor frontal horizontal, rotor trasero vertical), primero en un gemelo digital y después en la planta real, evaluando su desempeño ante perturbaciones y variaciones paramétricas y comparándolo con un controlador clásico (LQR con integrador).
 
 {: .importante }
-El gemelo digital de Quanser no funcionó en las computadoras del CPB05, así que el equipo usa la **opción 1 del enunciado**: el modelo no lineal propuesto, con sus parámetros y la característica par-voltaje de los rotores **identificados experimentalmente en el Aero 2 real**. Ese modelo es el entorno de entrenamiento.
-
-{: .nota }
-Mientras llega la identificación completa, el entrenamiento usa un [gemelo digital propio](docs/gemelo): rotores, empuje cuadrático y fluctuación del empuje ajustados a mediciones de un Aero 2 real, con las mismas ecuaciones en Python y en MATLAB y recalibración automática con los datos del laboratorio.
+El proyecto se hizo en dos etapas. La [etapa 1](docs/etapa1) resolvió el cabeceo con la guiñada bloqueada y probó la red en el Aero real. La etapa 2 extiende el agente a los dos ejes acoplados, que es el reto de 2 GDL del enunciado.
 
 <div class="tarjetas">
-  <div class="tarjeta"><strong>1 · Modelo</strong>Ecuación no lineal con zona muerta, asimetría, curvatura y saturación del rotor, dinámica del rotor, fricción y cuantización del encoder.</div>
-  <div class="tarjeta"><strong>2 · Identificación</strong>Cuatro experimentos en el Aero real (oscilación libre, mapa estático, dinámica del rotor, validación cruzada).</div>
-  <div class="tarjeta"><strong>3 · Agente</strong>MDP con acciones incrementales de voltaje y recompensa gaussiana; DQN doble con selección de puntos de control.</div>
-  <div class="tarjeta"><strong>4 · Planta real</strong>Política exportada a un bloque MATLAB Function en QUARC, con saturación, paro automático y comparación contra RE+I.</div>
+  <div class="tarjeta"><strong>1 · Gemelo de 2 GDL</strong>Rotores con empuje cuadrático, pares de reacción cruzados, fuerza centrífuga, giróscopo, fricción y encoders. Calibración automática con una corrida del Aero.</div>
+  <div class="tarjeta"><strong>2 · Agente</strong>Un DQN de 9 entradas y 49 acciones (incrementos de voltaje de cada rotor) con integrales del error y aleatorización de dominio.</div>
+  <div class="tarjeta"><strong>3 · Comparación</strong>LQR con integrador, compensación de gravedad, inversión del empuje y desacoplo del par de reacción.</div>
+  <div class="tarjeta"><strong>4 · Planta real</strong>Bloques MATLAB Function con los pesos escritos, verificados contra el gemelo, para el modelo de QUARC.</div>
 </div>
 
 ## Flujo del proyecto
 
 ```mermaid
 flowchart LR
-    A[Aero 2 real<br/>experimentos E1-E4] -->|datos| B[identificar_modelo.m<br/>modelo no lineal]
-    B --> C[Entorno rlFunctionEnv<br/>MDP incremental]
+    A[Aero 2 real<br/>corrida de identificación] -->|recalibrar_2gdl.py| B[Gemelo de 2 GDL<br/>Python y MATLAB]
+    B --> C[MDP de 2 ejes<br/>9 entradas, 49 acciones]
     C --> D[DQN doble<br/>+ aleatorización de dominio]
-    D --> E[Selección del mejor<br/>punto de control]
-    E --> F[Pesos W1..b3<br/>bloque MATLAB Function]
-    F --> G[Simulink SIL<br/>aero2_control_sim]
-    G --> H[QUARC<br/>aero2_control_quarc]
-    H -->|corridas EXP| I[analizar_experimento.m<br/>brecha sim-real]
-    B -.-> J[RE+I por reubicación<br/>de polos]
-    J --> G
+    D --> E[Mejor red según<br/>examen en 7 plantas]
+    E --> F[Bloque DQN 2 GDL<br/>MATLAB Function]
+    B -.-> G[LQR+I 2 GDL]
+    G --> F2[Bloque LQR+I 2 GDL]
+    F --> H[QUARC<br/>Aero 2 real]
+    F2 --> H
+    H -->|corridas EXP2| I[Brecha<br/>simulación-realidad]
 ```
 
 ## Estado
 
 | Entregable del enunciado | Dónde | Estado |
 | --- | --- | --- |
-| Obtención y validación del modelo no lineal | [Modelo](docs/modelo), [Identificación](docs/identificacion) | <span class="estado-ok">código y protocolo listos, probados con datos sintéticos</span> · <span class="estado-pend">faltan datos del Aero</span> |
-| Formulación del MDP, arquitectura y entrenamiento | [MDP](docs/mdp), [Agente DQN](docs/agente) | <span class="estado-ok">agentes entrenados con el Cuadro 3 y estudio comparativo</span> · <span class="estado-pend">reentrenar con el modelo identificado</span> |
-| Controlador de referencia | [RE+I](docs/referencia) | <span class="estado-ok">listo</span> |
-| Resultados en simulación | [Simulación](docs/resultados-simulacion) | <span class="estado-ok">listos con el Cuadro 3</span> · <span class="estado-pend">repetir con el modelo identificado</span> |
-| Resultados experimentales | [Implementación](docs/implementacion), [Experimentos](docs/resultados-experimentales) | <span class="estado-pend">sesiones de laboratorio</span> |
-| Robustez ±2 % | [Robustez](docs/robustez) | <span class="estado-ok">lista con el Cuadro 3</span> · <span class="estado-pend">repetir con el modelo identificado</span> |
-| Conclusiones | [Conclusiones](docs/conclusiones) | <span class="estado-ok">redactadas con la evidencia de simulación</span> · <span class="estado-pend">faltan los datos del Aero real</span> |
+| Modelo o gemelo validado | [Gemelo de 2 GDL](docs/gemelo2) | <span class="estado-ok">gemelo y calibración listos</span> · <span class="estado-pend">calibrar con la corrida del Aero en 2 GDL</span> |
+| MDP, red y entrenamiento | [MDP y agente](docs/agente2) | <span class="estado-ok">agente entrenado en el gemelo</span> |
+| Resultados en simulación contra controlador clásico | [Resultados de 2 GDL](docs/resultados2) | <span class="estado-ok">listos en el gemelo</span> |
+| Robustez ±2 % | [Resultados de 2 GDL](docs/resultados2#robustez-2-) | <span class="estado-ok">lista</span> |
+| Resultados experimentales | [Implementación](docs/bloque2), [Experimentos](docs/resultados-experimentales) | <span class="estado-ok">1 GDL probado en el Aero</span> · <span class="estado-pend">corridas de 2 GDL</span> |
+| Conclusiones | [Conclusiones](docs/conclusiones) | <span class="estado-pend">completar con las corridas reales</span> |
 | Plan de trabajo, roles y cronograma | [Plan](docs/plan) | <span class="estado-ok">listo</span> |
 
 ## Planta y especificaciones de trabajo
 
 | Concepto | Valor |
 | --- | --- |
-| Configuración | Aero 2, 1 GDL, guiñada bloqueada, ambos rotores en modo diferencial |
-| Rango de referencias | ±30° |
+| Configuración | Aero 2, helicóptero de 2 GDL: rotor frontal horizontal (canal 0), trasero vertical (canal 1) |
+| Referencias | Cabeceo ±20°, guiñada ±60° |
 | Periodo del agente $$T_s$$ | 0.05 s (20 Hz); QUARC corre a 2 ms |
-| Saturación del fabricante | ±24 V (las pruebas inician en ±15 V) |
-| Paro automático | $$\lvert\theta\rvert > 50°$$ (topes mecánicos aproximados −62° / +54°) |
-| Encoder de cabeceo | 2880 cuentas por vuelta (0.125°) |
+| Saturación | ±12 V por rotor (el fabricante permite ±24 V y recomienda ±18 V) |
+| Paro automático | $$\lvert\theta\rvert > 40°$$ o $$\lvert\psi\rvert > 300°$$ |
+| Encoders | Cabeceo 2880 cuentas por vuelta (0.125°), guiñada 4096 (0.088°); la guiñada gira sin tope |

@@ -1,6 +1,7 @@
 ---
 title: Controlador de referencia
 nav_order: 7
+parent: "Etapa 1: cabeceo (1 GDL)"
 ---
 
 # Controlador de referencia: retroalimentación de estados con acción integral (RE+I)

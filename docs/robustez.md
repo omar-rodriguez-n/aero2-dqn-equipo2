@@ -1,6 +1,7 @@
 ---
 title: Análisis de robustez
 nav_order: 11
+parent: "Etapa 1: cabeceo (1 GDL)"
 ---
 
 # Robustez ante variaciones de ±2 % en los parámetros

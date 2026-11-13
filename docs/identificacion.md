@@ -1,6 +1,7 @@
 ---
 title: Identificación experimental
 nav_order: 4
+parent: "Etapa 1: cabeceo (1 GDL)"
 ---
 
 # Identificación experimental en el Aero 2

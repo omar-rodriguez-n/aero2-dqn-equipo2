@@ -1,6 +1,7 @@
 ---
 title: Modelo no lineal
 nav_order: 3
+parent: "Etapa 1: cabeceo (1 GDL)"
 ---
 
 # Modelo no lineal del cabeceo

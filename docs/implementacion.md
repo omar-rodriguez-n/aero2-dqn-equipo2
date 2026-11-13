@@ -1,6 +1,7 @@
 ---
 title: Implementación en QUARC
 nav_order: 9
+parent: "Etapa 1: cabeceo (1 GDL)"
 ---
 
 # Transferencia a la planta real con QUARC

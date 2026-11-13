@@ -1,6 +1,6 @@
 ---
 title: Cómo reproducir
-nav_order: 13
+nav_order: 10
 ---
 
 # Cómo reproducir todo

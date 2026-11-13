@@ -1,6 +1,7 @@
 ---
 title: Formulación del MDP
 nav_order: 5
+parent: "Etapa 1: cabeceo (1 GDL)"
 ---
 
 # Formulación del problema como MDP

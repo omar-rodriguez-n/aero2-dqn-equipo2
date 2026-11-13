@@ -1,6 +1,6 @@
 ---
 title: Bitácora
-nav_order: 14
+nav_order: 11
 ---
 
 # Bitácora de actividades

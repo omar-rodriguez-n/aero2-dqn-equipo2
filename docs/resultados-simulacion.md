@@ -1,6 +1,7 @@
 ---
 title: Resultados en simulación
 nav_order: 8
+parent: "Etapa 1: cabeceo (1 GDL)"
 ---
 
 # Resultados en simulación

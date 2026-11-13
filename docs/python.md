@@ -1,6 +1,7 @@
 ---
 title: Conexión Python ↔ MATLAB
 nav_order: 6.5
+parent: "Etapa 1: cabeceo (1 GDL)"
 ---
 
 # Entrenar en Python desde MATLAB

@@ -1,6 +1,6 @@
 ---
 title: Resultados experimentales
-nav_order: 10
+nav_order: 7
 ---
 
 # Resultados en la planta real

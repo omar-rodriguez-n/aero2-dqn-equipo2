@@ -1,6 +1,7 @@
 ---
 title: Agente DQN
 nav_order: 6
+parent: "Etapa 1: cabeceo (1 GDL)"
 ---
 
 # Agente DQN: arquitectura y entrenamiento

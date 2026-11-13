@@ -1,6 +1,7 @@
 ---
 title: Gemelo digital
 nav_order: 3.5
+parent: "Etapa 1: cabeceo (1 GDL)"
 ---
 
 # Gemelo digital del Aero 2
