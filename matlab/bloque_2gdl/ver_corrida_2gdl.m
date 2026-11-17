@@ -73,6 +73,6 @@ switch c
     case 2
         fprintf('  PARO: la guinada paso de 250 grados desde donde arranco.\n');
     case 3
-        fprintf('  PARO: con 10 V en el rotor trasero la guinada no se movio 8 grados en 4 s. Revisa el seguro de guinada y que el rotor trasero gire.\n');
+        fprintf('  PARO: con 12 V en el rotor trasero, en los dos sentidos, la guinada no se movio 8 grados. Revisa el seguro de guinada y que el rotor trasero gire.\n');
 end
 end

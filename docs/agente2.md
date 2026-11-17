@@ -49,18 +49,20 @@ Es la misma forma que funcionó en 1 GDL, repartida entre los dos ejes: dos camp
 
 | Hiperparámetro | Valor |
 | --- | --- |
-| Red | 9 → 128 → 128 → 49, ReLU (23 345 parámetros) |
+| Red | 9 → 128 → 128 → 49, ReLU (23 345 parámetros). Parte de los pesos de la red de ±8 V |
 | Algoritmo | DQN doble con red objetivo suave (τ = 0.001 por paso) y promedio de Polyak de los pesos |
-| Episodios | 2000 por semilla |
+| Episodios | 2000 por semilla; 25 % arrancan como arranca el control en el Aero, justo después de la detección del signo |
 | Exploración ε | De 1 a 0.03, multiplicando por (1 − 10⁻⁵) en cada paso |
 | Tasa de aprendizaje | Adam, de 5×10⁻⁴ a 10⁻⁴ |
 | γ | 0.99 |
 | Memoria | 200 000 transiciones, lotes de 64, empieza tras 2000 |
-| Selección | Cada 25 episodios se examina la red (y su promedio de Polyak) en la planta nominal y 6 sorteadas con el escenario de validación de 40 s; se guarda la de menor $$J$$ |
+| Selección | Cada 25 episodios se corre **el bloque completo** (detección del signo y modo 1, 82 s) con la red y con su promedio de Polyak, en 8 casos: la planta nominal con el encoder de guiñada en los dos sentidos y 6 plantas sorteadas; se guarda la de menor costo. Entre semillas se elige con 90 plantas sorteadas y 32 esquinas del rango |
 
 $$J = \mathrm{IAE}_\theta + \tfrac13\mathrm{IAE}_\psi + 20\,e_{ss,\theta}^{max} + 10\,e_{ss,\psi}^{max}$$ (en grados). La guiñada pesa un tercio porque sus escalones son tres veces más grandes.
 
 ![Entrenamiento](../assets/img/2gdl_entrenamiento.png)
+
+La semilla 1 tuvo el costo de validación más bajo, pero en la prueba de selección tuvo 3 paros de cabeceo en 60 plantas sorteadas. La semilla 2 tuvo 1 paro en 90 plantas y ninguno en las 32 esquinas del rango (fricción, eficiencia del rotor trasero, acoplamiento, rigidez y empuje en sus extremos, con el encoder en los dos sentidos), así que es la que se entrega.
 
 {% include tablas/2gdl_agente.md %}
 

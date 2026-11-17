@@ -114,3 +114,15 @@ Con el gemelo digital (no necesita MATLAB ni el laboratorio):
 4. Cada *push* a `main` vuelve a publicar el sitio.
 
 Para verlo localmente: `bundle install` y `bundle exec jekyll serve`.
+
+## Proyecto de 2 GDL
+
+| Paso | Comando | Qué produce |
+| --- | --- | --- |
+| Calibrar, entrenar, exportar y armar los bloques | En MATLAB: `entrenar_2gdl(1:2, 'datos/laboratorio/lab_13nov_ident2dof.mat')` | Gemelo calibrado, `resultados/2gdl/agente_gemelo2.mat`, `matlab/bloque_2gdl/bloque_2gdl.slx` |
+| Solo exportar y armar los bloques con la red actual | `entrenar_2gdl([])` | Los bloques y sus pruebas |
+| Entrenar en Python | `python python/aero2_2gdl.py entrenar 1 2` | `resultados/2gdl/agente_gemelo2_s*.mat` |
+| Exportar el código de los bloques | `python python/bloque_2gdl.py` | `aero2_dqn_2gdl.m`, `aero2_lqr_2gdl.m`, `aero2_manual_2gdl.m` y los datos de prueba |
+| Verificar el código de los bloques | En MATLAB: `probar_bloque_2gdl` y `verificar_gemelo2` | Tablas PASA / FALLA |
+| Resultados en el gemelo | `python python/evaluar_bloque_2gdl.py` y `python python/evaluar_2gdl.py todo` | Tablas `2gdl_*.md` y figuras `2gdl_*.png` |
+| Ver una corrida del Aero | En MATLAB: `ver_corrida_2gdl('EXP2_seguimiento_dqn_01.mat')` | Gráfica real contra gemelo y métricas |

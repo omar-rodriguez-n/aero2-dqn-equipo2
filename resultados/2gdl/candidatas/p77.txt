@@ -1,0 +1,3 @@
+agente_gemelo2_bloque_s1.mat mediana 247, paros 2/30 [(9, 1), (12, 1)]
+agente_gemelo2_bloque_s2.mat mediana 267, paros 0/30 []
+agente_gemelo2_tibio_s1.mat mediana 268, paros 0/30 []

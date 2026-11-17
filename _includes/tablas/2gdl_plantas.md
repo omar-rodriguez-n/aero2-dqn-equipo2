@@ -1,6 +1,6 @@
 | Controlador | Mediana | Percentil 90 | Peor caso | Paros |
 | --- | --- | --- | --- | --- |
-| DQN | 137.7 | 179.3 | 248.9 | 0 |
-| LQR+I | 204.0 | 239.8 | 273.8 | 0 |
+| DQN | 127.9 | 149.4 | 163.5 | 0 |
+| LQR+I | 226.0 | 287.0 | 294.4 | 0 |
 
-<small>Generada automaticamente el 2026-11-13 15:12</small>
+<small>Generada automaticamente el 2026-11-17 01:40</small>

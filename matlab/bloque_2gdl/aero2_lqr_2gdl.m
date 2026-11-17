@@ -6,7 +6,7 @@ paro_guinada_grados = 250;
 Ts = 0.050000000000000003;
 espera = 1;
 rampa = 1;
-Vdet = 10;
+Vdet = 12;
 umbral_grados = 8;
 tdet = 4;
 dpert = 2.5;
@@ -28,12 +28,13 @@ ky = 0;
 g0 = 0.81291999999999998;
 g1 = 0.81000000000000005;
 pr = [0.16800000000000001 3.7299999999999999e-06 0.76000000000000001 0.69999999999999996 0.042000000000000003 0.042000000000000003 8.4000000000000004 8.4289999999999994e-05 4.9149999999999997e-07 0.29999999999999999 0.69999999999999996];
-persistent fase signo psi_ini v1d t_lim parado modo_ant t_ini t_esc th_ant ps_ant u_ant zp zy refp refy dv t_sig v_ap primero filtro filtro_ok
+persistent fase signo dir psi_ini v1d t_lim parado modo_ant t_ini t_esc th_ant ps_ant u_ant zp zy refp refy dv t_sig v_ap primero filtro filtro_ok
 theta = 2*pi/2880*double(cuentas_cab);
 psi_enc = 2*pi/4096*double(cuentas_gui);
 if isempty(fase)
     fase = 0;
     signo = signo_guinada;
+    dir = -1;
     psi_ini = psi_enc;
     v1d = 0;
     t_lim = -1;
@@ -92,32 +93,42 @@ if t >= t_sig - 1e-6
                     psi_ini = psi_enc;
                     v1d = 0;
                     t_lim = -1;
+                    dir = -1;
                 else
                     fase = 2;
                     modo_ant = 0;
                 end
             end
         elseif fase == 1
-            v1d = max(v1d - rampa*Ts, -Vdet);
-            if v1d <= -Vdet && t_lim < 0
+            v1d = min(max(v1d + dir*rampa*Ts, -Vdet), Vdet);
+            if abs(v1d) >= Vdet && t_lim < 0
                 t_lim = t + tdet;
             end
-            v0d = min(max(-kpd*theta - kdd*wp, 0), V0det);
+            v0d = min(max(-kpd*theta - kdd*wp, -V0det), V0det);
             d = (psi_enc - psi_ini)*180/pi;
             u_ant = [v0d; v1d];
             v_ap = [v0d; v1d];
             if abs(d) >= umbral_grados
                 if d > 0
-                    signo = -1;
+                    signo = dir;
                 else
-                    signo = 1;
+                    signo = -dir;
                 end
                 fase = 2;
                 modo_ant = 0;
             elseif t_lim >= 0 && t >= t_lim - 1e-6
-                parado = 3;
-                u_ant = [0; 0];
-                v_ap = [0; 0];
+                if dir < 0
+                    dir = 1;
+                    v1d = 0;
+                    t_lim = -1;
+                    psi_ini = psi_enc;
+                    u_ant = [v0d; 0];
+                    v_ap = [v0d; 0];
+                else
+                    parado = 3;
+                    u_ant = [0; 0];
+                    v_ap = [0; 0];
+                end
             end
         end
         if fase == 2 && parado == 0

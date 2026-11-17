@@ -1,6 +1,6 @@
-| Semilla | Episodio elegido | J de validación | Tiempo | Pasos de experiencia |
+| Semilla | Episodio guardado | Costo de validación | Tiempo | Pasos de experiencia |
 | --- | --- | --- | --- | --- |
-| 1 (entregada) | 1900 | 166.3 | 27 min | 1.14 millones |
-| 2 | 1600 | 180.6 | 28 min | 1.14 millones |
+| semilla 1 | 950 | 367.4 | 28 min | 1.17 millones |
+| semilla 2 (entregada) | 1225 | 371.9 | 30 min | 1.17 millones |
 
-<small>Generada automaticamente el 2026-11-13 15:12</small>
+<small>Generada automaticamente el 2026-11-17 01:40</small>

@@ -36,14 +36,14 @@ Adentro de cada uno hay un *MATLAB Function* con los números escritos (pesos de
 
 ```mermaid
 flowchart LR
-    A[Fase 0<br/>1 s con los motores en 0] -->|signo_guinada = 0| B[Fase 1<br/>rotor trasero sube 1 V/s]
+    A[Fase 0<br/>1 s con los motores en 0] -->|signo_guinada = 0| B[Fase 1<br/>rotor trasero en reversa, 1 V/s<br/>frontal sostiene la nariz]
     A -->|signo ya fijado| C
     B -->|la guiñada se movió 8°| C[Fase 2<br/>control con el escenario de modo]
-    B -->|10 V durante 4 s sin moverse| P[Paro 3]
+    B -->|12 V en los dos sentidos sin moverse| P[Paro 3]
     C -->|cabeceo > 40° o guiñada > 250°| Q[Paro 1 o 2]
 ```
 
-**Detección del signo de la guiñada.** No se pudo medir hacia dónde gira la guiñada con voltaje positivo en el rotor trasero, ni el sentido del encoder. El bloque lo averigua solo: sube el rotor trasero despacio (una rampa, para no darle al cabeceo el golpe del arranque del rotor) hasta que la guiñada se mueve 8°, y define la guiñada positiva como el lado hacia el que empujó. En el gemelo, con la fricción nominal, se mueve con unos 5 V a los 8 s. Si ya se sabe el signo, `signo_guinada = 1` o `-1` al inicio del código se salta esa fase.
+**Detección del signo de la guiñada.** No se pudo medir hacia dónde gira la guiñada con voltaje positivo en el rotor trasero, ni el sentido del encoder. El bloque lo averigua solo: gira el rotor trasero en reversa cada vez más fuerte (1 V/s, hasta 12 V) mientras el frontal sostiene la nariz con un PD, y cuando la guiñada se mueve 8° define la guiñada positiva como el lado opuesto al que se movió. En reversa, el par de reacción del rotor trasero baja la nariz, y el rotor frontal la sostiene empujando hacia arriba, que es su sentido eficiente. Si con 12 V en reversa no se mueve en 4 s, prueba hacia adelante; si tampoco, activa el paro 3. En el gemelo nominal se mueve con unos 4 V a los 7 s, y con la fricción más alta del rango, con unos 7 a 8 V a los 10 u 11 s. Si ya se sabe el signo, `signo_guinada = 1` o `-1` al inicio del código se salta esa fase.
 
 **Escenarios.**
 

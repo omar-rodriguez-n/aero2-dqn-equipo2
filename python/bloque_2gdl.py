@@ -5,7 +5,7 @@ import aero2_2gdl as m
 
 SALIDA = os.path.join(m.RAIZ, 'matlab', 'bloque_2gdl')
 D = 180 / math.pi
-AJUSTES = dict(signo_guinada=0.0, Vsat=12.0, paro_cabeceo_grados=40.0, paro_guinada_grados=250.0, Ts=0.05, espera=1.0, rampa=1.0, Vdet=10.0,
+AJUSTES = dict(signo_guinada=0.0, Vsat=12.0, paro_cabeceo_grados=40.0, paro_guinada_grados=250.0, Ts=0.05, espera=1.0, rampa=1.0, Vdet=12.0,
                umbral_grados=8.0, tdet=4.0, dpert=2.5, refp_max=20.0, kpd=25.0, kdd=8.0, V0det=8.0)
 SEC_P = [0.0, 10.0, 10.0, -10.0, -10.0, 15.0, 15.0, 0.0, 0.0]
 SEC_Y = [0.0, 0.0, 40.0, 40.0, -40.0, -40.0, 0.0, 0.0, 0.0]
@@ -27,7 +27,7 @@ class Bloque:
         psi_enc = 2 * math.pi / 4096 * cg
         if not self.ini:
             self.ini = True
-            self.fase = 0; self.signo = a['signo_guinada']; self.psi_ini = psi_enc; self.v1d = 0.0; self.t_lim = -1.0; self.parado = 0
+            self.fase = 0; self.signo = a['signo_guinada']; self.psi_ini = psi_enc; self.v1d = 0.0; self.t_lim = -1.0; self.parado = 0; self.dir = -1.0
             self.modo_ant = 0; self.t_ini = t; self.t_esc = t; self.th_ant = theta; self.ps_ant = psi_enc; self.u = [0.0, 0.0]; self.zp = 0.0; self.zy = 0.0
             self.refp = 0.0; self.refy = 0.0; self.dv = [0.0, 0.0]; self.t_sig = t; self.v = [0.0, 0.0]; self.primero = 1; self.filtro = None
         if self.parado == 0 and abs(theta) * 180 / math.pi > a['paro_cabeceo_grados']:
@@ -50,22 +50,26 @@ class Bloque:
                     self.v = [0.0, 0.0]; self.u = [0.0, 0.0]
                     if t - self.t_ini >= a['espera'] - 1e-6:
                         if self.signo == 0:
-                            self.fase = 1; self.psi_ini = psi_enc; self.v1d = 0.0; self.t_lim = -1.0
+                            self.fase = 1; self.psi_ini = psi_enc; self.v1d = 0.0; self.t_lim = -1.0; self.dir = -1.0
                         else:
                             self.fase = 2; self.modo_ant = 0
                 elif self.fase == 1:
-                    self.v1d = max(self.v1d - a['rampa'] * Ts, -a['Vdet'])
-                    if self.v1d <= -a['Vdet'] and self.t_lim < 0:
+                    self.v1d = lim(self.v1d + self.dir * a['rampa'] * Ts, a['Vdet'])
+                    if abs(self.v1d) >= a['Vdet'] and self.t_lim < 0:
                         self.t_lim = t + a['tdet']
-                    v0d = min(max(-a['kpd'] * theta - a['kdd'] * wp, 0.0), a['V0det'])
+                    v0d = lim(-a['kpd'] * theta - a['kdd'] * wp, a['V0det'])
                     d = (psi_enc - self.psi_ini) * 180 / math.pi
                     self.u = [v0d, self.v1d]
                     self.v = [v0d, self.v1d]
                     if abs(d) >= a['umbral_grados']:
-                        self.signo = -1.0 if d > 0 else 1.0
+                        self.signo = self.dir if d > 0 else -self.dir
                         self.fase = 2; self.modo_ant = 0
                     elif self.t_lim >= 0 and t >= self.t_lim - 1e-6:
-                        self.parado = 3; self.u = [0.0, 0.0]; self.v = [0.0, 0.0]
+                        if self.dir < 0:
+                            self.dir = 1.0; self.v1d = 0.0; self.t_lim = -1.0; self.psi_ini = psi_enc
+                            self.u = [v0d, 0.0]; self.v = [v0d, 0.0]
+                        else:
+                            self.parado = 3; self.u = [0.0, 0.0]; self.v = [0.0, 0.0]
                 if self.fase == 2 and self.parado == 0:
                     if mo != self.modo_ant:
                         self.t_esc = t; self.modo_ant = mo; self.zp = 0.0; self.zy = 0.0; self.primero = 1; self.filtro = None
@@ -207,12 +211,13 @@ sec_y = [{' '.join(f'{x:g}' for x in SEC_Y)}];
 '''
 
 
-CUERPO_INICIO = '''persistent fase signo psi_ini v1d t_lim parado modo_ant t_ini t_esc th_ant ps_ant u_ant zp zy refp refy dv t_sig v_ap primero filtro filtro_ok
+CUERPO_INICIO = '''persistent fase signo dir psi_ini v1d t_lim parado modo_ant t_ini t_esc th_ant ps_ant u_ant zp zy refp refy dv t_sig v_ap primero filtro filtro_ok
 theta = 2*pi/2880*double(cuentas_cab);
 psi_enc = 2*pi/4096*double(cuentas_gui);
 if isempty(fase)
     fase = 0;
     signo = signo_guinada;
+    dir = -1;
     psi_ini = psi_enc;
     v1d = 0;
     t_lim = -1;
@@ -271,32 +276,42 @@ if t >= t_sig - 1e-6
                     psi_ini = psi_enc;
                     v1d = 0;
                     t_lim = -1;
+                    dir = -1;
                 else
                     fase = 2;
                     modo_ant = 0;
                 end
             end
         elseif fase == 1
-            v1d = max(v1d - rampa*Ts, -Vdet);
-            if v1d <= -Vdet && t_lim < 0
+            v1d = min(max(v1d + dir*rampa*Ts, -Vdet), Vdet);
+            if abs(v1d) >= Vdet && t_lim < 0
                 t_lim = t + tdet;
             end
-            v0d = min(max(-kpd*theta - kdd*wp, 0), V0det);
+            v0d = min(max(-kpd*theta - kdd*wp, -V0det), V0det);
             d = (psi_enc - psi_ini)*180/pi;
             u_ant = [v0d; v1d];
             v_ap = [v0d; v1d];
             if abs(d) >= umbral_grados
                 if d > 0
-                    signo = -1;
+                    signo = dir;
                 else
-                    signo = 1;
+                    signo = -dir;
                 end
                 fase = 2;
                 modo_ant = 0;
             elseif t_lim >= 0 && t >= t_lim - 1e-6
-                parado = 3;
-                u_ant = [0; 0];
-                v_ap = [0; 0];
+                if dir < 0
+                    dir = 1;
+                    v1d = 0;
+                    t_lim = -1;
+                    psi_ini = psi_enc;
+                    u_ant = [v0d; 0];
+                    v_ap = [v0d; 0];
+                else
+                    parado = 3;
+                    u_ant = [0; 0];
+                    v_ap = [0; 0];
+                end
             end
         end
         if fase == 2 && parado == 0
