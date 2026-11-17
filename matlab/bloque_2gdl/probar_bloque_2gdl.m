@@ -55,6 +55,17 @@ rearme = t_re >= 1.5 - 1e-9 && t_re <= 1.6 + 1e-9;
 clear('f');
 clear('aero2_dqn_2gdl');
 f = @aero2_dqn_2gdl;
+[v6, r6] = f(0, 0, 1, [0 0], 0);
+[v6, r6] = f(400, 0, 1, [0 0], 0.05);
+p1 = r6(9) == 1;
+[v6, r6] = f(400, 0, 0, [0 0], 0.1);
+[v6, r6] = f(0, 0, 0, [0 0], 0.15);
+p3 = r6(9) == 0 && all(v6 == 0);
+[v6, r6] = f(0, 0, 1, [0 0], 0.2);
+manual = p1 && p3 && r6(9) == 0;
+clear('f');
+clear('aero2_dqn_2gdl');
+f = @aero2_dqn_2gdl;
 [v4, r4] = f(0, 0, 0, [0 0], 0);
 apagado = true;
 for j = 1:100
@@ -62,9 +73,9 @@ for j = 1:100
     apagado = apagado && all(v4 == 0);
 end
 clear('aero2_dqn_2gdl');
-bien = paro && apagado && rearme;
+bien = paro && apagado && rearme && manual;
 ok = ok && bien;
-fprintf('  paro sostenido mientras el cabeceo sigue en 50 grados %d, rearme %.2f s despues de volver a 0 grados %d, modo 0 apaga los motores %d -> %s\n', paro, t_re, rearme, apagado, estado{bien + 1});
+fprintf('  paro sostenido mientras el cabeceo sigue en 50 grados %d, rearme %.2f s despues de volver a 0 grados %d, modo 0 y de regreso reinicia el control %d, modo 0 apaga los motores %d -> %s\n', paro, t_re, rearme, manual, apagado, estado{bien + 1});
 if ~ok
     error('La prueba de los bloques de 2 GDL fallo: no los uses en el Aero y avisa.');
 end

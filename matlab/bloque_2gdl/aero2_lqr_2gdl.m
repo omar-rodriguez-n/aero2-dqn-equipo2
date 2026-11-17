@@ -21,7 +21,7 @@ rearme_gui = 200;
 rearme_vgui = 30;
 rearme_t = 1.5;
 rearme_max = 20;
-vref_cab = 10;
+vref_cab = 15;
 vref_gui = 20;
 sec_p = [0 10 10 -10 -10 15 15 0 0];
 sec_y = [0 0 40 40 -40 -40 0 0 0];
@@ -93,6 +93,10 @@ if t >= t_sig - 1e-6
             t_ok = 0;
             nre = nre + 1;
         end
+    end
+    if mo <= 0 && parado > 0
+        parado = 0;
+        t_ok = 0;
     end
     if parado > 0 || mo <= 0
         u_ant = [0; 0];

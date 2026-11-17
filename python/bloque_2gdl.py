@@ -7,7 +7,7 @@ SALIDA = os.path.join(m.RAIZ, 'matlab', 'bloque_2gdl')
 D = 180 / math.pi
 AJUSTES = dict(signo_guinada=0.0, Vsat=12.0, paro_cabeceo_grados=40.0, paro_guinada_grados=250.0, Ts=0.05, espera=1.0, rampa=1.0, Vdet=12.0,
                umbral_grados=8.0, tdet=4.0, dpert=2.5, refp_max=20.0, kpd=25.0, kdd=8.0, V0det=8.0,
-               rearme=1.0, rearme_cab=10.0, rearme_vcab=20.0, rearme_gui=200.0, rearme_vgui=30.0, rearme_t=1.5, rearme_max=20.0, vref_cab=10.0, vref_gui=20.0)
+               rearme=1.0, rearme_cab=10.0, rearme_vcab=20.0, rearme_gui=200.0, rearme_vgui=30.0, rearme_t=1.5, rearme_max=20.0, vref_cab=15.0, vref_gui=20.0)
 SEC_P = [0.0, 10.0, 10.0, -10.0, -10.0, 15.0, 15.0, 0.0, 0.0]
 SEC_Y = [0.0, 0.0, 40.0, 40.0, -40.0, -40.0, 0.0, 0.0, 0.0]
 NREG = 10
@@ -48,6 +48,8 @@ class Bloque:
                 self.t_ok = self.t_ok + Ts if ok else 0.0
                 if self.t_ok >= a['rearme_t'] - 1e-6:
                     self.parado = 0; self.t_ok = 0.0; self.nre += 1
+            if mo <= 0 and self.parado > 0:
+                self.parado = 0; self.t_ok = 0.0
             if self.parado > 0 or mo <= 0:
                 self.u = [0.0, 0.0]; self.zp = 0.0; self.zy = 0.0; self.dv = [0.0, 0.0]; self.refp = 0.0; self.refy = 0.0; self.modo_ant = 0
                 self.v = [0.0, 0.0]
@@ -300,6 +302,10 @@ if t >= t_sig - 1e-6
             t_ok = 0;
             nre = nre + 1;
         end
+    end
+    if mo <= 0 && parado > 0
+        parado = 0;
+        t_ok = 0;
     end
     if parado > 0 || mo <= 0
         u_ant = [0; 0];
