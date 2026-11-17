@@ -12,17 +12,17 @@ def metricas(S):
     R = S['R']; Ts = 0.05
     k = np.where(R[:, 7] == 2)[0]
     if not len(k):
-        return dict(control=False, paro=int(R[-1, 8]))
+        return dict(control=False, paro=int(np.max(R[:, 8])))
     k0 = k[0]; r = R[k0:]
     ep = r[:, 2] - r[:, 0]; ey = (r[:, 3] - r[:, 1] + 180) % 360 - 180
-    cam = np.where((np.abs(np.diff(r[:, 2])) > 1e-9) | (np.abs(np.diff(r[:, 3])) > 1e-9))[0]
+    cam = bq.cambios(r)
     fines = list(cam) + [len(r) - 1]
     M = round(2 / Ts)
     ssp = [np.mean(np.abs(ep[max(f - M, 0):f])) for f in fines if f > M]
     ssy = [np.mean(np.abs(ey[max(f - M, 0):f])) for f in fines if f > M]
     return dict(control=True, t_control=S['t'][k0], IAE_p=float(np.sum(np.abs(ep)) * Ts), IAE_y=float(np.sum(np.abs(ey)) * Ts),
                 ess_p=float(np.mean(ssp)), ess_y=float(np.mean(ssy)), Vrms0=float(np.sqrt(np.mean(r[:, 4] ** 2))), Vrms1=float(np.sqrt(np.mean(r[:, 5] ** 2))),
-                paro=int(R[-1, 8]), signo=int(R[-1, 9]), thmax=float(np.max(np.abs(R[:, 0]))))
+                paro=int(np.max(R[:, 8])), signo=int(R[-1, 9]), thmax=float(np.max(np.abs(R[:, 0]))))
 
 
 def figura(S, titulo, archivo):

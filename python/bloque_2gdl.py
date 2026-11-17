@@ -6,7 +6,8 @@ import aero2_2gdl as m
 SALIDA = os.path.join(m.RAIZ, 'matlab', 'bloque_2gdl')
 D = 180 / math.pi
 AJUSTES = dict(signo_guinada=0.0, Vsat=12.0, paro_cabeceo_grados=40.0, paro_guinada_grados=250.0, Ts=0.05, espera=1.0, rampa=1.0, Vdet=12.0,
-               umbral_grados=8.0, tdet=4.0, dpert=2.5, refp_max=20.0, kpd=25.0, kdd=8.0, V0det=8.0)
+               umbral_grados=8.0, tdet=4.0, dpert=2.5, refp_max=20.0, kpd=25.0, kdd=8.0, V0det=8.0,
+               rearme=1.0, rearme_cab=10.0, rearme_vcab=20.0, rearme_gui=200.0, rearme_vgui=30.0, rearme_t=1.5, rearme_max=20.0, vref_cab=10.0, vref_gui=20.0)
 SEC_P = [0.0, 10.0, 10.0, -10.0, -10.0, 15.0, 15.0, 0.0, 0.0]
 SEC_Y = [0.0, 0.0, 40.0, 40.0, -40.0, -40.0, 0.0, 0.0, 0.0]
 NREG = 10
@@ -30,6 +31,7 @@ class Bloque:
             self.fase = 0; self.signo = a['signo_guinada']; self.psi_ini = psi_enc; self.v1d = 0.0; self.t_lim = -1.0; self.parado = 0; self.dir = -1.0
             self.modo_ant = 0; self.t_ini = t; self.t_esc = t; self.th_ant = theta; self.ps_ant = psi_enc; self.u = [0.0, 0.0]; self.zp = 0.0; self.zy = 0.0
             self.refp = 0.0; self.refy = 0.0; self.dv = [0.0, 0.0]; self.t_sig = t; self.v = [0.0, 0.0]; self.primero = 1; self.filtro = None
+            self.t_ok = 0.0; self.nre = 0; self.rpf = 0.0; self.ryf = 0.0
         if self.parado == 0 and abs(theta) * 180 / math.pi > a['paro_cabeceo_grados']:
             self.parado = 1
         if self.parado == 0 and abs(psi_enc) * 180 / math.pi > a['paro_guinada_grados']:
@@ -40,6 +42,12 @@ class Bloque:
             wp = (theta - self.th_ant) / Ts
             wy_enc = (psi_enc - self.ps_ant) / Ts
             self.th_ant = theta; self.ps_ant = psi_enc
+            if self.parado == 1 or self.parado == 2:
+                ok = (a['rearme'] > 0 and mo > 0 and self.nre < a['rearme_max'] and abs(theta) * 180 / math.pi < a['rearme_cab'] and abs(wp) * 180 / math.pi < a['rearme_vcab']
+                      and abs(psi_enc) * 180 / math.pi < a['rearme_gui'] and abs(wy_enc) * 180 / math.pi < a['rearme_vgui'])
+                self.t_ok = self.t_ok + Ts if ok else 0.0
+                if self.t_ok >= a['rearme_t'] - 1e-6:
+                    self.parado = 0; self.t_ok = 0.0; self.nre += 1
             if self.parado > 0 or mo <= 0:
                 self.u = [0.0, 0.0]; self.zp = 0.0; self.zy = 0.0; self.dv = [0.0, 0.0]; self.refp = 0.0; self.refy = 0.0; self.modo_ant = 0
                 self.v = [0.0, 0.0]
@@ -73,6 +81,7 @@ class Bloque:
                 if self.fase == 2 and self.parado == 0:
                     if mo != self.modo_ant:
                         self.t_esc = t; self.modo_ant = mo; self.zp = 0.0; self.zy = 0.0; self.primero = 1; self.filtro = None
+                        self.rpf = theta; self.ryf = self.signo * psi_enc
                     tc = t - self.t_esc
                     if mo == 1:
                         k = min(math.floor((tc + 1e-6) / 8), 8)
@@ -82,7 +91,16 @@ class Bloque:
                         self.dv = [a['dpert'] if (tc + 1e-6 >= 20 and tc + 1e-6 < 23) else 0.0, a['dpert'] if (tc + 1e-6 >= 40 and tc + 1e-6 < 43) else 0.0]
                     else:
                         rp = lim(ref_manual[0], a['refp_max']); ry = ref_manual[1]; self.dv = [0.0, 0.0]
-                    self.refp = rp * math.pi / 180; self.refy = ry * math.pi / 180
+                    rpt = rp * math.pi / 180; ryt = ry * math.pi / 180
+                    if a['vref_cab'] > 0:
+                        self.rpf = self.rpf + lim(rpt - self.rpf, a['vref_cab'] * math.pi / 180 * Ts)
+                    else:
+                        self.rpf = rpt
+                    if a['vref_gui'] > 0:
+                        self.ryf = self.ryf + lim(m.envolver(ryt - self.ryf), a['vref_gui'] * math.pi / 180 * Ts)
+                    else:
+                        self.ryf = ryt
+                    self.refp = self.rpf; self.refy = self.ryf
                     psi = self.signo * psi_enc; wy = self.signo * wy_enc
                     ey = m.envolver(self.refy - psi)
                     if self.tipo == 'dqn':
@@ -167,20 +185,26 @@ def simular(bloque, p, modo, ref_manual=(0.0, 0.0), T=80.0, sy=1.0, semilla=0, r
     return dict(t=np.arange(N + 1) * Ts, X=X, V=V, R=R, CC=CC)
 
 
-def costo(pol, p, sy, semilla, T=82.0):
-    S = simular(Bloque('dqn', pol), p, 1, (0.0, 0.0), T, sy, semilla=500 + semilla)
+def cambios(r):
+    d = (np.abs(np.diff(r[:, 2])) > 1e-9) | (np.abs(np.diff(r[:, 3])) > 1e-9)
+    return np.where(d & ~np.concatenate([[False], d[:-1]]))[0]
+
+
+def costo(pol, p, sy, semilla, T=None, modo=1):
+    T = T or (82.0 if modo == 1 else 62.0)
+    S = simular(Bloque('dqn', pol, dict(rearme=0.0)), p, modo, (0.0, 0.0), T, sy, semilla=500 + semilla)
     R = S['R']; Ts = 0.05
     k = np.where(R[:, 7] == 2)[0]
     if not len(k):
         return 2e4, dict(IAE_p=0.0, IAE_y=0.0, essmax_p=0.0, essmax_y=0.0)
     r = R[k[0]:]
     ep = r[:, 2] - r[:, 0]; ey = (r[:, 3] - r[:, 1] + 180) % 360 - 180
-    cam = np.where((np.abs(np.diff(r[:, 2])) > 1e-9) | (np.abs(np.diff(r[:, 3])) > 1e-9))[0]
+    cam = cambios(r)
     M = round(2 / Ts)
     fines = [f for f in list(cam) + [len(r) - 1] if f > M]
     sp = max(np.mean(np.abs(ep[f - M:f])) for f in fines); sy_ = max(np.mean(np.abs(ey[f - M:f])) for f in fines)
     mt = dict(IAE_p=float(np.sum(np.abs(ep)) * Ts), IAE_y=float(np.sum(np.abs(ey)) * Ts), essmax_p=float(sp), essmax_y=float(sy_))
-    J = mt['IAE_p'] + mt['IAE_y'] / 3 + 20 * sp + 10 * sy_ + (1e4 if R[-1, 8] > 0 else 0.0)
+    J = mt['IAE_p'] + mt['IAE_y'] / 3 + 20 * sp + 10 * sy_ + (1e4 if np.max(R[:, 8]) > 0 else 0.0)
     return J, mt
 
 
@@ -206,12 +230,21 @@ refp_max = {a['refp_max']:g};
 kpd = {a['kpd']:g};
 kdd = {a['kdd']:g};
 V0det = {a['V0det']:g};
+rearme = {a['rearme']:g};
+rearme_cab = {a['rearme_cab']:g};
+rearme_vcab = {a['rearme_vcab']:g};
+rearme_gui = {a['rearme_gui']:g};
+rearme_vgui = {a['rearme_vgui']:g};
+rearme_t = {a['rearme_t']:.17g};
+rearme_max = {a['rearme_max']:g};
+vref_cab = {a['vref_cab']:.17g};
+vref_gui = {a['vref_gui']:.17g};
 sec_p = [{' '.join(f'{x:g}' for x in SEC_P)}];
 sec_y = [{' '.join(f'{x:g}' for x in SEC_Y)}];
 '''
 
 
-CUERPO_INICIO = '''persistent fase signo dir psi_ini v1d t_lim parado modo_ant t_ini t_esc th_ant ps_ant u_ant zp zy refp refy dv t_sig v_ap primero filtro filtro_ok
+CUERPO_INICIO = '''persistent fase signo dir psi_ini v1d t_lim parado modo_ant t_ini t_esc th_ant ps_ant u_ant zp zy refp refy dv t_sig v_ap primero filtro filtro_ok t_ok nre rpf ryf
 theta = 2*pi/2880*double(cuentas_cab);
 psi_enc = 2*pi/4096*double(cuentas_gui);
 if isempty(fase)
@@ -238,6 +271,10 @@ if isempty(fase)
     primero = 1;
     filtro = [0; 0];
     filtro_ok = 0;
+    t_ok = 0;
+    nre = 0;
+    rpf = 0;
+    ryf = 0;
 end
 if parado == 0 && abs(theta)*180/pi > paro_cabeceo_grados
     parado = 1;
@@ -252,6 +289,18 @@ if t >= t_sig - 1e-6
     wy_enc = (psi_enc - ps_ant)/Ts;
     th_ant = theta;
     ps_ant = psi_enc;
+    if parado == 1 || parado == 2
+        if rearme > 0 && mo > 0 && nre < rearme_max && abs(theta)*180/pi < rearme_cab && abs(wp)*180/pi < rearme_vcab && abs(psi_enc)*180/pi < rearme_gui && abs(wy_enc)*180/pi < rearme_vgui
+            t_ok = t_ok + Ts;
+        else
+            t_ok = 0;
+        end
+        if t_ok >= rearme_t - 1e-6
+            parado = 0;
+            t_ok = 0;
+            nre = nre + 1;
+        end
+    end
     if parado > 0 || mo <= 0
         u_ant = [0; 0];
         zp = 0;
@@ -322,6 +371,8 @@ if t >= t_sig - 1e-6
                 zy = 0;
                 primero = 1;
                 filtro_ok = 0;
+                rpf = theta;
+                ryf = signo*psi_enc;
             end
             tc = t - t_esc;
             if mo == 1
@@ -344,8 +395,20 @@ if t >= t_sig - 1e-6
                 ry = ref_manual(2);
                 dv = [0; 0];
             end
-            refp = rp*pi/180;
-            refy = ry*pi/180;
+            rpt = rp*pi/180;
+            ryt = ry*pi/180;
+            if vref_cab > 0
+                rpf = rpf + min(max(rpt - rpf, -vref_cab*pi/180*Ts), vref_cab*pi/180*Ts);
+            else
+                rpf = rpt;
+            end
+            if vref_gui > 0
+                ryf = ryf + min(max(mod(ryt - ryf + pi, 2*pi) - pi, -vref_gui*pi/180*Ts), vref_gui*pi/180*Ts);
+            else
+                ryf = ryt;
+            end
+            refp = rpf;
+            refy = ryf;
             psi = signo*psi_enc;
             wy = signo*wy_enc;
             ey = mod(refy - psi + pi, 2*pi) - pi;
@@ -510,6 +573,25 @@ CASOS = [('aero2_dqn_2gdl', 'dqn', 1, (0.0, 0.0), 82.0, -1.0), ('aero2_dqn_2gdl'
          ('aero2_lqr_2gdl', 'lqr', 2, (0.0, 0.0), 62.0, -1.0)]
 
 
+def cuentas_rearme(N=200):
+    CC = np.zeros((N, 2))
+    k = np.arange(N)
+    CC[:, 0] = np.where((k >= 60) & (k < 80), 400.0, np.where(k >= 80, 20.0, 0.0))
+    CC[:, 1] = np.where(k >= 30, -100.0, 0.0)
+    return CC
+
+
+def reproducir(b, CC, modo, rm, Ts=0.05, h=0.002):
+    mm = round(Ts / h); N = len(CC)
+    V = np.zeros((N, 2)); R = np.zeros((N, NREG))
+    for j in range((N - 1) * mm + 1):
+        k = j // mm
+        v, reg = b.paso(CC[k, 0], CC[k, 1], modo, rm, j * h)
+        if j % mm == 0:
+            V[k] = v; R[k] = reg
+    return V, R
+
+
 def exportar(agente=None, config=None):
     os.makedirs(SALIDA, exist_ok=True)
     pnom, pol, lqr = nucleos(agente, config)
@@ -522,7 +604,12 @@ def exportar(agente=None, config=None):
         S = simular(b, pnom, modo, rm, T, sy, semilla=10 + i)
         datos[f'caso{i + 1}'] = dict(funcion=nombre, modo=float(modo), ref_manual=np.array(rm, float), sy=sy, cuentas=S['CC'], V=S['V'], registro=S['R'], Ts=0.05)
         R = S['R']
-        print(f'{nombre} modo {modo} (guinada del Aero {"invertida" if sy < 0 else "normal"}): signo detectado {R[-1, 9]:+.0f}, paro {R[-1, 8]:.0f}, |V| max {np.max(np.abs(S["V"])):.1f} V')
+        print(f'{nombre} modo {modo} (guinada del Aero {"invertida" if sy < 0 else "normal"}): signo detectado {R[-1, 9]:+.0f}, paro {np.max(R[:, 8]):.0f} (al final {R[-1, 8]:.0f}), |V| max {np.max(np.abs(S["V"])):.1f} V')
+    for j, (nombre, tipo) in enumerate((('aero2_dqn_2gdl', 'dqn'), ('aero2_lqr_2gdl', 'lqr'))):
+        CC = cuentas_rearme()
+        V, R = reproducir(bloques(pol, lqr)[tipo], CC, 3, (5.0, 30.0))
+        datos[f'caso{len(CASOS) + j + 1}'] = dict(funcion=nombre, modo=3.0, ref_manual=np.array([5.0, 30.0]), sy=1.0, cuentas=CC, V=V, registro=R, Ts=0.05)
+        print(f'{nombre} rearme sintetico: paro maximo {np.max(R[:, 8]):.0f}, al final {R[-1, 8]:.0f}, fase final {R[-1, 7]:.0f}, |V| final {np.max(np.abs(V[-1])):.2f} V')
     datos['episodio'] = pol['episodio']
     savemat(os.path.join(SALIDA, 'prueba_bloque_2gdl.mat'), datos, oned_as='column')
     verificacion(pnom, pol, lqr)

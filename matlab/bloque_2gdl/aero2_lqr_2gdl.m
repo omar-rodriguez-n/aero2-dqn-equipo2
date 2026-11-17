@@ -14,21 +14,30 @@ refp_max = 20;
 kpd = 25;
 kdd = 8;
 V0det = 8;
+rearme = 1;
+rearme_cab = 10;
+rearme_vcab = 20;
+rearme_gui = 200;
+rearme_vgui = 30;
+rearme_t = 1.5;
+rearme_max = 20;
+vref_cab = 10;
+vref_gui = 20;
 sec_p = [0 10 10 -10 -10 15 15 0 0];
 sec_y = [0 0 40 40 -40 -40 0 0 0];
 vlin = 10;
 tf = 0.25;
 zlim = 0.5;
-K = [0.014410848575120927 0.024320809030007894 1.3992339609000168e-13 2.6347123161404387e-13 0.0043549264431592535 1.8610038625053113e-14;
-    6.7643365837147128e-14 2.5518937095908164e-13 0.018926281341681079 0.028131850783676356 3.0694129296719106e-14 0.0027448469224979396];
-Ksp = 0.0073636999999999999;
-th0 = -0.0058735000000000002;
-kp = 0.51058999999999999;
+K = [0.016917570532069701 0.026110622930394872 -1.7114858772117923e-15 3.4146486617399055e-15 0.0043311665352832648 -5.7218861846664618e-16;
+    -2.6475617848347112e-15 2.9472944968749845e-15 0.018926281341634616 0.028131850783606496 -1.0355384677311188e-15 0.0027448469224885144];
+Ksp = 0.0040108000000000001;
+th0 = -0.035527900000000001;
+kp = 0.47308860000000003;
 ky = 0;
-g0 = 0.81291999999999998;
-g1 = 0.81000000000000005;
-pr = [0.16800000000000001 3.7299999999999999e-06 0.76000000000000001 0.69999999999999996 0.042000000000000003 0.042000000000000003 8.4000000000000004 8.4289999999999994e-05 4.9149999999999997e-07 0.29999999999999999 0.69999999999999996];
-persistent fase signo dir psi_ini v1d t_lim parado modo_ant t_ini t_esc th_ant ps_ant u_ant zp zy refp refy dv t_sig v_ap primero filtro filtro_ok
+g0 = 1.1595609;
+g1 = 0.59999999999999998;
+pr = [0.16800000000000001 3.7299999999999999e-06 0.76000000000000001 0.63744109999999998 0.042000000000000003 0.042000000000000003 8.4000000000000004 8.4289999999999994e-05 4.9149999999999997e-07 0.29999999999999999 0.59999999999999998];
+persistent fase signo dir psi_ini v1d t_lim parado modo_ant t_ini t_esc th_ant ps_ant u_ant zp zy refp refy dv t_sig v_ap primero filtro filtro_ok t_ok nre rpf ryf
 theta = 2*pi/2880*double(cuentas_cab);
 psi_enc = 2*pi/4096*double(cuentas_gui);
 if isempty(fase)
@@ -55,6 +64,10 @@ if isempty(fase)
     primero = 1;
     filtro = [0; 0];
     filtro_ok = 0;
+    t_ok = 0;
+    nre = 0;
+    rpf = 0;
+    ryf = 0;
 end
 if parado == 0 && abs(theta)*180/pi > paro_cabeceo_grados
     parado = 1;
@@ -69,6 +82,18 @@ if t >= t_sig - 1e-6
     wy_enc = (psi_enc - ps_ant)/Ts;
     th_ant = theta;
     ps_ant = psi_enc;
+    if parado == 1 || parado == 2
+        if rearme > 0 && mo > 0 && nre < rearme_max && abs(theta)*180/pi < rearme_cab && abs(wp)*180/pi < rearme_vcab && abs(psi_enc)*180/pi < rearme_gui && abs(wy_enc)*180/pi < rearme_vgui
+            t_ok = t_ok + Ts;
+        else
+            t_ok = 0;
+        end
+        if t_ok >= rearme_t - 1e-6
+            parado = 0;
+            t_ok = 0;
+            nre = nre + 1;
+        end
+    end
     if parado > 0 || mo <= 0
         u_ant = [0; 0];
         zp = 0;
@@ -139,6 +164,8 @@ if t >= t_sig - 1e-6
                 zy = 0;
                 primero = 1;
                 filtro_ok = 0;
+                rpf = theta;
+                ryf = signo*psi_enc;
             end
             tc = t - t_esc;
             if mo == 1
@@ -161,8 +188,20 @@ if t >= t_sig - 1e-6
                 ry = ref_manual(2);
                 dv = [0; 0];
             end
-            refp = rp*pi/180;
-            refy = ry*pi/180;
+            rpt = rp*pi/180;
+            ryt = ry*pi/180;
+            if vref_cab > 0
+                rpf = rpf + min(max(rpt - rpf, -vref_cab*pi/180*Ts), vref_cab*pi/180*Ts);
+            else
+                rpf = rpt;
+            end
+            if vref_gui > 0
+                ryf = ryf + min(max(mod(ryt - ryf + pi, 2*pi) - pi, -vref_gui*pi/180*Ts), vref_gui*pi/180*Ts);
+            else
+                ryf = ryt;
+            end
+            refp = rpf;
+            refy = ryf;
             psi = signo*psi_enc;
             wy = signo*wy_enc;
             ey = mod(refy - psi + pi, 2*pi) - pi;

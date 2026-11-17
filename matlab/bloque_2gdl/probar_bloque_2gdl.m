@@ -40,7 +40,21 @@ clear('aero2_dqn_2gdl');
 [v2, r2] = f(400, 0, 1, [0 0], 0.05);
 [v3, r3] = f(0, 0, 1, [0 0], 0.1);
 paro = all(v2 == 0) && all(v3 == 0) && r3(9) == 1;
+for j = 3:40
+    [v3, r3] = f(400, 0, 1, [0 0], j*0.05);
+end
+paro = paro && all(v3 == 0) && r3(9) == 1;
+t_re = -1;
+for j = 41:120
+    [v5, r5] = f(0, 0, 1, [0 0], j*0.05);
+    if t_re < 0 && r5(9) == 0
+        t_re = (j - 40)*0.05;
+    end
+end
+rearme = t_re >= 1.5 - 1e-9 && t_re <= 1.6 + 1e-9;
+clear('f');
 clear('aero2_dqn_2gdl');
+f = @aero2_dqn_2gdl;
 [v4, r4] = f(0, 0, 0, [0 0], 0);
 apagado = true;
 for j = 1:100
@@ -48,9 +62,9 @@ for j = 1:100
     apagado = apagado && all(v4 == 0);
 end
 clear('aero2_dqn_2gdl');
-bien = paro && apagado;
+bien = paro && apagado && rearme;
 ok = ok && bien;
-fprintf('  paro enclavado con 50 grados de cabeceo %d, modo 0 apaga los motores %d -> %s\n', paro, apagado, estado{bien + 1});
+fprintf('  paro sostenido mientras el cabeceo sigue en 50 grados %d, rearme %.2f s despues de volver a 0 grados %d, modo 0 apaga los motores %d -> %s\n', paro, t_re, rearme, apagado, estado{bien + 1});
 if ~ok
     error('La prueba de los bloques de 2 GDL fallo: no los uses en el Aero y avisa.');
 end
