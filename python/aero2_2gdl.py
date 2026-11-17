@@ -154,7 +154,7 @@ def lazo_reaccion(p):
 def muestrear_valida(pnom, dr, rng, Lmax=None):
     for _ in range(100):
         p = muestrear(pnom, dr, rng)
-        if Lmax is None or lazo_reaccion(p) < Lmax:
+        if (Lmax is None or lazo_reaccion(p) < Lmax) and p['Jc'] < 0.9 * p['Jy0']:
             return p
     return p
 
