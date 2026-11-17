@@ -1,39 +1,56 @@
 function ok = probar_bloque_2gdl()
 carpeta = fileparts(mfilename('fullpath'));
+addpath(carpeta);
 d = load(fullfile(carpeta, 'prueba_bloque_2gdl.mat'));
-nombres = {'red_dqn_2gdl', 'lqr_2gdl'};
 h = 0.002;
 ok = true;
-fprintf('\nPrueba de los controladores de 2 GDL (sin Simulink), paso base de %.0f ms\n', 1000*h);
+estado = {'FALLA', 'PASA'};
+fprintf('\nPrueba de los bloques de 2 GDL fuera de Simulink, paso base de %.0f ms\n', 1000*h);
+nombres = fieldnames(d);
 for i = 1:numel(nombres)
+    if ~strncmp(nombres{i}, 'caso', 4)
+        continue;
+    end
     p = d.(nombres{i});
-    f = str2func(nombres{i});
-    clear(nombres{i});
+    f = str2func(p.funcion);
+    clear(p.funcion);
     m = round(p.Ts/h);
-    N = size(p.u, 1);
-    u = zeros(N, 2);
-    for j = 0:N*m - 1
+    N = size(p.V, 1);
+    V = zeros(N, 2);
+    R = zeros(N, 10);
+    for j = 0:(N - 1)*m
         k = floor(j/m) + 1;
-        [V, uj] = f(p.cuentas(k, 1), p.cuentas(k, 2), p.ref_grados(k, 1), p.ref_grados(k, 2), 1, j*h);
+        [v, reg] = f(p.cuentas(k, 1), p.cuentas(k, 2), p.modo, p.ref_manual(:)', j*h);
         if mod(j, m) == 0
-            u(k, :) = uj';
+            V(k, :) = v';
+            R(k, :) = reg';
         end
     end
-    dif = max(abs(u(:) - p.u(:)));
-    salida = abs(V(1) - uj(1)) < 1e-12 && abs(V(2) - uj(2)) < 1e-12;
-    [Vp, up, paro1] = f(400, 0, 0, 0, 1, N*m*h);
-    [Vq, uq, paro2] = f(0, 0, 0, 0, 1, N*m*h + h);
-    paro = paro1 == 1 && paro2 == 1 && all(Vp == 0) && all(Vq == 0);
-    clear(nombres{i});
-    [Vh, uh] = f(0, 0, 10, 20, 0, 0);
-    apagado = all(uh == 0) && all(Vh == 0);
-    clear(nombres{i});
-    bien = dif < 1e-6 && salida && paro && apagado;
+    clear(p.funcion);
+    dif = max(max(abs(V - p.V)));
+    difr = max(max(abs(R - p.registro)));
+    bien = dif < 1e-6 && difr < 1e-6;
     ok = ok && bien;
-    estado = {'FALLA', 'PASA'};
-    fprintf('  %s: %d pasos de control, diferencia maxima con el gemelo %.1e V, salida %d, paro enclavado %d, habilitar en 0 apaga %d -> %s\n', ...
-        nombres{i}, N, dif, salida, paro, apagado, estado{bien + 1});
+    fprintf('  %-15s modo %d, guinada del Aero %+d: %d pasos, diferencia con Python %.1e V, registro %.1e, signo detectado %+d -> %s\n', ...
+        p.funcion, p.modo, p.sy, N, dif, difr, R(end, 10), estado{bien + 1});
 end
+f = @aero2_dqn_2gdl;
+clear('aero2_dqn_2gdl');
+[v1, r1] = f(0, 0, 1, [0 0], 0);
+[v2, r2] = f(400, 0, 1, [0 0], 0.05);
+[v3, r3] = f(0, 0, 1, [0 0], 0.1);
+paro = all(v2 == 0) && all(v3 == 0) && r3(9) == 1;
+clear('aero2_dqn_2gdl');
+[v4, r4] = f(0, 0, 0, [0 0], 0);
+apagado = true;
+for j = 1:100
+    [v4, r4] = f(0, 0, 0, [0 0], j*0.05);
+    apagado = apagado && all(v4 == 0);
+end
+clear('aero2_dqn_2gdl');
+bien = paro && apagado;
+ok = ok && bien;
+fprintf('  paro enclavado con 50 grados de cabeceo %d, modo 0 apaga los motores %d -> %s\n', paro, apagado, estado{bien + 1});
 if ~ok
     error('La prueba de los bloques de 2 GDL fallo: no los uses en el Aero y avisa.');
 end

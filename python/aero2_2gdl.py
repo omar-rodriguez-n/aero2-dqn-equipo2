@@ -20,6 +20,7 @@ def cargar_config(archivo=None):
     with open(archivo or CONFIG, encoding='utf-8') as f:
         c = json.load(f)
     p = {k: float(v) for k, v in c['nominal'].items()}
+    p.setdefault('rinv1', p['rinv'])
     p['dr'] = c['dr']
     return p, c
 
@@ -36,8 +37,10 @@ def cargar_entrenamiento(archivo=None):
 def constantes(p):
     base_f = p['Dt'] * p['kf'] * p['rho']
     cs = base_f * (1 + p['rinv']) / 2; ca = base_f * (1 - p['rinv']) / 2
+    r1 = p.get('rinv1', p['rinv'])
+    cs1 = base_f * (1 + r1) / 2; ca1 = base_f * (1 - r1) / 2
     return (p['kt'] / (p['Rm'] * p['Jeq']), (p['kt'] * p['km'] / p['Rm'] + p['kv']) / p['Jeq'], p['kq'] * p['rho'] / p['Jeq'], p['Vd'],
-            cs * p['g0'], ca * p['g0'], cs * p['g1'], ca * p['g1'], 1 / p['Jp'], p['Dp'], p['ka'], p['Ksp'], p['tc'], p['th0'],
+            cs * p['g0'], ca * p['g0'], cs1 * p['g1'], ca1 * p['g1'], 1 / p['Jp'], p['Dp'], p['ka'], p['Ksp'], p['tc'], p['th0'],
             p['Jy0'], p['Jc'], p['Dy'], p['tcy'], p['kay'], p['kp'], p['ky'], p['cg'], p['Jeq'])
 
 
@@ -84,9 +87,9 @@ def rotor_ss(v, p):
     return math.copysign((-a2 + math.sqrt(a2 * a2 + 4 * a3 * a1 * abs(e))) / (2 * a3), e)
 
 
-def empuje(w, p, g):
+def empuje(w, p, g, rinv=None):
     k = p['Dt'] * p['kf'] * p['rho'] * g
-    return k * w * w if w >= 0 else -k * p['rinv'] * w * w
+    return k * w * w if w >= 0 else -k * (p['rinv'] if rinv is None else rinv) * w * w
 
 
 def reaccion(w, p):
@@ -99,13 +102,14 @@ def voltaje_de_rotor(w, p):
     return e + math.copysign(p['Vd'], e) if abs(e) > 1e-12 else 0.0
 
 
-def voltaje_para_par(tau, p, g, vlin=0.0):
+def voltaje_para_par(tau, p, g, vlin=0.0, rinv=None):
     k = p['Dt'] * p['kf'] * p['rho'] * g
+    r = p['rinv'] if rinv is None else rinv
     if vlin > 0:
-        tl = empuje(rotor_ss(vlin, p), p, g) if tau >= 0 else -empuje(rotor_ss(-vlin, p), p, g)
+        tl = empuje(rotor_ss(vlin, p), p, g, r) if tau >= 0 else -empuje(rotor_ss(-vlin, p), p, g, r)
         if abs(tau) < abs(tl):
             return vlin * tau / abs(tl)
-    w = math.sqrt(tau / k) if tau >= 0 else -math.sqrt(-tau / (k * p['rinv']))
+    w = math.sqrt(tau / k) if tau >= 0 else -math.sqrt(-tau / (k * r))
     return voltaje_de_rotor(w, p)
 
 
@@ -117,7 +121,7 @@ def equilibrio(th, p):
         w1 = rotor_ss(v1, p)
         v0 = voltaje_para_par(p['Ksp'] * math.sin(th - p['th0']) - p['kp'] * reaccion(w1, p), p, p['g0'])
         w0 = rotor_ss(v0, p)
-        v1 = voltaje_para_par(-p['ky'] * reaccion(w0, p), p, p['g1'])
+        v1 = voltaje_para_par(-p['ky'] * reaccion(w0, p), p, p['g1'], rinv=p.get('rinv1'))
     return v0, v1
 
 
@@ -214,11 +218,15 @@ class Entorno:
         v0, v1 = equilibrio(th0, p)
         u0 = min(max(v0 + (2 * r.random() - 1) * c['u0frac'] * self.Vsat, -self.Vsat), self.Vsat)
         u1 = min(max(v1 + (2 * r.random() - 1) * c['u0frac'] * self.Vsat, -self.Vsat), self.Vsat)
+        w0 = r0 = 0.0
+        if r.random() < c.get('phand', 0.0):
+            th0 = (-16 + 19 * r.random()) * D2R; w0 = 0.1 * (2 * r.random() - 1); r0 = -0.6 * r.random()
+            u0 = 8 * r.random(); u1 = -(3 + 7 * r.random())
         self.p = p; self.C = constantes(p); self.nd = pasos_retardo(p, c['Ts']); self.kn = coef_ruido(p, c['Ts']); self.n = (0.0, 0.0)
-        self.x = (th0, 0.0, ps0, 0.0, rotor_ss(u0, p), rotor_ss(u1, p))
+        self.x = (th0, w0, ps0, r0, rotor_ss(u0, p), rotor_ss(u1, p))
         self.thm = round(th0 / p['qp']) * p['qp']; self.psm = round(ps0 / p['qy']) * p['qy']
-        self.wp = 0.0; self.wy = 0.0; self.u = (u0, u1); self.va = self.u; self.vb = self.u; self.zp = 0.0; self.zy = 0.0; self.k = 0
-        return observacion(c, self.refp[0] - self.thm, 0.0, self.refp[0], envolver(self.refy[0] - self.psm), 0.0, u0, u1, 0.0, 0.0)
+        self.wp = w0; self.wy = r0; self.u = (u0, u1); self.va = self.u; self.vb = self.u; self.zp = 0.0; self.zy = 0.0; self.k = 0
+        return observacion(c, self.refp[0] - self.thm, w0, self.refp[0], envolver(self.refy[0] - self.psm), r0, u0, u1, 0.0, 0.0)
 
     def step(self, a):
         c, p, V = self.c, self.p, self.Vsat
@@ -249,7 +257,7 @@ def politica(pol, o):
     return int(np.argmax(pol['W3'] @ h + pol['b3']))
 
 
-def disenar_lqr(p, Ts, Q=(1 / (5 * D2R) ** 2, 0.05, 1 / (8 * D2R) ** 2, 0.05, 5.0, 2.0), R=(1 / 0.002 ** 2, 1 / 0.002 ** 2)):
+def disenar_lqr(p, Ts, Q=(1 / (8 * D2R) ** 2, 0.05, 1 / (8 * D2R) ** 2, 0.05, 5.0, 2.0), R=(1 / 0.002 ** 2, 1 / 0.002 ** 2)):
     Jy = p['Jy0']
     A = np.zeros((6, 6)); B = np.zeros((6, 2))
     A[0, 1] = 1; A[1, 0] = -p['Ksp'] * math.cos(p['th0']) / p['Jp']; A[1, 1] = -p['Dp'] / p['Jp']
@@ -264,7 +272,8 @@ def disenar_lqr(p, Ts, Q=(1 / (5 * D2R) ** 2, 0.05, 1 / (8 * D2R) ** 2, 0.05, 5.
 
 
 def controlador_lqr(p, Ts, Vsat, **kw):
-    c = dict(tipo='lqr', Vsat=Vsat, p=dict(p), vlin=8.0, tf=0.4, zlim=0.5)
+    c = dict(tipo='lqr', Vsat=Vsat, p=dict(p), vlin=10.0, tf=0.25, zlim=0.5)
+    c['p']['ky'] = kw.pop('ky_ff', 0.0)
     c.update(kw)
     if 'K' not in c:
         c['K'] = disenar_lqr(p, Ts)
@@ -284,7 +293,7 @@ def paso_lqr(ctrl, thm, wp, psm, wy, refp, refy, u, zp, zy, Ts):
     v0 = voltaje_para_par(tp - p['kp'] * reaccion(w1, p), p, p['g0'], vl)
     v0 = min(max(v0, -V), V)
     w0 = rotor_ss(v0, p)
-    v1 = voltaje_para_par(ty / max(math.cos(thm), 0.3) - p['ky'] * reaccion(w0, p), p, p['g1'], vl)
+    v1 = voltaje_para_par(ty / max(math.cos(thm), 0.3) - p['ky'] * reaccion(w0, p), p, p['g1'], vl, p.get('rinv1'))
     v1 = min(max(v1, -V), V)
     dzp = (thm - refp) * Ts; dzy = -envolver(refy - psm) * Ts
     lim = ctrl.get('zlim', 0.5)
@@ -429,6 +438,10 @@ def entrenar(d, semilla, episodios=None, guardar=True, eco=True, aviso=None):
     nobs = len(env.reset()); A = cfg['A']; na = len(A)
     tam = [nobs] + [int(c) for c in cfg['capas']] + [na]
     red = base.Red(tam, rng); obj = base.Red(tam, rng); obj.copiar(red)
+    if cfg.get('inicio'):
+        q = cargar_pol(cfg['inicio'])
+        red.P = [q['W1'].T.copy(), q['b1'].copy(), q['W2'].T.copy(), q['b2'].copy(), q['W3'].T.copy(), q['b3'].copy()]
+        obj.copiar(red)
     beta = float(cfg.get('polyak', 0)); prom = base.Red(tam, np.random.default_rng(0)); prom.copiar(red)
     Nb = int(cfg['buffer']); B = int(cfg['B'])
     S = np.zeros((Nb, nobs)); S2 = np.zeros((Nb, nobs)); Aa = np.zeros(Nb, int); Rr = np.zeros(Nb); Dd = np.zeros(Nb)
@@ -437,6 +450,9 @@ def entrenar(d, semilla, episodios=None, guardar=True, eco=True, aviso=None):
     val = escenario('validacion', cfg['Ts'])
     rv = np.random.default_rng(2024)
     plantas = [pnom] + [muestrear(pnom, cfg['dr'], rv) for _ in range(int(cfg['nval']))]
+    if cfg.get('val_bloque'):
+        import bloque_2gdl as bq
+        casos_val = [(pnom, 1.0), (pnom, -1.0)] + [(q, 1.0 if i % 2 else -1.0) for i, q in enumerate(plantas[1:])]
     curva = dict(episodio=[], recompensa=[], promedio=[], pasos=[])
     tabla = []; mejor = (math.inf, None, 0)
     t0 = time.time()
@@ -467,6 +483,12 @@ def entrenar(d, semilla, episodios=None, guardar=True, eco=True, aviso=None):
             J = math.inf
             for cand in (red, prom):
                 polc = red_a_pol(cand, cfg, ep)
+                if cfg.get('val_bloque'):
+                    Js = [bq.costo(polc, q, sy, i) for i, (q, sy) in enumerate(casos_val)]
+                    Jc = float(np.mean([j[0] for j in Js])); m0 = Js[0][1]
+                    if Jc < J:
+                        J, m, pol = Jc, m0, polc
+                    continue
                 Js = []; m0 = None
                 for pv in plantas:
                     mc, Jc = evaluar_pol(polc, pv, val, cfg['Ts'], cfg['Vsat'])
@@ -508,6 +530,9 @@ def _trabajo(args):
 
 def modo_entrenar(semillas, archivo_ent=None):
     d = preparar(archivo_ent)
+    if semillas and semillas[0].endswith('.json'):
+        d['cfg'].update(json.load(open(semillas[0])))
+        semillas = semillas[1:]
     sem = [int(s) for s in semillas] if semillas else d['semillas']
     if len(sem) == 1:
         res = [entrenar(d, sem[0])]
@@ -520,17 +545,18 @@ def modo_entrenar(semillas, archivo_ent=None):
 
 def seleccionar(nombre='gemelo2', semillas=(1, 2, 3)):
     import shutil
+    import glob
     mejor = None
-    for s in semillas:
-        f = os.path.join(RES, f'agente_{nombre}_s{s}.mat')
-        if os.path.exists(f):
+    for f in sorted(glob.glob(os.path.join(RES, f'agente_{nombre}*_s*.mat'))):
+        s = os.path.basename(f)[len('agente_'):-4]
+        if True:
             m = loadmat(f, squeeze_me=True)
             J = float(m['Jval'])
-            print(f'  {nombre} s{s}: J_val {J:.1f} (episodio {float(m["episodio"]):.0f})')
+            print(f'  {s}: J_val {J:.1f} (episodio {float(m["episodio"]):.0f})')
             if mejor is None or J < mejor[0]:
                 mejor = (J, f, s)
     shutil.copyfile(mejor[1], os.path.join(RES, f'agente_{nombre}.mat'))
-    print(f'Agente principal: semilla {mejor[2]}, J_val {mejor[0]:.1f}')
+    print(f'Agente principal: {mejor[2]}, J_val {mejor[0]:.1f}')
     return mejor
 
 

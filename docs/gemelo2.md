@@ -57,6 +57,15 @@ Encima de la dinámica: retardo de hasta 40 ms, fluctuación aleatoria del empuj
 
 Los acoplamientos $$k_p$$ y $$k_y$$ se escalaron para reproducir los cocientes de la identificación lineal de Quanser para el helicóptero ($$K_{py}/K_{yy} = 0.22$$ y $$K_{yp}/K_{pp} = -0.99$$, archivo `aero2_parameters_id.m` del repositorio oficial). Los valores de Quanser están en V, así que no se usan directo: el gemelo trabaja con empuje cuadrático, que es lo que se midió.
 
+## Lo que no se pudo medir y cómo se cubre
+
+| Incógnita | Cómo se resolvió |
+| --- | --- |
+| Sentido del encoder de guiñada y hacia dónde empuja el rotor trasero con V1 > 0 | El bloque lo detecta al arrancar. En el gemelo, la guiñada positiva es **siempre** hacia donde empuja V1 > 0 |
+| Signo del acoplamiento del rotor frontal sobre la guiñada ($$k_y$$) | En ese marco es una propiedad del hardware (hélices, polaridad de los motores), no del encoder. En la identificación de Quanser para el helicóptero, $$K_{yp}/K_{yy} < 0$$ y $$K_{py} > 0$$; nuestro Aero dio $$k_p > 0$$ (V1 > 0 sube la nariz), igual que Quanser. Se toma $$k_y < 0$$ y se sortea entre −1.7 y −0.6. Con los dos signos sorteados la red no aprendió |
+| Si V1 > 0 es el sentido eficiente de la hélice trasera | Eficiencia en reversa del rotor trasero `rinv1` sorteada entre 0.5 y 1.5, y su factor de empuje entre 0.6 y 1.35 veces el nominal |
+| Fricción seca de la guiñada | Sorteada entre 0.0008 y 0.005 N m |
+
 ## Aleatorización de dominio
 
 Cada episodio usa una planta distinta. Los rangos son anchos mientras el gemelo no esté calibrado con nuestro Aero en 2 GDL; tras la calibración se estrechan alrededor de lo medido (`recalibrar_2gdl.py` los reescribe).

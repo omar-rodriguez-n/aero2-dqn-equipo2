@@ -1,5 +1,5 @@
 {
- "estado": "helicoptero de 2 GDL: cabeceo calibrado con la corrida del 13 nov (Ksp, Dp, empuje frontal, reaccion del rotor trasero); guinada con valores de documentacion porque en la corrida casi no se movio",
+ "estado": "helicoptero de 2 GDL: cabeceo calibrado con la corrida del 13 nov (Ksp, Dp, empuje frontal, reaccion del rotor trasero); guinada con valores de documentacion porque en la corrida casi no se movio. 17 nov: rangos ampliados para lo que no se ha medido de la guinada (signo del acoplamiento, eficiencia del rotor trasero por sentido, friccion)",
  "nominal": {
   "Jp": 0.0232,
   "Ksp": 0.0073637,
@@ -11,7 +11,7 @@
   "Jy0": 0.0238,
   "Jc": 0.02,
   "Dy": 0.00192,
-  "tcy": 0.0015,
+  "tcy": 0.002,
   "kay": 1e-05,
   "kp": 0.51059,
   "ky": -1.26,
@@ -36,7 +36,8 @@
   "sigF": 0.04,
   "tauF": 0.3,
   "Ri": 8.76,
-  "ki": 0.06
+  "ki": 0.06,
+  "rinv1": 0.7
  },
  "detalle": {
   "Jp": {
@@ -68,7 +69,7 @@
    "certeza": "baja"
   },
   "tcy": {
-   "fuente": "13 nov: con 3 V en un solo rotor la guinada no se movio, asi que la friccion seca supera ~1e-3 N m",
+   "fuente": "13 nov: con 3 V en un rotor (0.0007 N m) la guinada no se movio; Dyvik et al. reportan ~0.004-0.005 N m de friccion estatica. Se sortea entre 0.0008 y 0.005",
    "certeza": "media"
   },
   "kp": {
@@ -76,7 +77,7 @@
    "certeza": "media"
   },
   "ky": {
-   "fuente": "Par de reaccion del rotor frontal sobre la guinada, escalado para reproducir Kyp/Kpp = -0.99 de Quanser",
+   "fuente": "Reaccion del rotor frontal sobre la guinada en el marco del bloque (psi positivo = hacia donde empuja V1 > 0). En la identificacion de Quanser para el helicoptero Kyp/Kyy < 0 y Kpy > 0; nuestro Aero tambien dio kp > 0 (V1 > 0 sube la nariz), asi que se toma ky < 0. Se sortea entre -1.7 y -0.6",
    "certeza": "baja"
   },
   "cg": {
@@ -102,6 +103,10 @@
   "th0": {
    "fuente": "Ajustado con la corrida del 13 nov en nuestro Aero como helicoptero (datos/laboratorio/lab_13nov_ident2dof.mat)",
    "certeza": "media"
+  },
+  "rinv1": {
+   "fuente": "Empuje en reversa del rotor trasero relativo al sentido de V1 > 0. No se sabe si V1 > 0 es el sentido eficiente de su helice: mayor que 1 significa que V1 < 0 empuja mas. Se sortea entre 0.5 y 1.5",
+   "certeza": "baja"
   }
  },
  "dr": {
@@ -153,7 +158,7 @@
   "tcy": {
    "tipo": "abs",
    "lo": 0.0008,
-   "hi": 0.004
+   "hi": 0.005
   },
   "kp": {
    "tipo": "abs",
@@ -162,8 +167,8 @@
   },
   "ky": {
    "tipo": "abs",
-   "lo": -1.6,
-   "hi": -0.8
+   "lo": -1.7,
+   "hi": -0.6
   },
   "cg": {
    "tipo": "abs",
@@ -202,8 +207,8 @@
   },
   "g1": {
    "tipo": "rel",
-   "lo": 0.65,
-   "hi": 1.4
+   "lo": 0.6,
+   "hi": 1.35
   },
   "rho": {
    "tipo": "abs",
@@ -229,6 +234,11 @@
    "tipo": "abs",
    "lo": 0.01,
    "hi": 0.07
+  },
+  "rinv1": {
+   "tipo": "abs",
+   "lo": 0.5,
+   "hi": 1.5
   }
  },
  "convenciones": {

@@ -1,0 +1,20 @@
+[gemelo2 s2] ep 25/2000  R25   -260.3  eps 0.945  J_val 1000000.0  IAE   38.9/  79.5      4 s
+[gemelo2 s2] ep 50/2000  R25   -263.0  eps 0.896  J_val 1000000.0  IAE   29.6/  74.8      9 s
+[gemelo2 s2] ep 75/2000  R25   -261.6  eps 0.856  J_val 1000000.0  IAE   33.1/   8.1     18 s
+[gemelo2 s2] ep 100/2000  R25   -252.0  eps 0.814  J_val 1000000.0  IAE   34.0/  18.6     28 s
+[gemelo2 s2] ep 125/2000  R25   -226.4  eps 0.784  J_val 1000000.0  IAE   33.3/  16.8     36 s
+[gemelo2 s2] ep 150/2000  R25   -211.4  eps 0.769  J_val 1000000.0  IAE   50.5/  65.3     40 s
+[gemelo2 s2] ep 175/2000  R25   -218.9  eps 0.749  J_val 1000000.0  IAE   42.1/  33.8     46 s
+[gemelo2 s2] ep 200/2000  R25   -215.4  eps 0.731  J_val 1000000.0  IAE   40.3/   9.8     51 s
+[gemelo2 s2] ep 225/2000  R25   -217.6  eps 0.715  J_val 1000000.0  IAE  298.0/61587.1     56 s
+[gemelo2 s2] ep 250/2000  R25   -250.2  eps 0.680  J_val 1000000.0  IAE  237.0/107446.1     67 s
+[gemelo2 s2] ep 275/2000  R25   -236.5  eps 0.652  J_val 1000000.0  IAE  405.8/73306.6     77 s
+[gemelo2 s2] ep 300/2000  R25   -238.1  eps 0.603  J_val   41770.6  IAE  339.4/69408.3     96 s
+[gemelo2 s2] ep 325/2000  R25   -253.9  eps 0.558  J_val 1000000.0  IAE  275.7/ 704.7    109 s
+[gemelo2 s2] ep 350/2000  R25   -172.4  eps 0.495  J_val    1748.0  IAE  210.2/4024.1    123 s
+[gemelo2 s2] ep 375/2000  R25    -82.5  eps 0.432  J_val     520.8  IAE  150.3/ 408.6    139 s
+[gemelo2 s2] ep 400/2000  R25     19.7  eps 0.372  J_val     502.9  IAE   96.4/ 499.1    163 s
+[gemelo2 s2] ep 425/2000  R25    -12.3  eps 0.322  J_val    2102.3  IAE  378.5/1466.4    182 s
+[gemelo2 s2] ep 450/2000  R25   -116.9  eps 0.279  J_val    1917.4  IAE  605.1/1557.9    198 s
+[gemelo2 s2] ep 475/2000  R25   -166.7  eps 0.245  J_val    3056.3  IAE  633.7/1514.3    223 s
+[gemelo2 s2] ep 500/2000  R25   -166.9  eps 0.219  J_val   30862.1  IAE  783.0/1467.9    239 s

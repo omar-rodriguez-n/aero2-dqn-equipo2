@@ -3,54 +3,66 @@ title: Implementación en el Aero (2 GDL)
 nav_order: 6
 ---
 
-# Bloques de Simulink de 2 GDL y prueba en el Aero
+# Bloque todo en uno para el Aero 2 como helicóptero
 {: .no_toc }
 
 1. TOC
 {:toc}
 
-## Los tres bloques
+## Qué es
 
-`matlab/bloque_2gdl/crear_bloque_2gdl.m` arma `bloque_2gdl.slx` con tres subsistemas que tienen las mismas entradas y salidas. En el modelo de Quanser se conecta **uno a la vez**.
+`matlab/bloque_2gdl/crear_bloque_2gdl.m` arma `bloque_2gdl.slx` con tres bloques que tienen **las mismas 4 entradas y 2 salidas**, así que se cambia uno por otro sin recablear:
 
-| Bloque | Qué hace | Cuándo se usa |
-| --- | --- | --- |
-| **Prueba manual 2 GDL** | Manda a cada rotor el voltaje que escribes (límite 10 V). No tiene control | Al inicio de cada sesión, para revisar signos y paro, y para la corrida de identificación |
-| **DQN 2 GDL** | La red entrenada en el gemelo. Decide los dos voltajes cada 50 ms | El resultado principal |
-| **LQR+I 2 GDL** | Controlador clásico de comparación: LQR con integrador sobre un modelo lineal en pares, compensación de gravedad, inversión del empuje cuadrático y compensación del par de reacción | La comparación que pide el enunciado |
+| Bloque | Qué hace |
+| --- | --- |
+| **Aero2 DQN 2GDL** | La red entrenada en el gemelo. Decide los dos voltajes cada 50 ms |
+| **Aero2 LQR+I 2GDL** | El controlador clásico de comparación, con la misma lógica de arranque, escenarios y paro |
+| **Aero2 voltaje manual** | Manda los voltajes que escribes en `ref_manual` (máximo 10 V). Solo para diagnóstico |
 
-Adentro de cada bloque hay un *MATLAB Function* con los números escritos (pesos de la red o ganancias del LQR) y un reloj. El modelo de Quanser corre a 2 ms y el bloque decide cada 50 ms.
+Adentro de cada uno hay un *MATLAB Function* con los números escritos (pesos de la red o ganancias del LQR) y un reloj. El modelo de Quanser corre a 2 ms y el bloque decide cada 50 ms.
+
+## Conexiones
 
 | Puerto | Qué es | Conexión |
 | --- | --- | --- |
-| `cuentas_cab` (entrada) | Cuentas crudas del encoder de cabeceo | Salida 1 del *HIL Read Encoder Timebase*, **antes** de la ganancia a radianes |
-| `cuentas_gui` (entrada) | Cuentas crudas del encoder de guiñada | Salida 2 del mismo bloque, antes de la ganancia |
-| `ref_cab_grados`, `ref_gui_grados` (entradas) | Referencias en grados (en la prueba manual: `V0_manual`, `V1_manual` en volts) | Constantes o *Repeating Sequence Stair* |
-| `habilitar` (entrada) | 1 enciende, 0 manda 0 V | Constante |
-| `V0_V1` (salida) | Voltajes [V0; V1] | *Demux* → *HIL Write Analog* canales 0 y 1 |
-| `u` (salida) | Los mismos voltajes, para registrar | *Mux* del registro |
-| `paro` (salida) | 1 si el cabeceo pasó de 40° o la guiñada de 300°; queda enclavado | *Mux* del registro y un *Scope* |
-| `angulos_grados` (salida) | [cabeceo; guiñada] en grados | *Mux* del registro y un *Scope* |
+| `cuentas_cab` | Cuentas crudas del encoder de cabeceo | Puerto marcado **2** del *HIL Read Encoder Timebase*, antes de la ganancia a radianes |
+| `cuentas_gui` | Cuentas crudas del encoder de guiñada | Puerto marcado **3**, antes de la ganancia |
+| `modo` | 0 apagado, 1 cambios de referencia, 2 perturbaciones, 3 referencias manuales | *Constant*; se puede cambiar mientras corre |
+| `ref_manual` | [cabeceo guiñada] en grados, solo en modo 3 (cabeceo limitado a ±20°) | *Constant* `[0 0]`; se puede cambiar mientras corre |
+| `V0_V1` | Voltajes de los dos rotores | *Demux* de 2 → *HIL Write Analog* canales 0 y 1 |
+| `registro` | θ, ψ, ref θ, ref ψ, V0, V1, modo, fase, paro, signo | *To Host File* y un *Scope* |
 
-Al inicio de cada bloque hay cuatro signos: `signo_cabeceo`, `signo_guinada`, `signo_V0` y `signo_V1`. Si una prueba sale al revés se cambia ahí, nunca en el gemelo.
+## Qué hace al correr
 
-## Registro de datos
+```mermaid
+flowchart LR
+    A[Fase 0<br/>1 s con los motores en 0] -->|signo_guinada = 0| B[Fase 1<br/>rotor trasero sube 1 V/s]
+    A -->|signo ya fijado| C
+    B -->|la guiñada se movió 8°| C[Fase 2<br/>control con el escenario de modo]
+    B -->|10 V durante 4 s sin moverse| P[Paro 3]
+    C -->|cabeceo > 40° o guiñada > 250°| Q[Paro 1 o 2]
+```
 
-Un *Mux* de 7 entradas al *To Host File*, en este orden: `angulos_grados` (2), `u` (2), `ref_cab_grados`, `ref_gui_grados` y `paro`. El archivo se nombra por corrida: `EXP2_<escenario>_<controlador>_<nn>.mat` (por ejemplo `EXP2_seguimiento_dqn_01.mat`).
+**Detección del signo de la guiñada.** No se pudo medir hacia dónde gira la guiñada con voltaje positivo en el rotor trasero, ni el sentido del encoder. El bloque lo averigua solo: sube el rotor trasero despacio (una rampa, para no darle al cabeceo el golpe del arranque del rotor) hasta que la guiñada se mueve 8°, y define la guiñada positiva como el lado hacia el que empujó. En el gemelo, con la fricción nominal, se mueve con unos 5 V a los 8 s. Si ya se sabe el signo, `signo_guinada = 1` o `-1` al inicio del código se salta esa fase.
+
+**Escenarios.**
+
+| Modo | Referencias | Para qué |
+| --- | --- | --- |
+| 1 | Cada 8 s: cabeceo `[0 10 10 -10 -10 15 15 0 0]`°, guiñada `[0 0 40 40 -40 -40 0 0 0]`° (72 s) | Cambios de referencia en los dos ejes |
+| 2 | Cabeceo 10°, guiñada 20°; +2.5 V extra en V0 de 20 a 23 s y en V1 de 40 a 43 s | Perturbaciones repetibles, el equivalente a un $$\tau_d$$ de 3 s |
+| 3 | Las de `ref_manual` | Mantenerse donde se le diga |
+
+Cambiar el modo mientras corre reinicia el escenario. Modo 0 apaga los motores sin perder el signo detectado.
 
 ## Verificación
 
-- `probar_bloque_2gdl` corre el código de los bloques fuera de Simulink contra el gemelo de Python: diferencia de 0 V con la red y de 10⁻¹⁴ V con el LQR+I, paro enclavado y apagado con `habilitar = 0`.
-- `crear_bloque_2gdl` repite la prueba dentro de Simulink con paso de 2 ms.
-- `verificar_gemelo2` cierra el lazo en MATLAB con el gemelo y el mismo código del bloque y lo compara con Python.
+- `probar_bloque_2gdl` corre el código de los bloques fuera de Simulink, a 2 ms, con cuentas grabadas del gemelo, y lo compara con la versión en Python: misma salida (0 V con la red, 10⁻¹⁴ V con el LQR+I), con el encoder de guiñada en los dos sentidos y en los tres modos; revisa también el paro y el modo 0.
+- `crear_bloque_2gdl` repite la prueba dentro de Simulink.
+- `verificar_gemelo2` cierra el lazo en MATLAB con el gemelo y el código del bloque, y lo compara con Python.
 
-## En el laboratorio
+{% include tablas/2gdl_verificacion.md %}
 
-1. Configuración helicóptero: rotor trasero vertical, guiñada y cabeceo libres, Aero balanceado. Nadie dentro del radio de giro.
-2. **Prueba manual 2 GDL** con 3 V en cada rotor, uno a la vez: V0 > 0 debe subir la nariz y V1 > 0 debe aumentar la guiñada que marca `angulos_grados(2)`. Si no, cambiar el signo correspondiente en los tres bloques.
-3. **DQN 2 GDL** con referencias en 0° durante 20 s. Si se queda quieto, escalones pequeños: cabeceo 8°, guiñada 20°.
-4. Escenario completo: cabeceo `[0 10 -10 15 0]` cada 16 s y guiñada `[0 40 -40 0]` desfasada 8 s, 3 repeticiones.
-5. Lo mismo con **LQR+I 2 GDL**.
-6. Perturbación: referencias fijas (10°, 20°) y un toque suave en la nariz y otro en el brazo; anotar los segundos.
+## Después de cada corrida
 
-Si el cabeceo o la guiñada oscilan cada vez más, `habilitar = 0` y avisar con el archivo de la corrida.
+`ver_corrida_2gdl('EXP2_seguimiento_dqn_01.mat')` grafica θ, ψ, sus velocidades, los voltajes y el estado del bloque, encima de lo que hace el gemelo con el mismo controlador y el mismo escenario, e imprime el IAE, el error final y el voltaje RMS. Si hubo paro, dice cuál.

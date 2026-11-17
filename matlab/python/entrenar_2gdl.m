@@ -14,7 +14,7 @@ if ~isempty(semillas)
     correr(sprintf('"%s" "%s" entrenar %s', py, fullfile(carpeta, 'aero2_2gdl.py'), num2str(semillas)));
 end
 correr(sprintf('"%s" "%s" seleccionar', py, fullfile(carpeta, 'aero2_2gdl.py')));
-correr(sprintf('"%s" "%s"', py, fullfile(carpeta, 'exportar_bloque_2gdl.py')));
+correr(sprintf('"%s" "%s"', py, fullfile(carpeta, 'bloque_2gdl.py')));
 addpath(fullfile(r.matlab, 'bloque_2gdl'), fullfile(r.matlab, 'gemelo2'));
 rehash;
 verificar_gemelo2();

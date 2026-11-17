@@ -25,7 +25,23 @@ con estado $$[\theta - \theta_{ref},\ \dot\theta,\ \psi - \psi_{ref},\ \dot\psi,
 
 Cerca de 0 V el empuje cuadrático tiene ganancia casi nula y su inversa ganancia infinita, así que por debajo de 8 V la inversión se reemplaza por una recta; sin eso el voltaje castañeteaba. La velocidad se filtra con una constante de tiempo de 0.4 s. Es un controlador clásico fuerte: usa el modelo para cancelar la gravedad, la no linealidad del empuje y el acoplamiento, que es justo lo que el agente tiene que aprender solo.
 
-## Comparación
+## Con el bloque que va al Aero
+
+Estas corridas usan el código exacto del bloque de Simulink, con la detección del signo de la guiñada al inicio (franja amarilla), ruido en los encoders y en el empuje, y la saturación de ±12 V.
+
+{% include tablas/2gdl_bloque.md %}
+
+![Modo 1](../assets/img/2gdl_bloque_modo1.png)
+
+![Modo 2](../assets/img/2gdl_bloque_modo2.png)
+
+### Plantas con lo que no se pudo medir
+
+Modo 1, cambiando una cosa a la vez respecto al gemelo calibrado, y 20 plantas sorteadas con el encoder de guiñada al azar en uno u otro sentido:
+
+{% include tablas/2gdl_bloque_variantes.md %}
+
+## Comparación con los escenarios de simulación
 
 {: .nota }
 El LQR+I tiene un compromiso que no se pudo resolver: con ganancias altas sigue bien la guiñada pero los voltajes castañetean de tope a tope (±8 V) porque el modelo lineal ignora el retardo de los rotores y el golpe de su par de reacción; con ganancias bajas (las de abajo) los voltajes son suaves pero la fricción de la guiñada lo deja 2° a 4° lejos de la referencia. El DQN aprendió a dar el empujón que vence la fricción y luego bajar el voltaje.

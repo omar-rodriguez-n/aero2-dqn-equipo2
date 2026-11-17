@@ -1,0 +1,242 @@
+function [V, registro] = aero2_lqr_2gdl(cuentas_cab, cuentas_gui, modo, ref_manual, t)
+signo_guinada = 0;
+Vsat = 12;
+paro_cabeceo_grados = 40;
+paro_guinada_grados = 250;
+Ts = 0.050000000000000003;
+espera = 1;
+rampa = 1;
+Vdet = 10;
+umbral_grados = 8;
+tdet = 4;
+dpert = 2.5;
+refp_max = 20;
+kpd = 25;
+kdd = 8;
+V0det = 8;
+sec_p = [0 10 10 -10 -10 15 15 0 0];
+sec_y = [0 0 40 40 -40 -40 0 0 0];
+vlin = 10;
+tf = 0.25;
+zlim = 0.5;
+K = [0.014410848575120927 0.024320809030007894 1.3992339609000168e-13 2.6347123161404387e-13 0.0043549264431592535 1.8610038625053113e-14;
+    6.7643365837147128e-14 2.5518937095908164e-13 0.018926281341681079 0.028131850783676356 3.0694129296719106e-14 0.0027448469224979396];
+Ksp = 0.0073636999999999999;
+th0 = -0.0058735000000000002;
+kp = 0.51058999999999999;
+ky = 0;
+g0 = 0.81291999999999998;
+g1 = 0.81000000000000005;
+pr = [0.16800000000000001 3.7299999999999999e-06 0.76000000000000001 0.69999999999999996 0.042000000000000003 0.042000000000000003 8.4000000000000004 8.4289999999999994e-05 4.9149999999999997e-07 0.29999999999999999 0.69999999999999996];
+persistent fase signo psi_ini v1d t_lim parado modo_ant t_ini t_esc th_ant ps_ant u_ant zp zy refp refy dv t_sig v_ap primero filtro filtro_ok
+theta = 2*pi/2880*double(cuentas_cab);
+psi_enc = 2*pi/4096*double(cuentas_gui);
+if isempty(fase)
+    fase = 0;
+    signo = signo_guinada;
+    psi_ini = psi_enc;
+    v1d = 0;
+    t_lim = -1;
+    parado = 0;
+    modo_ant = 0;
+    t_ini = t;
+    t_esc = t;
+    th_ant = theta;
+    ps_ant = psi_enc;
+    u_ant = [0; 0];
+    zp = 0;
+    zy = 0;
+    refp = 0;
+    refy = 0;
+    dv = [0; 0];
+    t_sig = t;
+    v_ap = [0; 0];
+    primero = 1;
+    filtro = [0; 0];
+    filtro_ok = 0;
+end
+if parado == 0 && abs(theta)*180/pi > paro_cabeceo_grados
+    parado = 1;
+end
+if parado == 0 && abs(psi_enc)*180/pi > paro_guinada_grados
+    parado = 2;
+end
+if t >= t_sig - 1e-6
+    t_sig = t_sig + Ts;
+    mo = round(modo);
+    wp = (theta - th_ant)/Ts;
+    wy_enc = (psi_enc - ps_ant)/Ts;
+    th_ant = theta;
+    ps_ant = psi_enc;
+    if parado > 0 || mo <= 0
+        u_ant = [0; 0];
+        zp = 0;
+        zy = 0;
+        dv = [0; 0];
+        refp = 0;
+        refy = 0;
+        modo_ant = 0;
+        v_ap = [0; 0];
+        if fase == 1
+            fase = 0;
+            t_ini = t;
+            v1d = 0;
+        end
+    else
+        if fase == 0
+            v_ap = [0; 0];
+            u_ant = [0; 0];
+            if t - t_ini >= espera - 1e-6
+                if signo == 0
+                    fase = 1;
+                    psi_ini = psi_enc;
+                    v1d = 0;
+                    t_lim = -1;
+                else
+                    fase = 2;
+                    modo_ant = 0;
+                end
+            end
+        elseif fase == 1
+            v1d = max(v1d - rampa*Ts, -Vdet);
+            if v1d <= -Vdet && t_lim < 0
+                t_lim = t + tdet;
+            end
+            v0d = min(max(-kpd*theta - kdd*wp, 0), V0det);
+            d = (psi_enc - psi_ini)*180/pi;
+            u_ant = [v0d; v1d];
+            v_ap = [v0d; v1d];
+            if abs(d) >= umbral_grados
+                if d > 0
+                    signo = -1;
+                else
+                    signo = 1;
+                end
+                fase = 2;
+                modo_ant = 0;
+            elseif t_lim >= 0 && t >= t_lim - 1e-6
+                parado = 3;
+                u_ant = [0; 0];
+                v_ap = [0; 0];
+            end
+        end
+        if fase == 2 && parado == 0
+            if mo ~= modo_ant
+                t_esc = t;
+                modo_ant = mo;
+                zp = 0;
+                zy = 0;
+                primero = 1;
+                filtro_ok = 0;
+            end
+            tc = t - t_esc;
+            if mo == 1
+                k = min(floor((tc + 1e-6)/8), 8) + 1;
+                rp = sec_p(k);
+                ry = sec_y(k);
+                dv = [0; 0];
+            elseif mo == 2
+                rp = 10;
+                ry = 20;
+                dv = [0; 0];
+                if tc + 1e-6 >= 20 && tc + 1e-6 < 23
+                    dv(1) = dpert;
+                end
+                if tc + 1e-6 >= 40 && tc + 1e-6 < 43
+                    dv(2) = dpert;
+                end
+            else
+                rp = min(max(ref_manual(1), -refp_max), refp_max);
+                ry = ref_manual(2);
+                dv = [0; 0];
+            end
+            refp = rp*pi/180;
+            refy = ry*pi/180;
+            psi = signo*psi_enc;
+            wy = signo*wy_enc;
+            ey = mod(refy - psi + pi, 2*pi) - pi;
+            al = Ts/(Ts + tf);
+            if filtro_ok == 0
+                filtro = [wp; wy];
+                filtro_ok = 1;
+            end
+            filtro = [filtro(1) + al*(wp - filtro(1)); filtro(2) + al*(wy - filtro(2))];
+            x = [theta - refp; filtro(1); -ey; filtro(2); zp; zy];
+            tau = -K*x;
+            tp = tau(1) + Ksp*sin(refp - th0);
+            w1 = rotor_ss(u_ant(2), pr);
+            v0 = min(max(voltaje_para_par(tp - kp*reaccion(w1, pr), g0, vlin, pr(4), pr), -Vsat), Vsat);
+            w0 = rotor_ss(v0, pr);
+            v1 = min(max(voltaje_para_par(tau(2)/max(cos(theta), 0.3) - ky*reaccion(w0, pr), g1, vlin, pr(11), pr), -Vsat), Vsat);
+            zp = min(max(zp + (theta - refp)*Ts, -zlim), zlim);
+            zy = min(max(zy - ey*Ts, -zlim), zlim);
+            u_ant = [v0; v1];
+            v_ap = [min(max(u_ant(1) + dv(1), -Vsat), Vsat); min(max(u_ant(2) + dv(2), -Vsat), Vsat)];
+        end
+    end
+end
+if parado > 0
+    v_ap = [0; 0];
+    u_ant = [0; 0];
+end
+s = signo;
+if s == 0
+    s = 1;
+end
+V = v_ap;
+registro = [theta*180/pi; s*psi_enc*180/pi; refp*180/pi; refy*180/pi; v_ap(1); v_ap(2); round(modo); fase; parado; signo];
+end
+
+function w = rotor_ss(v, pr)
+e = v - min(max(v, -pr(10)), pr(10));
+a1 = pr(5)/pr(7);
+a2 = pr(5)*pr(6)/pr(7) + pr(8);
+a3 = pr(9)*pr(3);
+w = sign(e)*(-a2 + sqrt(a2*a2 + 4*a3*a1*abs(e)))/(2*a3);
+end
+
+function q = reaccion(w, pr)
+q = pr(9)*pr(3)*w*abs(w);
+end
+
+function f = empuje(w, g, rinv, pr)
+k = pr(1)*pr(2)*pr(3)*g;
+if w >= 0
+    f = k*w*w;
+else
+    f = -k*rinv*w*w;
+end
+end
+
+function v = voltaje_de_rotor(w, pr)
+a1 = pr(5)/pr(7);
+a2 = pr(5)*pr(6)/pr(7) + pr(8);
+a3 = pr(9)*pr(3);
+e = (a2*w + a3*w*abs(w))/a1;
+if abs(e) > 1e-12
+    v = e + sign(e)*pr(10);
+else
+    v = 0;
+end
+end
+
+function v = voltaje_para_par(tau, g, vlin, rinv, pr)
+k = pr(1)*pr(2)*pr(3)*g;
+if vlin > 0
+    if tau >= 0
+        tl = empuje(rotor_ss(vlin, pr), g, rinv, pr);
+    else
+        tl = -empuje(rotor_ss(-vlin, pr), g, rinv, pr);
+    end
+    if abs(tau) < abs(tl)
+        v = vlin*tau/abs(tl);
+        return;
+    end
+end
+if tau >= 0
+    w = sqrt(tau/k);
+else
+    w = -sqrt(-tau/(k*rinv));
+end
+v = voltaje_de_rotor(w, pr);
+end

@@ -1,0 +1,12 @@
+[gemelo2_bloque s2] ep 25/2000  R25     48.1  eps 0.224  J_val    3347.1  IAE  173.6/ 354.9     18 s
+[gemelo2_bloque s2] ep 50/2000  R25    132.3  eps 0.194  J_val    2117.7  IAE  171.5/ 479.4     54 s
+[gemelo2_bloque s2] ep 75/2000  R25    130.7  eps 0.169  J_val    3391.1  IAE  194.9/ 441.7     91 s
+[gemelo2_bloque s2] ep 100/2000  R25    154.6  eps 0.146  J_val    2293.4  IAE  307.5/ 526.0    129 s
+[gemelo2_bloque s2] ep 125/2000  R25    109.2  eps 0.128  J_val    1879.7  IAE  180.0/ 306.5    162 s
+[gemelo2_bloque s2] ep 150/2000  R25    191.9  eps 0.111  J_val    1972.4  IAE  232.4/ 329.8    181 s
+[gemelo2_bloque s2] ep 175/2000  R25    111.9  eps 0.097  J_val    2175.8  IAE  201.8/ 303.7    198 s
+[gemelo2_bloque s2] ep 200/2000  R25    199.7  eps 0.084  J_val     502.9  IAE  169.3/ 290.1    218 s
+[gemelo2_bloque s2] ep 225/2000  R25    159.4  eps 0.072  J_val    2071.0  IAE  166.4/ 267.3    238 s
+[gemelo2_bloque s2] ep 250/2000  R25    233.7  eps 0.062  J_val    2223.3  IAE  169.5/ 273.9    258 s
+[gemelo2_bloque s2] ep 275/2000  R25    179.4  eps 0.054  J_val    2294.4  IAE  191.4/ 607.6    284 s
+[gemelo2_bloque s2] ep 300/2000  R25    179.2  eps 0.047  J_val    2221.8  IAE  268.6/ 791.3    303 s

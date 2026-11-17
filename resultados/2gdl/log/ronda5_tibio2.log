@@ -1,0 +1,64 @@
+[gemelo2_tibio s2] ep 25/2000  R25    141.3  eps 0.217  J_val     172.3  IAE   65.0/ 143.2     11 s
+[gemelo2_tibio s2] ep 50/2000  R25    126.7  eps 0.189  J_val     181.1  IAE   73.2/ 151.1     28 s
+[gemelo2_tibio s2] ep 75/2000  R25    171.8  eps 0.166  J_val     226.2  IAE   76.5/ 155.1     44 s
+[gemelo2_tibio s2] ep 100/2000  R25     90.7  eps 0.145  J_val    2327.6  IAE  118.4/ 172.8     60 s
+[gemelo2_tibio s2] ep 125/2000  R25    110.9  eps 0.126  J_val 1000000.0  IAE  112.1/ 203.4     76 s
+[gemelo2_tibio s2] ep 150/2000  R25     89.1  eps 0.111  J_val     200.1  IAE   66.6/ 171.4     92 s
+[gemelo2_tibio s2] ep 175/2000  R25    125.8  eps 0.096  J_val     238.6  IAE   84.4/ 185.3    109 s
+[gemelo2_tibio s2] ep 200/2000  R25    125.8  eps 0.084  J_val     173.7  IAE   64.7/ 146.6    124 s
+[gemelo2_tibio s2] ep 225/2000  R25     24.5  eps 0.073  J_val   33633.4  IAE  307.4/26264.2    140 s
+[gemelo2_tibio s2] ep 250/2000  R25     54.3  eps 0.063  J_val   31762.2  IAE  361.6/38203.7    158 s
+[gemelo2_tibio s2] ep 275/2000  R25    -61.9  eps 0.055  J_val   46387.0  IAE  320.1/50150.2    175 s
+[gemelo2_tibio s2] ep 300/2000  R25    -34.1  eps 0.048  J_val    2921.2  IAE  141.4/ 550.9    191 s
+[gemelo2_tibio s2] ep 325/2000  R25    110.4  eps 0.041  J_val     449.1  IAE   99.0/ 339.8    207 s
+[gemelo2_tibio s2] ep 350/2000  R25    158.1  eps 0.036  J_val     388.3  IAE  119.4/ 268.8    226 s
+[gemelo2_tibio s2] ep 375/2000  R25    129.8  eps 0.031  J_val     459.3  IAE  167.7/ 233.8    244 s
+[gemelo2_tibio s2] ep 400/2000  R25     60.1  eps 0.030  J_val 1000000.0  IAE  287.0/ 345.5    260 s
+[gemelo2_tibio s2] ep 425/2000  R25    -32.8  eps 0.030  J_val 1000000.0  IAE   89.2/  93.5    271 s
+[gemelo2_tibio s2] ep 450/2000  R25   -161.0  eps 0.030  J_val 1000000.0  IAE  177.6/  35.3    277 s
+[gemelo2_tibio s2] ep 475/2000  R25   -131.0  eps 0.030  J_val 1000000.0  IAE  175.5/ 114.8    286 s
+[gemelo2_tibio s2] ep 500/2000  R25    -96.3  eps 0.030  J_val 1000000.0  IAE   93.7/  36.6    295 s
+[gemelo2_tibio s2] ep 525/2000  R25   -118.0  eps 0.030  J_val 1000000.0  IAE   88.8/ 171.8    303 s
+[gemelo2_tibio s2] ep 550/2000  R25   -151.8  eps 0.030  J_val 1000000.0  IAE  131.1/  89.0    309 s
+[gemelo2_tibio s2] ep 575/2000  R25   -170.2  eps 0.030  J_val 1000000.0  IAE  137.4/ 103.5    316 s
+[gemelo2_tibio s2] ep 600/2000  R25   -201.4  eps 0.030  J_val 1000000.0  IAE  210.3/ 345.9    321 s
+[gemelo2_tibio s2] ep 625/2000  R25   -189.1  eps 0.030  J_val 1000000.0  IAE  745.3/1958.8    327 s
+[gemelo2_tibio s2] ep 650/2000  R25   -202.2  eps 0.030  J_val 1000000.0  IAE  186.6/ 402.0    335 s
+[gemelo2_tibio s2] ep 675/2000  R25   -176.5  eps 0.030  J_val 1000000.0  IAE  310.8/2895.9    343 s
+[gemelo2_tibio s2] ep 700/2000  R25   -271.7  eps 0.030  J_val 1000000.0  IAE  283.9/11128.9    353 s
+[gemelo2_tibio s2] ep 725/2000  R25   -252.4  eps 0.030  J_val 1000000.0  IAE  500.4/49680.4    366 s
+[gemelo2_tibio s2] ep 750/2000  R25   -189.4  eps 0.030  J_val   48307.9  IAE  334.3/48256.6    385 s
+[gemelo2_tibio s2] ep 775/2000  R25   -155.3  eps 0.030  J_val   34178.0  IAE  446.0/43300.8    410 s
+[gemelo2_tibio s2] ep 800/2000  R25   -188.5  eps 0.030  J_val 1000000.0  IAE  577.1/1501.0    437 s
+[gemelo2_tibio s2] ep 825/2000  R25    -77.6  eps 0.030  J_val    2443.8  IAE  657.1/1518.7    462 s
+[gemelo2_tibio s2] ep 850/2000  R25     -6.1  eps 0.030  J_val    1255.8  IAE  297.9/ 374.0    492 s
+[gemelo2_tibio s2] ep 875/2000  R25     37.2  eps 0.030  J_val    1307.5  IAE  272.9/ 640.8    523 s
+[gemelo2_tibio s2] ep 900/2000  R25     88.2  eps 0.030  J_val     473.1  IAE  207.1/ 274.9    554 s
+[gemelo2_tibio s2] ep 925/2000  R25    117.4  eps 0.030  J_val     635.7  IAE  162.0/ 567.5    586 s
+[gemelo2_tibio s2] ep 950/2000  R25    128.7  eps 0.030  J_val     755.4  IAE  256.4/ 348.4    617 s
+[gemelo2_tibio s2] ep 975/2000  R25     84.9  eps 0.030  J_val     592.7  IAE  187.3/ 416.5    652 s
+[gemelo2_tibio s2] ep 1000/2000  R25     72.2  eps 0.030  J_val     726.5  IAE  159.9/ 550.5    681 s
+[gemelo2_tibio s2] ep 1025/2000  R25    171.1  eps 0.030  J_val     442.9  IAE  145.6/ 531.6    713 s
+[gemelo2_tibio s2] ep 1050/2000  R25    155.9  eps 0.030  J_val     371.3  IAE  140.3/ 347.6    745 s
+[gemelo2_tibio s2] ep 1075/2000  R25    147.0  eps 0.030  J_val     236.7  IAE   90.3/ 192.3    778 s
+[gemelo2_tibio s2] ep 1100/2000  R25    199.8  eps 0.030  J_val     263.7  IAE   76.0/ 190.4    811 s
+[gemelo2_tibio s2] ep 1125/2000  R25    195.6  eps 0.030  J_val     260.3  IAE   77.7/ 212.3    843 s
+[gemelo2_tibio s2] ep 1150/2000  R25    163.6  eps 0.030  J_val     241.4  IAE   74.8/ 252.6    874 s
+[gemelo2_tibio s2] ep 1175/2000  R25    213.6  eps 0.030  J_val     217.4  IAE   74.4/ 189.8    907 s
+[gemelo2_tibio s2] ep 1200/2000  R25    237.3  eps 0.030  J_val     211.9  IAE   71.2/ 198.2    937 s
+[gemelo2_tibio s2] ep 1225/2000  R25    249.3  eps 0.030  J_val     186.6  IAE   70.2/ 189.5    967 s
+[gemelo2_tibio s2] ep 1250/2000  R25    258.3  eps 0.030  J_val     206.3  IAE   69.1/ 185.6    996 s
+[gemelo2_tibio s2] ep 1275/2000  R25    233.0  eps 0.030  J_val     211.1  IAE   73.7/ 196.1   1023 s
+[gemelo2_tibio s2] ep 1300/2000  R25    214.4  eps 0.030  J_val     192.5  IAE   67.7/ 202.3   1049 s
+[gemelo2_tibio s2] ep 1325/2000  R25    275.7  eps 0.030  J_val     191.0  IAE   62.7/ 164.6   1076 s
+[gemelo2_tibio s2] ep 1350/2000  R25    255.8  eps 0.030  J_val     178.9  IAE   64.7/ 156.2   1102 s
+[gemelo2_tibio s2] ep 1375/2000  R25    277.0  eps 0.030  J_val     191.2  IAE   69.7/ 163.5   1129 s
+[gemelo2_tibio s2] ep 1400/2000  R25    222.2  eps 0.030  J_val     196.1  IAE   74.6/ 161.6   1155 s
+[gemelo2_tibio s2] ep 1425/2000  R25    285.1  eps 0.030  J_val     203.1  IAE   72.5/ 168.9   1183 s
+[gemelo2_tibio s2] ep 1450/2000  R25    265.3  eps 0.030  J_val     203.4  IAE   67.7/ 164.8   1208 s
+[gemelo2_tibio s2] ep 1475/2000  R25    242.2  eps 0.030  J_val     199.5  IAE   61.7/ 176.8   1235 s
+[gemelo2_tibio s2] ep 1500/2000  R25    220.8  eps 0.030  J_val     450.2  IAE   72.6/ 159.8   1261 s
+[gemelo2_tibio s2] ep 1525/2000  R25    188.1  eps 0.030  J_val     889.0  IAE   65.8/ 175.6   1288 s
+[gemelo2_tibio s2] ep 1550/2000  R25    223.5  eps 0.030  J_val     519.0  IAE   96.6/ 199.6   1314 s
+[gemelo2_tibio s2] ep 1575/2000  R25    211.7  eps 0.030  J_val     251.7  IAE   64.6/ 151.7   1339 s
+[gemelo2_tibio s2] ep 1600/2000  R25    262.5  eps 0.030  J_val     395.2  IAE   58.8/ 161.7   1364 s

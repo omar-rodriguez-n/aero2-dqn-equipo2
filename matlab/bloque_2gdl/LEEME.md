@@ -1,16 +1,17 @@
-# Bloques de Simulink para el Aero 2 en 2 GDL (helicóptero)
+# Bloque todo en uno para el Aero 2 en 2 GDL (helicóptero)
 
-1. En MATLAB, dentro de esta carpeta: `crear_bloque_2gdl`. Prueba los controladores contra el gemelo, arma `bloque_2gdl.slx` con tres bloques y los vuelve a probar dentro de Simulink. Todo debe decir PASA.
-2. Copia a tu modelo de Quanser **uno** de los tres bloques:
-   - **Prueba manual 2 GDL**: voltajes a mano (máximo 10 V). Para revisar signos al inicio de cada sesión.
-   - **DQN 2 GDL**: la red.
-   - **LQR+I 2 GDL**: el controlador clásico de comparación.
-3. Conexiones:
-   - `cuentas_cab` ← salida 1 del *HIL Read Encoder Timebase* (cabeceo), **antes** de la ganancia a radianes.
-   - `cuentas_gui` ← salida 2 del mismo bloque (guiñada), antes de la ganancia.
-   - `ref_cab_grados`, `ref_gui_grados` ← constantes o *Repeating Sequence Stair* (en grados).
-   - `habilitar` ← constante 1.
-   - `V0_V1` → *Demux* de 2 → *HIL Write Analog* entradas 1 y 2.
-   - `angulos_grados`, `u`, `ref_cab_grados`, `ref_gui_grados`, `paro` → *Mux* de 7 → *To Host File* (`EXP2_<escenario>_<controlador>_<nn>.mat`).
-4. Signos: con la prueba manual, V0 > 0 debe subir la nariz y V1 > 0 debe aumentar la guiñada que marca `angulos_grados(2)`. Si alguno sale al revés, cambia `signo_V0`, `signo_V1`, `signo_cabeceo` o `signo_guinada` al inicio del código de **los tres** bloques.
-5. Paro: el cabeceo pasa de 40° o la guiñada de 300° → los dos rotores a 0 V hasta volver a correr el modelo.
+1. En MATLAB, dentro de esta carpeta: `crear_bloque_2gdl`. Prueba el código de los bloques contra el gemelo, arma `bloque_2gdl.slx` y lo vuelve a probar dentro de Simulink. Todo debe decir PASA.
+2. Copia **un** bloque a tu modelo de Quanser:
+   - **Aero2 DQN 2GDL**: la red.
+   - **Aero2 LQR+I 2GDL**: el controlador clásico de comparación (mismas conexiones).
+   - **Aero2 voltaje manual**: voltajes a mano (`ref_manual` = [V0 V1], máximo 10 V), solo para diagnóstico.
+3. Conexiones (4 entradas, 2 salidas):
+   - `cuentas_cab` ← puerto del *HIL Read Encoder Timebase* marcado **2** (cabeceo), **antes** de la ganancia a radianes.
+   - `cuentas_gui` ← puerto marcado **3** (guiñada), antes de la ganancia.
+   - `modo` ← *Constant*: 0 motores apagados, 1 cambios de referencia, 2 perturbaciones, 3 referencias manuales.
+   - `ref_manual` ← *Constant* `[0 0]` = [cabeceo guiñada] en grados (solo se usa en modo 3; el cabeceo se limita a ±20°).
+   - `V0_V1` → *Demux* de 2 → *HIL Write Analog* entradas 0 y 1.
+   - `registro` → *To Host File* (y un *Scope*). Son 10 señales: θ, ψ, ref θ, ref ψ, V0, V1, modo, fase, paro, signo.
+4. Al arrancar (fase 0) espera 1 s con los motores en 0. Luego (fase 1) sube el rotor trasero 1 V/s hasta que la guiñada se mueve 8°: así detecta el signo de la guiñada. Después (fase 2) controla. Si ya sabes el signo, ponlo en `signo_guinada` (1 o −1) al inicio del código y se salta la fase 1.
+5. Paro (los dos rotores a 0 V hasta volver a correr el modelo): 1 = cabeceo > 40°, 2 = guiñada > 250° desde el arranque, 3 = con 10 V en el rotor trasero la guiñada no se movió en 4 s.
+6. Después de cada corrida: `ver_corrida_2gdl('EXP2_seguimiento_dqn_01.mat')` grafica la corrida contra el gemelo y da las métricas.
