@@ -147,6 +147,18 @@ def muestrear(pnom, dr, rng):
     return p
 
 
+def lazo_reaccion(p):
+    return p['kp'] * p['ky'] * p['kq'] ** 2 / (p['Dt'] ** 2 * p['kf'] ** 2 * p['g0'] * p['g1'])
+
+
+def muestrear_valida(pnom, dr, rng, Lmax=None):
+    for _ in range(100):
+        p = muestrear(pnom, dr, rng)
+        if Lmax is None or lazo_reaccion(p) < Lmax:
+            return p
+    return p
+
+
 def coef_ruido(p, Ts):
     a = math.exp(-Ts / max(p.get('tauF', 0.5), 1e-3))
     return (a, p.get('sigF', 0.0) * math.sqrt(1 - a * a))
@@ -192,13 +204,23 @@ def escalones(r, N, Ts, ret, amax, inicio=0.0):
     return ref
 
 
-def pulsos(r, N, Ts, pr, amax):
+def pulsos(r, N, Ts, pr, amax, n=1):
     td = np.zeros(N + 1)
-    if r.random() < pr:
-        k0 = int(r.integers(0, N))
-        L = math.floor((1 + 6 * r.random()) / Ts)
-        td[k0:min(k0 + L, N + 1)] = (2 * r.random() - 1) * amax
+    for _ in range(n):
+        if r.random() < pr:
+            k0 = int(r.integers(0, N))
+            L = math.floor((1 + 6 * r.random()) / Ts)
+            td[k0:min(k0 + L, N + 1)] += (2 * r.random() - 1) * amax
     return td
+
+
+def rampa_ref(ref, x0, d, circular=False):
+    out = np.zeros(len(ref)); y = x0
+    for k in range(len(ref)):
+        e = envolver(ref[k] - y) if circular else ref[k] - y
+        y = y + min(max(e, -d), d)
+        out[k] = y
+    return out
 
 
 class Entorno:
@@ -210,11 +232,12 @@ class Entorno:
 
     def reset(self):
         c, r = self.c, self.rng
-        p = muestrear(self.pn, c['dr'], r)
+        p = muestrear_valida(self.pn, c['dr'], r, c.get('Lmax'))
         th0 = (2 * r.random() - 1) * c['th0max']; ps0 = (2 * r.random() - 1) * c['ps0max']
         self.refp = escalones(r, self.N, c['Ts'], c['retp'], c['refpmax'], (2 * r.random() - 1) * c['refpmax'])
         self.refy = escalones(r, self.N, c['Ts'], c['rety'], c['refymax'], ps0 + (2 * r.random() - 1) * c['refymax'] * 0.5)
-        self.tdp = pulsos(r, self.N, c['Ts'], c['pdist'], c['tdmax']); self.tdy = pulsos(r, self.N, c['Ts'], c['pdist'], c['tdmax'])
+        npu = int(c.get('npulsos', 1))
+        self.tdp = pulsos(r, self.N, c['Ts'], c['pdist'], c['tdmax'], npu); self.tdy = pulsos(r, self.N, c['Ts'], c['pdist'], c.get('tdmaxy', c['tdmax']), npu)
         v0, v1 = equilibrio(th0, p)
         u0 = min(max(v0 + (2 * r.random() - 1) * c['u0frac'] * self.Vsat, -self.Vsat), self.Vsat)
         u1 = min(max(v1 + (2 * r.random() - 1) * c['u0frac'] * self.Vsat, -self.Vsat), self.Vsat)
@@ -222,6 +245,13 @@ class Entorno:
         if r.random() < c.get('phand', 0.0):
             th0 = (-16 + 19 * r.random()) * D2R; w0 = 0.1 * (2 * r.random() - 1); r0 = -0.6 * r.random()
             u0 = 8 * r.random(); u1 = -(3 + 7 * r.random())
+        elif r.random() < c.get('prearme', 0.0):
+            th0 = (2 * r.random() - 1) * 10 * D2R; w0 = 0.3 * (2 * r.random() - 1); r0 = 0.5 * (2 * r.random() - 1)
+            u0 = 0.0; u1 = 0.0
+        if c.get('vrefp', 0.0) > 0:
+            self.refp = rampa_ref(self.refp, th0, c['vrefp'] * c['Ts'])
+        if c.get('vrefy', 0.0) > 0:
+            self.refy = rampa_ref(self.refy, ps0, c['vrefy'] * c['Ts'], True)
         self.p = p; self.C = constantes(p); self.nd = pasos_retardo(p, c['Ts']); self.kn = coef_ruido(p, c['Ts']); self.n = (0.0, 0.0)
         self.x = (th0, w0, ps0, r0, rotor_ss(u0, p), rotor_ss(u1, p))
         self.thm = round(th0 / p['qp']) * p['qp']; self.psm = round(ps0 / p['qy']) * p['qy']
@@ -449,7 +479,7 @@ def entrenar(d, semilla, episodios=None, guardar=True, eco=True, aviso=None):
     eps = cfg['eps0']
     val = escenario('validacion', cfg['Ts'])
     rv = np.random.default_rng(2024)
-    plantas = [pnom] + [muestrear(pnom, cfg['dr'], rv) for _ in range(int(cfg['nval']))]
+    plantas = [pnom] + [muestrear_valida(pnom, cfg['dr'], rv, cfg.get('Lmax')) for _ in range(int(cfg['nval']))]
     if cfg.get('val_bloque'):
         import bloque_2gdl as bq
         casos_val = [(pnom, 1.0), (pnom, -1.0)] + [(q, 1.0 if i % 2 else -1.0) for i, q in enumerate(plantas[1:])]
@@ -484,7 +514,7 @@ def entrenar(d, semilla, episodios=None, guardar=True, eco=True, aviso=None):
             for cand in (red, prom):
                 polc = red_a_pol(cand, cfg, ep)
                 if cfg.get('val_bloque'):
-                    Js = [bq.costo(polc, q, sy, i) for i, (q, sy) in enumerate(casos_val)]
+                    Js = [bq.costo(polc, q, sy, i, modo=2 if (cfg.get('val_modo2') and i >= 2 and i % 2) else 1) for i, (q, sy) in enumerate(casos_val)]
                     Jc = float(np.mean([j[0] for j in Js])); m0 = Js[0][1]
                     if Jc < J:
                         J, m, pol = Jc, m0, polc
@@ -531,7 +561,10 @@ def _trabajo(args):
 def modo_entrenar(semillas, archivo_ent=None):
     d = preparar(archivo_ent)
     if semillas and semillas[0].endswith('.json'):
-        d['cfg'].update(json.load(open(semillas[0])))
+        extra = json.load(open(semillas[0]))
+        if 'config' in extra:
+            d['pnom'] = cargar_config(extra.pop('config'))[0]
+        d['cfg'].update(extra)
         semillas = semillas[1:]
     sem = [int(s) for s in semillas] if semillas else d['semillas']
     if len(sem) == 1:
