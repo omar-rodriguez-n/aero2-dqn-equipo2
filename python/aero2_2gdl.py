@@ -189,7 +189,9 @@ def observacion(c, ep, wp, refp, ey, wy, u0, u1, zp, zy):
 def recompensa(ep, wp, ey, wy, d0, d1, c):
     R = c['rec']
     g = 0.5 * math.exp(-(ep / R['sigp']) ** 2) + 0.5 * math.exp(-(ey / R['sigy']) ** 2)
-    return (g - R['we'] * 0.5 * (abs(ep) / c['thn'] + abs(ey) / c['psn']) - R['wv'] * 0.5 * ((wp / c['wn']) ** 2 + (wy / c['rn']) ** 2)
+    if R.get('sigy2'):
+        g += 0.25 * math.exp(-(ey / R['sigy2']) ** 2)
+    return (g - R['we'] * 0.5 * abs(ep) / c['thn'] - R.get('wey', R['we']) * 0.5 * abs(ey) / c['psn'] - R['wv'] * 0.5 * ((wp / c['wn']) ** 2 + (wy / c['rn']) ** 2)
             - R['wdu'] * 0.5 * ((d0 / c['Vmax']) ** 2 + (d1 / c['Vmax']) ** 2))
 
 
@@ -238,6 +240,13 @@ class Entorno:
         self.refy = escalones(r, self.N, c['Ts'], c['rety'], c['refymax'], ps0 + (2 * r.random() - 1) * c['refymax'] * 0.5)
         npu = int(c.get('npulsos', 1))
         self.tdp = pulsos(r, self.N, c['Ts'], c['pdist'], c['tdmax'], npu); self.tdy = pulsos(r, self.N, c['Ts'], c['pdist'], c.get('tdmaxy', c['tdmax']), npu)
+        for _ in range(2):
+            if r.random() < c.get('pempuje', 0.0):
+                k0 = int(r.integers(0, self.N)); L = max(1, math.floor((0.3 + 0.5 * r.random()) / c['Ts']))
+                self.tdy[k0:min(k0 + L, self.N + 1)] += (1 if r.random() < 0.5 else -1) * c['aempuje'] * (0.4 + 0.6 * r.random())
+        if r.random() < c.get('plejos', 0.0):
+            ps0 = (2 * r.random() - 1) * 1.6
+            self.refy = escalones(r, self.N, c['Ts'], [30, 31], 0.0, 0.0)
         v0, v1 = equilibrio(th0, p)
         u0 = min(max(v0 + (2 * r.random() - 1) * c['u0frac'] * self.Vsat, -self.Vsat), self.Vsat)
         u1 = min(max(v1 + (2 * r.random() - 1) * c['u0frac'] * self.Vsat, -self.Vsat), self.Vsat)
@@ -514,7 +523,10 @@ def entrenar(d, semilla, episodios=None, guardar=True, eco=True, aviso=None):
             for cand in (red, prom):
                 polc = red_a_pol(cand, cfg, ep)
                 if cfg.get('val_bloque'):
-                    Js = [bq.costo(polc, q, sy, i, modo=2 if (cfg.get('val_modo2') and i >= 2 and i % 2) else 1) for i, (q, sy) in enumerate(casos_val)]
+                    if cfg.get('val_empuje'):
+                        Js = [bq.costo(polc, q, sy, i, modo=1 if i < 2 else (1, 2, 3)[i % 3]) for i, (q, sy) in enumerate(casos_val)]
+                    else:
+                        Js = [bq.costo(polc, q, sy, i, modo=2 if (cfg.get('val_modo2') and i >= 2 and i % 2) else 1) for i, (q, sy) in enumerate(casos_val)]
                     Jc = float(np.mean([j[0] for j in Js])); m0 = Js[0][1]
                     if Jc < J:
                         J, m, pol = Jc, m0, polc

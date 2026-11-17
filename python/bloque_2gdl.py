@@ -161,7 +161,7 @@ class Manual(Bloque):
         return v, reg
 
 
-def simular(bloque, p, modo, ref_manual=(0.0, 0.0), T=80.0, sy=1.0, semilla=0, ruido=True):
+def simular(bloque, p, modo, ref_manual=(0.0, 0.0), T=80.0, sy=1.0, semilla=0, ruido=True, pert=None):
     Ts = bloque.a['Ts']; h = Ts / m.NSUB
     rng = np.random.default_rng(semilla)
     C = m.constantes(p); nd = m.pasos_retardo(p, Ts); kn = m.coef_ruido(p, Ts) if ruido else (0.0, 0.0); n = (0.0, 0.0)
@@ -181,6 +181,9 @@ def simular(bloque, p, modo, ref_manual=(0.0, 0.0), T=80.0, sy=1.0, semilla=0, r
         n0 = n1 = 0.0
         if kn[1] > 0:
             n, n0, n1 = m.ruido(n, x, C, kn, rng)
+        if pert is not None:
+            e0, e1 = pert(t)
+            n0 += e0; n1 += e1
         u = (v[0], v[1])
         x = m.avanzar(x, u, va, vb, n0, n1, C, h, m.NSUB, nd)
         vb = va; va = u
@@ -192,9 +195,17 @@ def cambios(r):
     return np.where(d & ~np.concatenate([[False], d[:-1]]))[0]
 
 
+def empujones(t):
+    if 20.0 <= t < 20.6:
+        return 0.0, 0.035
+    if 37.0 <= t < 37.6:
+        return 0.0, -0.035
+    return 0.0, 0.0
+
+
 def costo(pol, p, sy, semilla, T=None, modo=1):
-    T = T or (82.0 if modo == 1 else 62.0)
-    S = simular(Bloque('dqn', pol, dict(rearme=0.0)), p, modo, (0.0, 0.0), T, sy, semilla=500 + semilla)
+    T = T or {1: 82.0, 2: 62.0, 3: 57.0}[modo]
+    S = simular(Bloque('dqn', pol, dict(rearme=0.0)), p, modo, (0.0, 0.0), T, sy, semilla=500 + semilla, pert=empujones if modo == 3 else None)
     R = S['R']; Ts = 0.05
     k = np.where(R[:, 7] == 2)[0]
     if not len(k):
