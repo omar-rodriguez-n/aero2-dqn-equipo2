@@ -139,6 +139,10 @@ td.num { font-family: "JetBrains Mono", monospace; text-align: right; white-spac
         </div>
       </div>
       <div class="grupo">
+        <h3>Red que controla</h3>
+        <select id="red"></select>
+      </div>
+      <div class="grupo">
         <h3>Planta del gemelo</h3>
         <select id="planta"></select>
         <span class="nota" id="notaPlanta"></span>
@@ -194,16 +198,22 @@ td.num { font-family: "JetBrains Mono", monospace; text-align: right; white-spac
     return;
   }
   document.getElementById('cargando').remove();
-  const pol = datos.pol;
   const aj = datos.ajustes;
-  document.getElementById('chipRed').textContent = datos.nombre;
+  const selRed = document.getElementById('red');
+  Object.entries(datos.redes).forEach(([k, r]) => {
+    const o = document.createElement('option');
+    o.value = k; o.textContent = r.nombre;
+    selRed.appendChild(o);
+  });
+  let pol = datos.redes[selRed.value].pol;
+  document.getElementById('chipRed').textContent = datos.redes[selRed.value].nombre;
 
   const nombresPlanta = {
-    nominal: 'Nominal (centro del rango)',
-    cola_debil: 'Rotor trasero débil, poca fricción',
-    friccion_alta: 'Rotor trasero fuerte, mucha fricción',
-    ky_pos: 'Acoplamiento frontal → guiñada +1',
-    ky_neg: 'Acoplamiento frontal → guiñada −1'
+    identificada: 'Identificada con tus corridas',
+    friccion_alta: 'Más fricción en guiñada y rotor trasero −20%',
+    cola_debil: 'Rotor trasero −20% y reversa más débil',
+    ky_neg: 'Acoplamiento frontal → guiñada −0.4',
+    ky_pos: 'Acoplamiento frontal → guiñada +0.3'
   };
   const selPlanta = document.getElementById('planta');
   Object.keys(datos.plantas).forEach(k => {
@@ -286,6 +296,11 @@ td.num { font-family: "JetBrains Mono", monospace; text-align: right; white-spac
   document.getElementById('pausa').addEventListener('click', e => { pausa = !pausa; e.target.textContent = pausa ? 'Seguir' : 'Pausa'; e.target.classList.toggle('activo', pausa); });
   document.getElementById('reiniciar').addEventListener('click', nuevaSim);
   selPlanta.addEventListener('change', nuevaSim);
+  selRed.addEventListener('change', () => {
+    pol = datos.redes[selRed.value].pol;
+    document.getElementById('chipRed').textContent = datos.redes[selRed.value].nombre;
+    nuevaSim(); curva();
+  });
   document.getElementById('ruido').addEventListener('change', e => { ruido = e.target.checked; nuevaSim(); });
 
   const filas = [
@@ -468,7 +483,7 @@ td.num { font-family: "JetBrains Mono", monospace; text-align: right; white-spac
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
     const w = c.clientWidth, h = c.clientHeight;
     c.width = Math.round(w * dpr); c.height = Math.round(h * dpr); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    const cu = datos.curva;
+    const cu = datos.redes[selRed.value].curva;
     const ep = cu.episodio, J = cu.J.map(v => Math.min(v, 12000));
     const emax = ep[ep.length - 1], jmax = 12000;
     const X = e => 40 + (w - 50) * e / emax, Y = v => h - 22 - (h - 32) * v / jmax;

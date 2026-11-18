@@ -10,11 +10,11 @@
   "Dt": 0.168,
   "Jy0": 0.0238,
   "Jc": 0.02,
-  "Dy": 0.00192,
-  "tcy": 0.003,
+  "Dy": 0.019,
+  "tcy": 0.0028,
   "kay": 1e-05,
   "kp": 0.4730886,
-  "ky": 0.0,
+  "ky": -0.06,
   "cg": 6.483e-05,
   "Rm": 8.4,
   "kt": 0.042,
@@ -25,7 +25,7 @@
   "kf": 3.73e-06,
   "rinv": 0.6374411,
   "g0": 1.1595609,
-  "g1": 0.6,
+  "g1": 0.68,
   "rho": 0.76,
   "Vd": 0.3,
   "Vmax": 24.0,
@@ -37,7 +37,7 @@
   "tauF": 0.3,
   "Ri": 8.76,
   "ki": 0.06,
-  "rinv1": 0.6,
+  "rinv1": 0.79,
   "tope_inf": -0.8727,
   "tope_sup": 0.8727,
   "ktope": 20.0,
@@ -146,8 +146,8 @@
   },
   "Jy0": {
    "tipo": "rel",
-   "lo": 0.7,
-   "hi": 1.5
+   "lo": 0.9,
+   "hi": 1.1
   },
   "Jc": {
    "tipo": "rel",
@@ -156,13 +156,13 @@
   },
   "Dy": {
    "tipo": "log",
-   "lo": 0.001,
-   "hi": 0.015
+   "lo": 0.012,
+   "hi": 0.03
   },
   "tcy": {
    "tipo": "abs",
-   "lo": 0.001,
-   "hi": 0.006
+   "lo": 0.0015,
+   "hi": 0.0045
   },
   "kp": {
    "tipo": "abs",
@@ -171,8 +171,8 @@
   },
   "ky": {
    "tipo": "abs",
-   "lo": -1.5,
-   "hi": 1.5
+   "lo": -0.4,
+   "hi": 0.3
   },
   "cg": {
    "tipo": "abs",
@@ -211,8 +211,8 @@
   },
   "g1": {
    "tipo": "rel",
-   "lo": 0.4,
-   "hi": 1.6
+   "lo": 0.8,
+   "hi": 1.2
   },
   "rho": {
    "tipo": "abs",
@@ -241,8 +241,8 @@
   },
   "rinv1": {
    "tipo": "abs",
-   "lo": 0.2,
-   "hi": 1.2
+   "lo": 0.65,
+   "hi": 0.95
   },
   "tope_sup": {
    "tipo": "abs",
@@ -262,5 +262,5 @@
   "cuentas_guinada": 4096,
   "nota": "Si en el laboratorio un signo sale al reves, se corrige en el bloque (signo_cabeceo, signo_guinada, signo_V0, signo_V1), no en el gemelo"
  },
- "nota": "Recalibrado 17 nov 2026 con EXP2_ident_guinada_01 (cabeceo, RMS 1.7 grados) y EXP2_manual_dqn_01; signo de ky incierto, se entrena con ambos signos."
+ "nota": "17 nov noche: guinada identificada solo con tramos en que se mueve sin manos (EXP2_dqn_final_01 y EXP2_manual_dqn_01), Jy0 fija en 0.0238: ky -0.12 a 0, g1 0.64-0.72, rinv1 0.79, tcy 0.0017-0.0039, Dy 0.015-0.024 (error 2.6 grados en ventanas de 1 s). Topes de cabeceo en +-50 grados."
 }

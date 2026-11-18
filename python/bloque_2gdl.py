@@ -223,9 +223,11 @@ def pert_costo(modo, p):
     return None
 
 
-def costo(pol, p, sy, semilla, T=None, modo=1, signo=None):
+def costo(pol, p, sy, semilla, T=None, modo=1, signo=None, vsat=None):
     T = T or {1: 82.0, 2: 62.0, 3: 57.0, 4: 65.0}[modo]
     aj = dict(rearme=0.0) if modo != 4 else dict(rearme=0.0, signo_guinada=1.0)
+    if vsat:
+        aj['Vsat'] = float(vsat)
     if signo is not None:
         aj['signo_guinada'] = float(signo); sy = 1.0
     S = simular(Bloque('dqn', pol, aj), p, 3 if modo == 4 else modo, (0.0, 0.0), T, 1.0 if modo == 4 else sy, semilla=500 + semilla, pert=pert_costo(modo, p))

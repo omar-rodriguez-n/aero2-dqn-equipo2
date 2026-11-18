@@ -1,0 +1,60 @@
+{
+ "config": "/home/claude/aero2-dqn-equipo2/config/gemelo2_aero2_ident.json",
+ "inicio": "/home/claude/aero2-dqn-equipo2/resultados/2gdl/agente_gemelo2.mat",
+ "nombre": "gemelo2_r17v18",
+ "eps0": 0.06,
+ "lr": 0.0001,
+ "lrfin": 3e-05,
+ "warm": 5000,
+ "val_bloque": true,
+ "episodios": 1500,
+ "guardar_top": 8,
+ "prearme": 0.15,
+ "npulsos": 2,
+ "pdist": 0.6,
+ "tdmaxy": 0.006,
+ "vrefp": 0.2617993877991494,
+ "vrefy": 0.3490658503988659,
+ "Lmax": 0.8,
+ "pempuje": 0.4,
+ "dwempuje": [
+  0.3,
+  1.0
+ ],
+ "pempuje_p": 0.3,
+ "dwempuje_p": [
+  0.2,
+  0.6
+ ],
+ "psost": 0.4,
+ "psost_p": 0.2,
+ "pconst": 0.5,
+ "plejos": 0.1,
+ "pdv": 0.2,
+ "dvmax": 3.0,
+ "fuga_y": 4.0,
+ "val_modos": [
+  4,
+  1,
+  4,
+  2,
+  4,
+  1,
+  4,
+  2
+ ],
+ "val_signo": 1.0,
+ "rec": {
+  "sigp": 0.05235987755982989,
+  "sigy": 0.06981317007977318,
+  "we": 0.5,
+  "wv": 0.05,
+  "wdu": 0.5,
+  "sigy2": 0.35
+ },
+ "kprog": [
+  10.0,
+  20.0
+ ],
+ "Vsat": 18.0
+}

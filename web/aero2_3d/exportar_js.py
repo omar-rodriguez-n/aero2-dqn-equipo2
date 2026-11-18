@@ -5,7 +5,7 @@ import aero2_2gdl as m, bloque_2gdl as bq
 agente = sys.argv[1]; salida = sys.argv[2]
 pol = m.cargar_pol(agente)
 pj = {k: (pol[k].tolist() if isinstance(pol[k], np.ndarray) else pol[k]) for k in ('W1', 'b1', 'W2', 'b2', 'W3', 'b3', 'A', 'thn', 'wn', 'psn', 'rn', 'zn', 'zyn', 'Vmax', 'Vsat', 'Ts', 'episodio', 'fy')}
-base = m.cargar_config('/home/claude/trabajo/gemelo2_r12.json')[0]
+base = m.cargar_config('/home/claude/aero2-dqn-equipo2/config/gemelo2_aero2.json')[0]
 claves = ['Jp', 'Ksp', 'Dp', 'ka', 'tc', 'th0', 'Dt', 'Jy0', 'Jc', 'Dy', 'tcy', 'kay', 'kp', 'ky', 'cg', 'Rm', 'kt', 'km', 'Jeq', 'kv', 'kq', 'kf', 'rinv', 'rinv1', 'g0', 'g1', 'rho', 'Vd', 'qp', 'qy', 'retardo', 'pruido', 'sigF', 'tauF', 'tope_inf', 'tope_sup', 'ktope', 'ctope']
 def limpia(p):
     return {k: float(p[k]) for k in claves}

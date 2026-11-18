@@ -531,7 +531,11 @@ def entrenar(d, semilla, episodios=None, guardar=True, eco=True, aviso=None):
     red = base.Red(tam, rng); obj = base.Red(tam, rng); obj.copiar(red)
     if cfg.get('inicio'):
         q = cargar_pol(cfg['inicio'])
-        red.P = [q['W1'].T.copy(), q['b1'].copy(), q['W2'].T.copy(), q['b2'].copy(), q['W3'].T.copy(), q['b3'].copy()]
+        W3, b3 = q['W3'], q['b3']
+        if q['A'].shape != np.asarray(A).shape or not np.allclose(q['A'], A):
+            idx = [int(np.argmin(np.sum((q['A'] - np.asarray(a)) ** 2, axis=1))) for a in A]
+            W3 = W3[idx]; b3 = b3[idx] - 0.05 * np.array([float(np.sum((q['A'][j] - np.asarray(a)) ** 2) > 0) for j, a in zip(idx, A)])
+        red.P = [q['W1'].T.copy(), q['b1'].copy(), q['W2'].T.copy(), q['b2'].copy(), W3.T.copy(), b3.copy()]
         obj.copiar(red)
     beta = float(cfg.get('polyak', 0)); prom = base.Red(tam, np.random.default_rng(0)); prom.copiar(red)
     Nb = int(cfg['buffer']); B = int(cfg['B'])
@@ -577,7 +581,7 @@ def entrenar(d, semilla, episodios=None, guardar=True, eco=True, aviso=None):
                 if cfg.get('val_bloque'):
                     if cfg.get('val_modos'):
                         mv = cfg['val_modos']
-                        Js = [bq.costo(polc, q, sy, i, modo=int(mv[i % len(mv)]), signo=cfg.get('val_signo')) for i, (q, sy) in enumerate(casos_val)]
+                        Js = [bq.costo(polc, q, sy, i, modo=int(mv[i % len(mv)]), signo=cfg.get('val_signo'), vsat=cfg['Vsat']) for i, (q, sy) in enumerate(casos_val)]
                     elif cfg.get('val_empuje'):
                         Js = [bq.costo(polc, q, sy, i, modo=1 if i < 2 else (1, 2, 3)[i % 3]) for i, (q, sy) in enumerate(casos_val)]
                     else:
@@ -644,6 +648,10 @@ def modo_entrenar(semillas, archivo_ent=None):
         if 'config' in extra:
             d['pnom'] = cargar_config(extra.pop('config'))[0]
         d['cfg'].update(extra)
+        if 'niveles0' in extra or 'niveles1' in extra:
+            c = d['cfg']
+            c['A0'] = np.asarray(c['niveles0'], float); c['A1'] = np.asarray(c['niveles1'], float)
+            c['A'] = np.array([[a, b] for a in c['A0'] for b in c['A1']], float)
         semillas = semillas[1:]
     sem = [int(s) for s in semillas] if semillas else d['semillas']
     if len(sem) == 1:
