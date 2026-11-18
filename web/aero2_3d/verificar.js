@@ -21,4 +21,18 @@ for (let k = 0; k < N; k++) {
   dv = Math.max(dv, e);
   for (let i = 0; i < 10; i++) dr = Math.max(dr, Math.abs(r.reg[i] - d.ref.R[k][i]));
 }
+function golpe(t, x) {
+  if (t >= 10.0 && t < 10.3) return [p.Jp * 3.0 / 0.3, 0];
+  return [0, 0];
+}
+const sim2 = new Aero.Simulador(p, d.pol, d.ajustes, { ruido: false });
+let dx2 = 0, dv2 = 0, thmax = -1e9;
+for (let k = 0; k < d.ref2.V.length; k++) {
+  const X = sim2.x.slice();
+  const r = sim2.paso(3, [0, 0], golpe);
+  for (let i = 0; i < 6; i++) dx2 = Math.max(dx2, Math.abs(X[i] - d.ref2.X[k][i]));
+  dv2 = Math.max(dv2, Math.abs(r.v[0] - d.ref2.V[k][0]), Math.abs(r.v[1] - d.ref2.V[k][1]));
+  thmax = Math.max(thmax, r.reg[0]);
+}
+console.log(`golpe contra el tope: dif estado ${dx2.toExponential(2)}, dif voltaje ${dv2.toExponential(2)}, theta max ${thmax.toFixed(1)}`);
 console.log(`pasos ${N}: dif estado ${dx.toExponential(2)}, dif voltaje ${dv.toExponential(2)}, dif registro ${dr.toExponential(2)}, primer paso distinto ${primera}`);

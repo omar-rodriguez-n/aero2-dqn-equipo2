@@ -10,7 +10,21 @@ st = sin(th); ct = cos(th);
 T0 = C(5)*a*aa + C(6)*a*a;
 T1 = C(7)*b*ab + C(8)*b*b;
 g = C(22)*a;
-dw = (T0 + C(20)*C(23)*m1 + tdp - (C(10) + C(11)*(aa + ab))*w - C(12)*sin(th - C(14)) - C(13)*tanh(50*w) - C(16)*st*ct*r*r - g*r*st)*C(9);
+if th > C(25)
+    pen = th - C(25);
+elseif th < C(24)
+    pen = th - C(24);
+else
+    pen = 0;
+end
+tope = 0;
+if pen ~= 0
+    tope = -C(26)*pen - C(27)*w;
+    if tope*pen > 0
+        tope = 0;
+    end
+end
+dw = (T0 + C(20)*C(23)*m1 + tdp - (C(10) + C(11)*(aa + ab))*w - C(12)*sin(th - C(14)) - C(13)*tanh(50*w) - C(16)*st*ct*r*r - g*r*st + tope)*C(9);
 dr = (T1*ct + C(21)*C(23)*m0*ct + tdy - (C(17) + C(19)*(aa + ab))*r - C(18)*tanh(50*r) + 2*C(16)*st*ct*w*r + g*w*st)/(C(15) - C(16)*st*st);
 dx = [w; dw; r; dr; m0 - C(3)*a*aa; m1 - C(3)*b*ab];
 end

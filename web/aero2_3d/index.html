@@ -175,7 +175,7 @@ td.num { font-family: "JetBrains Mono", monospace; text-align: right; white-spac
     </section>
     <section class="tarjeta seccion">
       <h2>Parámetros de la planta</h2>
-      <p>Lo que integra el gemelo en cada paso de 10 ms (RK4), con el par de reacción de los rotores, la fricción seca y viscosa y los acoplamientos.</p>
+      <p>Lo que integra el gemelo en cada paso de 10 ms (RK4), con el par de reacción de los rotores, la fricción seca y viscosa, los acoplamientos y los topes mecánicos del cabeceo en ±50° (rebote medido en el lab, restitución ~0.3).</p>
       <div class="tabla-env"><table id="tabla"></table></div>
     </section>
   </div>
@@ -294,6 +294,7 @@ td.num { font-family: "JetBrains Mono", monospace; text-align: right; white-spac
     ['Jy0', 'Inercia de guiñada', 'kg m²'], ['Dy', 'Fricción viscosa guiñada', 'N m s/rad'], ['tcy', 'Fricción seca guiñada', 'N m'],
     ['g0', 'Ganancia de empuje frontal', '×'], ['rinv', 'Empuje en reversa frontal', '×'], ['g1', 'Ganancia de empuje trasero', '×'], ['rinv1', 'Empuje en reversa trasero', '×'],
     ['kp', 'Reacción trasero → cabeceo', '×'], ['ky', 'Reacción frontal → guiñada', '×'], ['Jeq', 'Inercia del rotor', 'kg m²'],
+    ['tope_sup', 'Tope mecánico de cabeceo (±)', 'rad'], ['ktope', 'Rigidez del tope', 'N m/rad'], ['ctope', 'Amortiguamiento del tope', 'N m s/rad'],
     ['kf', 'Coeficiente de empuje', 'N/(rad/s)²'], ['kq', 'Coeficiente de par', 'N m/(rad/s)²'], ['Dt', 'Brazo de los rotores', 'm'], ['Rm', 'Resistencia del motor', 'Ω'], ['Vd', 'Zona muerta', 'V']
   ];
   function pintarTabla(p) {
@@ -422,7 +423,7 @@ td.num { font-family: "JetBrains Mono", monospace; text-align: right; white-spac
       ponerCamara();
     } else {
       agarre.ps = arrastre.ps - dx * 0.006;
-      agarre.th = Math.max(-0.9, Math.min(0.9, arrastre.th - dy * 0.004));
+      agarre.th = Math.max(-1.4, Math.min(1.4, arrastre.th - dy * 0.004));
     }
   });
   function soltar() { arrastre = null; agarre.activo = false; lienzo.style.cursor = 'grab'; }
@@ -495,13 +496,13 @@ td.num { font-family: "JetBrains Mono", monospace; text-align: right; white-spac
     if (r.reg[8] > 0) {
       const falta = Math.max(0, aj.rearme_t - b.tOk);
       est.className = 'estado paro';
-      est.textContent = b.tOk > 0 ? `PARO ${r.reg[8]} · rearme en ${falta.toFixed(1)} s` : `PARO ${r.reg[8]} · esperando rango`;
+      est.textContent = (b.tOk > 0 ? `PARO ${r.reg[8]} · rearme en ${falta.toFixed(1)} s` : `PARO ${r.reg[8]} · esperando rango`) + (Math.abs(s.x[0]) >= s.p.tope_sup - 0.005 ? ' · en el tope' : '');
     } else if (r.reg[6] <= 0) {
       est.className = 'estado espera'; est.textContent = 'APAGADO';
     } else if (r.reg[7] < 2) {
       est.className = 'estado espera'; est.textContent = 'ARRANCANDO';
     } else {
-      est.className = 'estado ok'; est.textContent = agarre.activo ? 'CONTROLANDO · lo sostienes' : 'CONTROLANDO';
+      est.className = 'estado ok'; est.textContent = (agarre.activo ? 'CONTROLANDO · lo sostienes' : 'CONTROLANDO') + (Math.abs(s.x[0]) >= s.p.tope_sup - 0.005 ? ' · en el tope' : '');
     }
   }
 

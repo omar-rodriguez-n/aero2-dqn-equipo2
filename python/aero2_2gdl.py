@@ -41,11 +41,12 @@ def constantes(p):
     cs1 = base_f * (1 + r1) / 2; ca1 = base_f * (1 - r1) / 2
     return (p['kt'] / (p['Rm'] * p['Jeq']), (p['kt'] * p['km'] / p['Rm'] + p['kv']) / p['Jeq'], p['kq'] * p['rho'] / p['Jeq'], p['Vd'],
             cs * p['g0'], ca * p['g0'], cs1 * p['g1'], ca1 * p['g1'], 1 / p['Jp'], p['Dp'], p['ka'], p['Ksp'], p['tc'], p['th0'],
-            p['Jy0'], p['Jc'], p['Dy'], p['tcy'], p['kay'], p['kp'], p['ky'], p['cg'], p['Jeq'])
+            p['Jy0'], p['Jc'], p['Dy'], p['tcy'], p['kay'], p['kp'], p['ky'], p['cg'], p['Jeq'],
+            p.get('tope_inf', -10.0), p.get('tope_sup', 10.0), p.get('ktope', 0.0), p.get('ctope', 0.0))
 
 
 def derivada(th, w, ps, r, a, b, v0, v1, tdp, tdy, C, sin=math.sin, cos=math.cos, tanh=math.tanh):
-    a1, a2, a3, Vd, s0, c0, s1, c1, iJp, Dp, ka, Ksp, tc, th0, Jy0, Jc, Dy, tcy, kay, kp, ky, cg, Jeq = C
+    a1, a2, a3, Vd, s0, c0, s1, c1, iJp, Dp, ka, Ksp, tc, th0, Jy0, Jc, Dy, tcy, kay, kp, ky, cg, Jeq, ti, ts, kto, cto = C
     e0 = v0 - 0.5 * (abs(v0 + Vd) - abs(v0 - Vd))
     e1 = v1 - 0.5 * (abs(v1 + Vd) - abs(v1 - Vd))
     aa = abs(a); ab = abs(b)
@@ -54,7 +55,13 @@ def derivada(th, w, ps, r, a, b, v0, v1, tdp, tdy, C, sin=math.sin, cos=math.cos
     T0 = s0 * a * aa + c0 * a * a
     T1 = s1 * b * ab + c1 * b * b
     g = cg * a
-    dw = (T0 + kp * Jeq * m1 + tdp - (Dp + ka * (aa + ab)) * w - Ksp * sin(th - th0) - tc * tanh(50 * w) - Jc * st * ct * r * r - g * r * st) * iJp
+    pen = th - ts if th > ts else (th - ti if th < ti else 0.0)
+    tope = 0.0
+    if pen != 0.0:
+        tope = -kto * pen - cto * w
+        if tope * pen > 0:
+            tope = 0.0
+    dw = (T0 + kp * Jeq * m1 + tdp - (Dp + ka * (aa + ab)) * w - Ksp * sin(th - th0) - tc * tanh(50 * w) - Jc * st * ct * r * r - g * r * st + tope) * iJp
     dr = (T1 * ct + ky * Jeq * m0 * ct + tdy - (Dy + kay * (aa + ab)) * r - tcy * tanh(50 * r) + 2 * Jc * st * ct * w * r + g * w * st) / (Jy0 - Jc * st * st)
     return w, dw, r, dr, m0 - a3 * a * aa, m1 - a3 * b * ab
 

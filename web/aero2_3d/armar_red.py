@@ -6,7 +6,7 @@ agente, log, nombre, salida = sys.argv[1], sys.argv[2], sys.argv[3], sys.argv[4]
 pol = m.cargar_pol(agente)
 pj = {k: (pol[k].tolist() if isinstance(pol[k], np.ndarray) else pol[k]) for k in ('W1', 'b1', 'W2', 'b2', 'W3', 'b3', 'A', 'thn', 'wn', 'psn', 'rn', 'zn', 'zyn', 'Vmax', 'Vsat', 'Ts', 'episodio', 'fy')}
 base = m.cargar_config('/home/claude/trabajo/gemelo2_r12.json')[0]
-claves = ['Jp', 'Ksp', 'Dp', 'ka', 'tc', 'th0', 'Dt', 'Jy0', 'Jc', 'Dy', 'tcy', 'kay', 'kp', 'ky', 'cg', 'Rm', 'kt', 'km', 'Jeq', 'kv', 'kq', 'kf', 'rinv', 'rinv1', 'g0', 'g1', 'rho', 'Vd', 'qp', 'qy', 'retardo', 'pruido', 'sigF', 'tauF']
+claves = ['Jp', 'Ksp', 'Dp', 'ka', 'tc', 'th0', 'Dt', 'Jy0', 'Jc', 'Dy', 'tcy', 'kay', 'kp', 'ky', 'cg', 'Rm', 'kt', 'km', 'Jeq', 'kv', 'kq', 'kf', 'rinv', 'rinv1', 'g0', 'g1', 'rho', 'Vd', 'qp', 'qy', 'retardo', 'pruido', 'sigF', 'tauF', 'tope_inf', 'tope_sup', 'ktope', 'ctope']
 plantas = {
     'nominal': dict(base),
     'cola_debil': dict(base, ky=0.2, g1=0.45, rinv1=0.88, tcy=0.0035, Jy0=0.015, Dy=0.004),

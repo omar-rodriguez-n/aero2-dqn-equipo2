@@ -37,7 +37,11 @@
   "tauF": 0.3,
   "Ri": 8.76,
   "ki": 0.06,
-  "rinv1": 0.6
+  "rinv1": 0.6,
+  "tope_inf": -0.8727,
+  "tope_sup": 0.8727,
+  "ktope": 20.0,
+  "ctope": 0.45
  },
  "detalle": {
   "Jp": {
@@ -239,6 +243,16 @@
    "tipo": "abs",
    "lo": 0.2,
    "hi": 1.2
+  },
+  "tope_sup": {
+   "tipo": "abs",
+   "lo": 0.83,
+   "hi": 0.92
+  },
+  "tope_inf": {
+   "tipo": "abs",
+   "lo": -0.92,
+   "hi": -0.83
   }
  },
  "convenciones": {
