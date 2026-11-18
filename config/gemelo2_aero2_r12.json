@@ -1,0 +1,252 @@
+{
+ "estado": "helicoptero de 2 GDL: cabeceo calibrado con la corrida del 13 nov (Ksp, Dp, empuje frontal, reaccion del rotor trasero); guinada con valores de documentacion porque en la corrida casi no se movio. 17 nov: rangos ampliados para lo que no se ha medido de la guinada (signo del acoplamiento, eficiencia del rotor trasero por sentido, friccion)",
+ "nominal": {
+  "Jp": 0.0207087,
+  "Ksp": 0.0040108,
+  "Dp": 0.0003855,
+  "ka": 1.552e-05,
+  "tc": 0.0001869,
+  "th0": -0.0355279,
+  "Dt": 0.168,
+  "Jy0": 0.0238,
+  "Jc": 0.02,
+  "Dy": 0.003,
+  "tcy": 0.007,
+  "kay": 1e-05,
+  "kp": 0.4730886,
+  "ky": 0.0,
+  "cg": 6.483e-05,
+  "Rm": 8.4,
+  "kt": 0.042,
+  "km": 0.042,
+  "Jeq": 9.76e-05,
+  "kv": 8.429e-05,
+  "kq": 4.915e-07,
+  "kf": 3.73e-06,
+  "rinv": 0.6374411,
+  "g0": 1.1595609,
+  "g1": 1.0,
+  "rho": 0.76,
+  "Vd": 0.3,
+  "Vmax": 24.0,
+  "qp": 0.002181661564992912,
+  "qy": 0.0015339807878856412,
+  "retardo": 0.006,
+  "pruido": 0.02,
+  "sigF": 0.04,
+  "tauF": 0.3,
+  "Ri": 8.76,
+  "ki": 0.06,
+  "rinv1": 0.8
+ },
+ "detalle": {
+  "Jp": {
+   "fuente": "Manual del Aero 2 (CAD): 2.32e-2 kg m2",
+   "certeza": "alta"
+  },
+  "Ksp": {
+   "fuente": "Ajustado con la corrida del 13 nov en nuestro Aero como helicoptero (datos/laboratorio/lab_13nov_ident2dof.mat); coincide con 0.00744 de Quanser para el helicoptero",
+   "certeza": "media-alta"
+  },
+  "Dp": {
+   "fuente": "Ajustado con la corrida del 13 nov en nuestro Aero como helicoptero (datos/laboratorio/lab_13nov_ident2dof.mat)",
+   "certeza": "media-alta"
+  },
+  "Dt": {
+   "fuente": "Manual del Aero 2: 0.168 m",
+   "certeza": "alta"
+  },
+  "Jy0": {
+   "fuente": "Manual del Aero 2 (CAD): 2.38e-2 kg m2",
+   "certeza": "alta"
+  },
+  "Jc": {
+   "fuente": "Masa de los dos conjuntos de rotor a 0.168 m del pivote (~0.43 kg cada uno): la inercia de guinada baja como Jy0 - Jc sin^2(theta)",
+   "certeza": "media"
+  },
+  "Dy": {
+   "fuente": "Identificacion lineal de Quanser para el helicoptero de 2 GDL (aero2_parameters_id.m)",
+   "certeza": "baja"
+  },
+  "tcy": {
+   "fuente": "13 nov: con 3 V en un rotor (0.0007 N m) la guinada no se movio; Dyvik et al. reportan ~0.004-0.005 N m de friccion estatica. Se sortea entre 0.0008 y 0.005",
+   "certeza": "media"
+  },
+  "kp": {
+   "fuente": "Ajustado con la corrida del 13 nov en nuestro Aero como helicoptero (datos/laboratorio/lab_13nov_ident2dof.mat)",
+   "certeza": "media"
+  },
+  "ky": {
+   "fuente": "Reaccion del rotor frontal sobre la guinada en el marco del bloque (psi positivo = hacia donde empuja V1 > 0). En la identificacion de Quanser para el helicoptero Kyp/Kyy < 0 y Kpy > 0; nuestro Aero tambien dio kp > 0 (V1 > 0 sube la nariz), asi que se toma ky < 0. Se sortea entre -1.7 y -0.6",
+   "certeza": "baja"
+  },
+  "cg": {
+   "fuente": "Efecto giroscopico Jeq*omega del rotor frontal; el signo depende del sentido de giro de la helice",
+   "certeza": "baja"
+  },
+  "g0": {
+   "fuente": "Ajustado con la corrida del 13 nov en nuestro Aero como helicoptero (datos/laboratorio/lab_13nov_ident2dof.mat)",
+   "certeza": "media"
+  },
+  "g1": {
+   "fuente": "Igual que g0 (mismas helices) mientras no se mida la guinada",
+   "certeza": "baja"
+  },
+  "rotor": {
+   "fuente": "Rm, kt, km, Jeq, kv, kq, kf, rinv, Vd ajustados con mediciones de otro Aero 2 real (Politecnico di Milano) y Vd con nuestro Aero",
+   "certeza": "alta"
+  },
+  "tc": {
+   "fuente": "Ajustado con la corrida del 13 nov en nuestro Aero como helicoptero (datos/laboratorio/lab_13nov_ident2dof.mat)",
+   "certeza": "media"
+  },
+  "th0": {
+   "fuente": "Ajustado con la corrida del 13 nov en nuestro Aero como helicoptero (datos/laboratorio/lab_13nov_ident2dof.mat)",
+   "certeza": "media"
+  },
+  "rinv1": {
+   "fuente": "Empuje en reversa del rotor trasero relativo al sentido de V1 > 0. No se sabe si V1 > 0 es el sentido eficiente de su helice: mayor que 1 significa que V1 < 0 empuja mas. Se sortea entre 0.5 y 1.5",
+   "certeza": "baja"
+  }
+ },
+ "dr": {
+  "Jp": {
+   "tipo": "rel",
+   "lo": 0.9,
+   "hi": 1.1
+  },
+  "Ksp": {
+   "tipo": "rel",
+   "lo": 0.85,
+   "hi": 1.15
+  },
+  "Dp": {
+   "tipo": "log",
+   "lo": 0.0002,
+   "hi": 0.0015
+  },
+  "ka": {
+   "tipo": "abs",
+   "lo": 5e-06,
+   "hi": 3e-05
+  },
+  "tc": {
+   "tipo": "abs",
+   "lo": 0.0,
+   "hi": 0.0004
+  },
+  "th0": {
+   "tipo": "abs",
+   "lo": -0.06,
+   "hi": -0.01
+  },
+  "Jy0": {
+   "tipo": "rel",
+   "lo": 0.5,
+   "hi": 2.0
+  },
+  "Jc": {
+   "tipo": "rel",
+   "lo": 0.7,
+   "hi": 1.2
+  },
+  "Dy": {
+   "tipo": "log",
+   "lo": 0.0005,
+   "hi": 0.01
+  },
+  "tcy": {
+   "tipo": "log",
+   "lo": 0.002,
+   "hi": 0.02
+  },
+  "kp": {
+   "tipo": "abs",
+   "lo": 0.35,
+   "hi": 0.6
+  },
+  "ky": {
+   "tipo": "abs",
+   "lo": -1.2,
+   "hi": 1.2
+  },
+  "cg": {
+   "tipo": "abs",
+   "lo": -6.5e-05,
+   "hi": 6.5e-05
+  },
+  "Rm": {
+   "tipo": "rel",
+   "lo": 0.95,
+   "hi": 1.15
+  },
+  "Jeq": {
+   "tipo": "rel",
+   "lo": 0.7,
+   "hi": 1.3
+  },
+  "kv": {
+   "tipo": "rel",
+   "lo": 0.7,
+   "hi": 1.3
+  },
+  "kq": {
+   "tipo": "rel",
+   "lo": 0.85,
+   "hi": 1.2
+  },
+  "rinv": {
+   "tipo": "abs",
+   "lo": 0.5,
+   "hi": 0.8
+  },
+  "g0": {
+   "tipo": "rel",
+   "lo": 0.85,
+   "hi": 1.15
+  },
+  "g1": {
+   "tipo": "rel",
+   "lo": 0.3,
+   "hi": 2.5
+  },
+  "rho": {
+   "tipo": "abs",
+   "lo": 0.71,
+   "hi": 0.82
+  },
+  "Vd": {
+   "tipo": "abs",
+   "lo": 0.1,
+   "hi": 0.5
+  },
+  "retardo": {
+   "tipo": "abs",
+   "lo": 0.0,
+   "hi": 0.04
+  },
+  "pruido": {
+   "tipo": "abs",
+   "lo": 0.0,
+   "hi": 0.15
+  },
+  "sigF": {
+   "tipo": "abs",
+   "lo": 0.01,
+   "hi": 0.07
+  },
+  "rinv1": {
+   "tipo": "abs",
+   "lo": 0.3,
+   "hi": 1.0
+  }
+ },
+ "convenciones": {
+  "V0": "rotor frontal (horizontal), canal analogico 0; V0 > 0 sube la nariz (theta > 0)",
+  "V1": "rotor trasero (vertical), canal analogico 1; V1 > 0 hace girar la guinada en sentido positivo (psi > 0)",
+  "cuentas_cabeceo": 2880,
+  "cuentas_guinada": 4096,
+  "nota": "Si en el laboratorio un signo sale al reves, se corrige en el bloque (signo_cabeceo, signo_guinada, signo_V0, signo_V1), no en el gemelo"
+ },
+ "nota": "Recalibrado 17 nov 2026 con EXP2_ident_guinada_01 (cabeceo, RMS 1.7 grados) y EXP2_manual_dqn_01; signo de ky incierto, se entrena con ambos signos. 17 nov noche: guinada con dos explicaciones (ky ~0, cola debil, friccion 0.0035; o ky -0.5, cola fuerte, friccion 0.02); se entrena con cola/friccion entre 1.3 y 3.5."
+}

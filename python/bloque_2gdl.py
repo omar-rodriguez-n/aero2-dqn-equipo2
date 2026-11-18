@@ -195,17 +195,17 @@ def cambios(r):
     return np.where(d & ~np.concatenate([[False], d[:-1]]))[0]
 
 
-def empujones(t):
+def empujones(t, Jy=0.0238, dw=0.9):
     if 20.0 <= t < 20.6:
-        return 0.0, 0.035
+        return 0.0, Jy * dw / 0.6
     if 37.0 <= t < 37.6:
-        return 0.0, -0.035
+        return 0.0, -Jy * dw / 0.6
     return 0.0, 0.0
 
 
 def costo(pol, p, sy, semilla, T=None, modo=1):
     T = T or {1: 82.0, 2: 62.0, 3: 57.0}[modo]
-    S = simular(Bloque('dqn', pol, dict(rearme=0.0)), p, modo, (0.0, 0.0), T, sy, semilla=500 + semilla, pert=empujones if modo == 3 else None)
+    S = simular(Bloque('dqn', pol, dict(rearme=0.0)), p, modo, (0.0, 0.0), T, sy, semilla=500 + semilla, pert=(lambda t: empujones(t, p['Jy0'])) if modo == 3 else None)
     R = S['R']; Ts = 0.05
     k = np.where(R[:, 7] == 2)[0]
     if not len(k):

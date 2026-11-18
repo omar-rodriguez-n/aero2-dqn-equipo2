@@ -151,10 +151,21 @@ def lazo_reaccion(p):
     return p['kp'] * p['ky'] * p['kq'] ** 2 / (p['Dt'] ** 2 * p['kf'] ** 2 * p['g0'] * p['g1'])
 
 
-def muestrear_valida(pnom, dr, rng, Lmax=None):
-    for _ in range(100):
+def cola_sobre_friccion(p, V=12.0):
+    w = rotor_ss(V, p)
+    return p['Dt'] * p['kf'] * p['rho'] * p['g1'] * w * w / max(p['tcy'], 1e-9)
+
+
+def muestrear_valida(pnom, dr, rng, Lmax=None, cola=None, cola_rev=None):
+    for _ in range(200):
         p = muestrear(pnom, dr, rng)
-        if (Lmax is None or lazo_reaccion(p) < Lmax) and p['Jc'] < 0.9 * p['Jy0']:
+        ok = (Lmax is None or lazo_reaccion(p) < Lmax) and p['Jc'] < 0.9 * p['Jy0']
+        if ok and cola is not None:
+            rc = cola_sobre_friccion(p)
+            ok = cola[0] <= rc <= cola[1]
+        if ok and cola_rev is not None:
+            ok = rc * p['rinv1'] >= cola_rev
+        if ok:
             return p
     return p
 
@@ -234,7 +245,7 @@ class Entorno:
 
     def reset(self):
         c, r = self.c, self.rng
-        p = muestrear_valida(self.pn, c['dr'], r, c.get('Lmax'))
+        p = muestrear_valida(self.pn, c['dr'], r, c.get('Lmax'), c.get('cola'), c.get('cola_rev'))
         th0 = (2 * r.random() - 1) * c['th0max']; ps0 = (2 * r.random() - 1) * c['ps0max']
         self.refp = escalones(r, self.N, c['Ts'], c['retp'], c['refpmax'], (2 * r.random() - 1) * c['refpmax'])
         self.refy = escalones(r, self.N, c['Ts'], c['rety'], c['refymax'], ps0 + (2 * r.random() - 1) * c['refymax'] * 0.5)
@@ -242,8 +253,9 @@ class Entorno:
         self.tdp = pulsos(r, self.N, c['Ts'], c['pdist'], c['tdmax'], npu); self.tdy = pulsos(r, self.N, c['Ts'], c['pdist'], c.get('tdmaxy', c['tdmax']), npu)
         for _ in range(2):
             if r.random() < c.get('pempuje', 0.0):
-                k0 = int(r.integers(0, self.N)); L = max(1, math.floor((0.3 + 0.5 * r.random()) / c['Ts']))
-                self.tdy[k0:min(k0 + L, self.N + 1)] += (1 if r.random() < 0.5 else -1) * c['aempuje'] * (0.4 + 0.6 * r.random())
+                k0 = int(r.integers(0, self.N)); dur = 0.3 + 0.5 * r.random(); L = max(1, math.floor(dur / c['Ts']))
+                dw = c.get('dwempuje', [0.4, 1.2])
+                self.tdy[k0:min(k0 + L, self.N + 1)] += (1 if r.random() < 0.5 else -1) * p['Jy0'] * (dw[0] + (dw[1] - dw[0]) * r.random()) / (L * c['Ts'])
         if r.random() < c.get('plejos', 0.0):
             ps0 = (2 * r.random() - 1) * 1.6
             self.refy = escalones(r, self.N, c['Ts'], [30, 31], 0.0, 0.0)
@@ -261,6 +273,7 @@ class Entorno:
             self.refp = rampa_ref(self.refp, th0, c['vrefp'] * c['Ts'])
         if c.get('vrefy', 0.0) > 0:
             self.refy = rampa_ref(self.refy, ps0, c['vrefy'] * c['Ts'], True)
+        self.dv0 = pulsos(r, self.N, c['Ts'], c.get('pdv', 0.0), c.get('dvmax', 0.0)); self.dv1 = pulsos(r, self.N, c['Ts'], c.get('pdv', 0.0), c.get('dvmax', 0.0))
         self.p = p; self.C = constantes(p); self.nd = pasos_retardo(p, c['Ts']); self.kn = coef_ruido(p, c['Ts']); self.n = (0.0, 0.0)
         self.x = (th0, w0, ps0, r0, rotor_ss(u0, p), rotor_ss(u1, p))
         self.thm = round(th0 / p['qp']) * p['qp']; self.psm = round(ps0 / p['qy']) * p['qy']
@@ -274,8 +287,9 @@ class Entorno:
         self.u = (u0, u1)
         self.n, n0, n1 = ruido(self.n, self.x, self.C, self.kn, self.rng)
         k = self.k
-        self.x = avanzar(self.x, self.u, self.va, self.vb, self.tdp[k] + n0, self.tdy[k] + n1, self.C, self.h, NSUB, self.nd)
-        self.vb = self.va; self.va = self.u
+        ua = (min(max(u0 + self.dv0[k], -V), V), min(max(u1 + self.dv1[k], -V), V))
+        self.x = avanzar(self.x, ua, self.va, self.vb, self.tdp[k] + n0, self.tdy[k] + n1, self.C, self.h, NSUB, self.nd)
+        self.vb = self.va; self.va = ua
         self.k = k = k + 1
         thn = medir(self.x[0], p['qp'], p['pruido'], self.rng); psn = medir(self.x[2], p['qy'], p['pruido'], self.rng)
         self.wp = (thn - self.thm) / c['Ts']; self.wy = (psn - self.psm) / c['Ts']
@@ -488,12 +502,12 @@ def entrenar(d, semilla, episodios=None, guardar=True, eco=True, aviso=None):
     eps = cfg['eps0']
     val = escenario('validacion', cfg['Ts'])
     rv = np.random.default_rng(2024)
-    plantas = [pnom] + [muestrear_valida(pnom, cfg['dr'], rv, cfg.get('Lmax')) for _ in range(int(cfg['nval']))]
+    plantas = [pnom] + [muestrear_valida(pnom, cfg['dr'], rv, cfg.get('Lmax'), cfg.get('cola'), cfg.get('cola_rev')) for _ in range(int(cfg['nval']))]
     if cfg.get('val_bloque'):
         import bloque_2gdl as bq
         casos_val = [(pnom, 1.0), (pnom, -1.0)] + [(q, 1.0 if i % 2 else -1.0) for i, q in enumerate(plantas[1:])]
     curva = dict(episodio=[], recompensa=[], promedio=[], pasos=[])
-    tabla = []; mejor = (math.inf, None, 0)
+    tabla = []; mejor = (math.inf, None, 0); top = []
     t0 = time.time()
     for ep in range(1, episodios + 1):
         s = env.reset(); R = 0.0; k = 0
@@ -543,6 +557,18 @@ def entrenar(d, semilla, episodios=None, guardar=True, eco=True, aviso=None):
             tabla.append([ep, m['IAE_p'], m['IAE_y'], m['essmax_p'], m['essmax_y'], J])
             if J < mejor[0]:
                 mejor = (J, pol, ep)
+            cada = int(cfg.get('guardar_cada', 0))
+            if cada and guardar and ep % cada == 0:
+                carpeta = os.path.join(RES, 'puntos', f'{cfg["nombre"]}_s{semilla}')
+                os.makedirs(carpeta, exist_ok=True)
+                savemat(os.path.join(carpeta, f'ep{ep:05d}.mat'), base.flotante(dict(pol=pol, Jval=float(J), episodio=float(ep), semilla=float(semilla))), oned_as='column', do_compression=True)
+            ntop = int(cfg.get('guardar_top', 0))
+            if ntop and guardar and (len(top) < ntop or J < top[-1][0]):
+                top = sorted(top + [(J, pol, ep)], key=lambda x: x[0])[:ntop]
+                carpeta = os.path.join(RES, 'candidatas')
+                os.makedirs(carpeta, exist_ok=True)
+                for i, (Jt, pt, et) in enumerate(top):
+                    savemat(os.path.join(carpeta, f'candidata_{cfg["nombre"]}_s{semilla}_{i + 1}.mat'), base.flotante(dict(pol=pt, Jval=float(Jt), episodio=float(et), semilla=float(semilla))), oned_as='column', do_compression=True)
             if eco:
                 print(f'[{cfg["nombre"]} s{semilla}] ep {ep}/{episodios}  R25 {curva["promedio"][-1]:8.1f}  eps {eps:.3f}  J_val {J:9.1f}  IAE {m["IAE_p"]:6.1f}/{m["IAE_y"]:6.1f}  {time.time() - t0:5.0f} s', flush=True)
         if aviso is not None:
