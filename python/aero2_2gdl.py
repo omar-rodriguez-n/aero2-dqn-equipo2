@@ -256,6 +256,20 @@ class Entorno:
                 k0 = int(r.integers(0, self.N)); dur = 0.3 + 0.5 * r.random(); L = max(1, math.floor(dur / c['Ts']))
                 dw = c.get('dwempuje', [0.4, 1.2])
                 self.tdy[k0:min(k0 + L, self.N + 1)] += (1 if r.random() < 0.5 else -1) * p['Jy0'] * (dw[0] + (dw[1] - dw[0]) * r.random()) / (L * c['Ts'])
+        if r.random() < c.get('pempuje_p', 0.0):
+            k0 = int(r.integers(0, self.N)); L = max(1, math.floor((0.2 + 0.3 * r.random()) / c['Ts']))
+            dwp = c.get('dwempuje_p', [0.3, 1.0])
+            self.tdp[k0:min(k0 + L, self.N + 1)] += (1 if r.random() < 0.5 else -1) * p['Jp'] * (dwp[0] + (dwp[1] - dwp[0]) * r.random()) / (L * c['Ts'])
+        self.sost = None; self.sostp = None
+        if r.random() < c.get('psost', 0.0):
+            k0 = int(r.integers(0, int(0.7 * self.N))); L = int((2 + 6 * r.random()) / c['Ts'])
+            self.sost = (k0, k0 + L, (2 * r.random() - 1) * 0.8)
+        if r.random() < c.get('psost_p', 0.0):
+            k0 = int(r.integers(0, int(0.7 * self.N))); L = int((1 + 4 * r.random()) / c['Ts'])
+            self.sostp = (k0, k0 + L, (2 * r.random() - 1) * 0.25)
+        if r.random() < c.get('pconst', 0.0):
+            self.refp = np.full(self.N + 1, (2 * r.random() - 1) * c['refpmax'] * 0.5)
+            self.refy = np.full(self.N + 1, (2 * r.random() - 1) * math.pi)
         if r.random() < c.get('plejos', 0.0):
             ps0 = (2 * r.random() - 1) * 1.6
             self.refy = escalones(r, self.N, c['Ts'], [30, 31], 0.0, 0.0)
@@ -278,6 +292,7 @@ class Entorno:
         self.x = (th0, w0, ps0, r0, rotor_ss(u0, p), rotor_ss(u1, p))
         self.thm = round(th0 / p['qp']) * p['qp']; self.psm = round(ps0 / p['qy']) * p['qy']
         self.wp = w0; self.wy = r0; self.u = (u0, u1); self.va = self.u; self.vb = self.u; self.zp = 0.0; self.zy = 0.0; self.k = 0
+        self.ep_ant = self.refp[0] - self.thm; self.ey_ant = envolver(self.refy[0] - self.psm)
         return observacion(c, self.refp[0] - self.thm, w0, self.refp[0], envolver(self.refy[0] - self.psm), r0, u0, u1, 0.0, 0.0)
 
     def step(self, a):
@@ -288,7 +303,16 @@ class Entorno:
         self.n, n0, n1 = ruido(self.n, self.x, self.C, self.kn, self.rng)
         k = self.k
         ua = (min(max(u0 + self.dv0[k], -V), V), min(max(u1 + self.dv1[k], -V), V))
-        self.x = avanzar(self.x, ua, self.va, self.vb, self.tdp[k] + n0, self.tdy[k] + n1, self.C, self.h, NSUB, self.nd)
+        ep_, ey_ = 0.0, 0.0
+        if self.sost is not None and self.sost[0] <= k < self.sost[1]:
+            if k == self.sost[0]:
+                self.psih = self.x[2] + self.sost[2]
+            ey_ = -c.get('kmano', 0.3) * (self.x[2] - self.psih) - c.get('dmano', 0.08) * self.x[3]
+        if self.sostp is not None and self.sostp[0] <= k < self.sostp[1]:
+            if k == self.sostp[0]:
+                self.thh = self.x[0] + self.sostp[2]
+            ep_ = -c.get('kmano', 0.3) * (self.x[0] - self.thh) - c.get('dmano', 0.08) * self.x[1]
+        self.x = avanzar(self.x, ua, self.va, self.vb, self.tdp[k] + n0 + ep_, self.tdy[k] + n1 + ey_, self.C, self.h, NSUB, self.nd)
         self.vb = self.va; self.va = ua
         self.k = k = k + 1
         thn = medir(self.x[0], p['qp'], p['pruido'], self.rng); psn = medir(self.x[2], p['qy'], p['pruido'], self.rng)
@@ -296,8 +320,13 @@ class Entorno:
         self.thm = thn; self.psm = psn
         ep = self.refp[k] - thn; ey = envolver(self.refy[k] - psn)
         self.zp = min(max(self.zp + ep * c['Ts'], -3 * c['zn']), 3 * c['zn'])
-        self.zy = min(max(self.zy + ey * c['Ts'], -3 * c['zyn']), 3 * c['zyn'])
+        fy = 1.0 - c['Ts'] / c['fuga_y'] if c.get('fuga_y') else 1.0
+        self.zy = min(max(self.zy * fy + ey * c['Ts'], -3 * c['zyn']), 3 * c['zyn'])
         r = recompensa(ep, self.wp, ey, self.wy, d0, d1, c)
+        if c.get('kprog'):
+            g = c['gamma']; kp_, ky_ = c['kprog']
+            r += kp_ * (abs(self.ep_ant) - g * abs(ep)) / c['thn'] + ky_ * (abs(self.ey_ant) - g * abs(ey)) / c['psn']
+        self.ep_ant = ep; self.ey_ant = ey
         fin = abs(self.x[0]) > c['thlim']
         if fin:
             r -= c['pterm']
@@ -465,7 +494,8 @@ def red_a_pol(red, cfg, episodio=0):
     P = red.P
     return dict(W1=P[0].T.copy(), b1=P[1].copy(), W2=P[2].T.copy(), b2=P[3].copy(), W3=P[4].T.copy(), b3=P[5].copy(), A=np.asarray(cfg['A'], float),
                 thn=float(cfg['thn']), wn=float(cfg['wn']), psn=float(cfg['psn']), rn=float(cfg['rn']), zn=float(cfg['zn']), zyn=float(cfg['zyn']),
-                Vmax=float(cfg['Vmax']), Vsat=float(cfg['Vsat']), Ts=float(cfg['Ts']), episodio=float(episodio))
+                Vmax=float(cfg['Vmax']), Vsat=float(cfg['Vsat']), Ts=float(cfg['Ts']), episodio=float(episodio),
+                fy=1.0 - float(cfg['Ts']) / float(cfg['fuga_y']) if cfg.get('fuga_y') else 1.0)
 
 
 def cargar_pol(archivo):
@@ -473,6 +503,7 @@ def cargar_pol(archivo):
     pol = {k: np.asarray(getattr(s, k), float) for k in ('W1', 'b1', 'W2', 'b2', 'W3', 'b3', 'A')}
     for k in ('thn', 'wn', 'psn', 'rn', 'zn', 'zyn', 'Vmax', 'Vsat', 'Ts', 'episodio'):
         pol[k] = float(getattr(s, k))
+    pol['fy'] = float(getattr(s, 'fy', 1.0))
     pol['A'] = pol['A'].reshape(-1, 2)
     return pol
 
@@ -537,7 +568,10 @@ def entrenar(d, semilla, episodios=None, guardar=True, eco=True, aviso=None):
             for cand in (red, prom):
                 polc = red_a_pol(cand, cfg, ep)
                 if cfg.get('val_bloque'):
-                    if cfg.get('val_empuje'):
+                    if cfg.get('val_modos'):
+                        mv = cfg['val_modos']
+                        Js = [bq.costo(polc, q, sy, i, modo=int(mv[i % len(mv)]), signo=cfg.get('val_signo')) for i, (q, sy) in enumerate(casos_val)]
+                    elif cfg.get('val_empuje'):
                         Js = [bq.costo(polc, q, sy, i, modo=1 if i < 2 else (1, 2, 3)[i % 3]) for i, (q, sy) in enumerate(casos_val)]
                     else:
                         Js = [bq.costo(polc, q, sy, i, modo=2 if (cfg.get('val_modo2') and i >= 2 and i % 2) else 1) for i, (q, sy) in enumerate(casos_val)]

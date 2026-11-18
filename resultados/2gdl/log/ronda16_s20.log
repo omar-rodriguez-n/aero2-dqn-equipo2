@@ -1,0 +1,62 @@
+[gemelo2_r16 s20] ep 25/1500  R25     98.4  eps 0.053  J_val    4408.3  IAE  277.4/ 862.3     11 s
+[gemelo2_r16 s20] ep 50/1500  R25    -13.1  eps 0.048  J_val    5919.0  IAE  413.2/ 780.9     25 s
+[gemelo2_r16 s20] ep 75/1500  R25    -54.2  eps 0.043  J_val    2751.5  IAE  526.9/1125.3     53 s
+[gemelo2_r16 s20] ep 100/1500  R25     60.3  eps 0.038  J_val    4190.6  IAE  326.4/1291.4     75 s
+[gemelo2_r16 s20] ep 125/1500  R25     56.6  eps 0.034  J_val     851.5  IAE  199.8/ 605.1     91 s
+[gemelo2_r16 s20] ep 150/1500  R25     83.3  eps 0.030  J_val    3915.7  IAE  199.5/ 911.6    127 s
+[gemelo2_r16 s20] ep 175/1500  R25     73.6  eps 0.030  J_val    2525.8  IAE  254.2/1055.6    144 s
+[gemelo2_r16 s20] ep 200/1500  R25    137.0  eps 0.030  J_val    6254.9  IAE 17915.3/2477.1    162 s
+[gemelo2_r16 s20] ep 225/1500  R25     81.2  eps 0.030  J_val    5558.7  IAE  232.0/ 797.9    179 s
+[gemelo2_r16 s20] ep 250/1500  R25     94.9  eps 0.030  J_val    3865.2  IAE  189.0/1434.7    198 s
+[gemelo2_r16 s20] ep 275/1500  R25    104.8  eps 0.030  J_val    2274.8  IAE  217.0/ 728.9    213 s
+[gemelo2_r16 s20] ep 300/1500  R25    143.3  eps 0.030  J_val    2472.9  IAE  170.7/ 816.7    231 s
+[gemelo2_r16 s20] ep 325/1500  R25    128.2  eps 0.030  J_val    2592.0  IAE  173.6/ 742.6    249 s
+[gemelo2_r16 s20] ep 350/1500  R25    120.5  eps 0.030  J_val    2367.3  IAE  204.7/ 795.9    265 s
+[gemelo2_r16 s20] ep 375/1500  R25    140.7  eps 0.030  J_val    4095.1  IAE  230.5/1725.9    281 s
+[gemelo2_r16 s20] ep 400/1500  R25    168.8  eps 0.030  J_val    2193.8  IAE  171.5/ 477.0    297 s
+[gemelo2_r16 s20] ep 425/1500  R25    163.0  eps 0.030  J_val    2362.0  IAE  124.9/ 592.5    315 s
+[gemelo2_r16 s20] ep 450/1500  R25    182.9  eps 0.030  J_val    2466.1  IAE  216.3/ 953.3    332 s
+[gemelo2_r16 s20] ep 475/1500  R25    121.1  eps 0.030  J_val    2194.1  IAE  145.8/ 759.6    349 s
+[gemelo2_r16 s20] ep 500/1500  R25    229.1  eps 0.030  J_val    2305.2  IAE  167.1/ 944.5    366 s
+[gemelo2_r16 s20] ep 525/1500  R25    167.8  eps 0.030  J_val    2585.6  IAE  165.8/ 710.2    384 s
+[gemelo2_r16 s20] ep 550/1500  R25    167.4  eps 0.030  J_val    2346.0  IAE  106.9/ 575.7    401 s
+[gemelo2_r16 s20] ep 575/1500  R25    188.4  eps 0.030  J_val    2305.9  IAE  133.9/ 600.3    418 s
+[gemelo2_r16 s20] ep 600/1500  R25    181.5  eps 0.030  J_val    3852.8  IAE  222.7/ 548.4    436 s
+[gemelo2_r16 s20] ep 625/1500  R25    124.5  eps 0.030  J_val    3866.0  IAE  182.4/ 607.3    453 s
+[gemelo2_r16 s20] ep 650/1500  R25     99.3  eps 0.030  J_val    2166.9  IAE  183.7/ 456.2    469 s
+[gemelo2_r16 s20] ep 675/1500  R25    185.4  eps 0.030  J_val    3741.7  IAE  202.1/ 511.8    485 s
+[gemelo2_r16 s20] ep 700/1500  R25    140.7  eps 0.030  J_val    2233.8  IAE  269.4/ 577.3    502 s
+[gemelo2_r16 s20] ep 725/1500  R25    157.7  eps 0.030  J_val    2420.1  IAE  325.0/ 561.3    521 s
+[gemelo2_r16 s20] ep 750/1500  R25    169.4  eps 0.030  J_val    3475.9  IAE  185.9/ 408.9    538 s
+[gemelo2_r16 s20] ep 775/1500  R25    181.5  eps 0.030  J_val    2074.2  IAE  161.3/ 748.3    555 s
+[gemelo2_r16 s20] ep 800/1500  R25    173.7  eps 0.030  J_val    2262.5  IAE  155.1/ 612.0    572 s
+[gemelo2_r16 s20] ep 825/1500  R25    137.9  eps 0.030  J_val    2117.1  IAE  141.4/ 535.0    587 s
+[gemelo2_r16 s20] ep 850/1500  R25    148.7  eps 0.030  J_val    2123.4  IAE  162.1/ 495.6    604 s
+[gemelo2_r16 s20] ep 875/1500  R25    190.9  eps 0.030  J_val    3875.6  IAE  151.5/ 530.5    621 s
+[gemelo2_r16 s20] ep 900/1500  R25    186.7  eps 0.030  J_val    2219.3  IAE  161.7/ 599.3    637 s
+[gemelo2_r16 s20] ep 925/1500  R25    178.9  eps 0.030  J_val    3612.6  IAE  170.6/ 753.9    655 s
+[gemelo2_r16 s20] ep 950/1500  R25    206.6  eps 0.030  J_val    2122.6  IAE  160.9/ 588.7    673 s
+[gemelo2_r16 s20] ep 975/1500  R25    167.1  eps 0.030  J_val    2308.2  IAE  152.5/ 593.7    690 s
+[gemelo2_r16 s20] ep 1000/1500  R25    150.9  eps 0.030  J_val    2396.6  IAE  152.5/ 672.2    707 s
+[gemelo2_r16 s20] ep 1025/1500  R25    184.9  eps 0.030  J_val    3975.5  IAE  185.5/ 523.8    726 s
+[gemelo2_r16 s20] ep 1050/1500  R25    149.1  eps 0.030  J_val    3900.0  IAE  177.0/ 522.5    743 s
+[gemelo2_r16 s20] ep 1075/1500  R25    159.0  eps 0.030  J_val    2597.9  IAE  177.3/ 432.5    760 s
+[gemelo2_r16 s20] ep 1100/1500  R25    192.1  eps 0.030  J_val    2331.2  IAE  170.5/ 545.1    777 s
+[gemelo2_r16 s20] ep 1125/1500  R25    219.3  eps 0.030  J_val    2421.5  IAE  182.6/ 593.9    794 s
+[gemelo2_r16 s20] ep 1150/1500  R25    209.7  eps 0.030  J_val    1002.3  IAE  239.1/ 468.9    811 s
+[gemelo2_r16 s20] ep 1175/1500  R25    147.7  eps 0.030  J_val     975.6  IAE  170.8/ 438.9    829 s
+[gemelo2_r16 s20] ep 1200/1500  R25    145.0  eps 0.030  J_val    2156.5  IAE  248.2/ 455.6    846 s
+[gemelo2_r16 s20] ep 1225/1500  R25    166.6  eps 0.030  J_val    2200.6  IAE  248.3/ 556.5    864 s
+[gemelo2_r16 s20] ep 1250/1500  R25    183.4  eps 0.030  J_val    2250.8  IAE  205.2/ 555.3    882 s
+[gemelo2_r16 s20] ep 1275/1500  R25    197.3  eps 0.030  J_val    1055.1  IAE  232.9/ 564.7    899 s
+[gemelo2_r16 s20] ep 1300/1500  R25    166.6  eps 0.030  J_val    2205.1  IAE  321.5/ 681.6    917 s
+[gemelo2_r16 s20] ep 1325/1500  R25    177.6  eps 0.030  J_val    2338.4  IAE  238.2/ 618.9    935 s
+[gemelo2_r16 s20] ep 1350/1500  R25    179.9  eps 0.030  J_val    2543.1  IAE  432.9/ 682.6    954 s
+[gemelo2_r16 s20] ep 1375/1500  R25    172.9  eps 0.030  J_val    2241.0  IAE  324.3/ 559.0    971 s
+[gemelo2_r16 s20] ep 1400/1500  R25    219.9  eps 0.030  J_val    1066.4  IAE  261.4/ 607.4    990 s
+[gemelo2_r16 s20] ep 1425/1500  R25    202.3  eps 0.030  J_val    2291.2  IAE  230.2/ 625.4   1008 s
+[gemelo2_r16 s20] ep 1450/1500  R25    209.0  eps 0.030  J_val    2386.9  IAE  200.5/ 564.2   1025 s
+[gemelo2_r16 s20] ep 1475/1500  R25    226.3  eps 0.030  J_val    1117.0  IAE  201.6/ 595.7   1043 s
+[gemelo2_r16 s20] ep 1500/1500  R25    162.3  eps 0.030  J_val    1207.4  IAE  226.9/ 496.5   1059 s
+[gemelo2_r16 s20] listo en 17.7 min; mejor: episodio 125, J_val 851.5 -> /home/claude/aero2-dqn-equipo2/resultados/2gdl/agente_gemelo2_r16_s20.mat
+RESULTADO semilla=20 Jval=851.54 tiempo=17.7 min pasos=858746

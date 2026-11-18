@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Aero 2 DQN en vivo</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+:root {
+  color-scheme: dark;
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  --bg: #070817;
+  --bg2: #0d0f26;
+  --panel: rgba(22, 24, 56, 0.72);
+  --borde: rgba(139, 123, 255, 0.22);
+  --texto: #e7e8ff;
+  --suave: #9ea3cf;
+  --tenue: #6b6f9e;
+  --violeta: #8b7bff;
+  --azul: #4cc9ff;
+  --magenta: #e879f9;
+  --ambar: #ffb454;
+  --rojo: #ff5d8f;
+  --verde: #5ef2b4;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: radial-gradient(1200px 700px at 15% -10%, #1d1450 0%, transparent 60%), radial-gradient(900px 600px at 110% 10%, #0b2a5a 0%, transparent 55%), var(--bg);
+  color: var(--texto);
+  font: 14px/1.5 Inter, system-ui, sans-serif;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 18px 40px;
+  min-height: 100vh;
+}
+h1, h2, h3 { font-family: "Space Grotesk", Inter, sans-serif; margin: 0; text-wrap: balance; }
+h1 { font-size: clamp(22px, 3.2vw, 32px); letter-spacing: 0.01em; }
+h2 { font-size: 18px; }
+h3 { font-size: 13px; text-transform: uppercase; letter-spacing: 0.12em; color: var(--suave); font-weight: 500; }
+.envoltura { max-width: 1320px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px; }
+.cabeza { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px 20px; }
+.cabeza p { margin: 4px 0 0; color: var(--suave); max-width: 70ch; }
+.chip { font: 600 12px/1 "JetBrains Mono", monospace; padding: 6px 10px; border-radius: 999px; border: 1px solid var(--borde); background: rgba(139, 123, 255, 0.1); color: var(--violeta); white-space: nowrap; }
+.rejilla { display: grid; grid-template-columns: minmax(0, 1fr) 330px; gap: 16px; }
+@media (max-width: 900px) { .rejilla { grid-template-columns: minmax(0, 1fr); } }
+.tarjeta { background: var(--panel); border: 1px solid var(--borde); border-radius: 16px; backdrop-filter: blur(10px); min-width: 0; }
+.vista { position: relative; height: min(68vh, 640px); min-height: 380px; overflow: hidden; }
+#lienzo { width: 100%; height: 100%; display: block; border-radius: 16px; cursor: grab; touch-action: none; }
+.hud { position: absolute; left: 12px; top: 12px; display: grid; grid-template-columns: repeat(2, auto); gap: 4px 14px; font: 13px/1.35 "JetBrains Mono", monospace; background: rgba(7, 8, 23, 0.6); border: 1px solid var(--borde); border-radius: 12px; padding: 10px 12px; pointer-events: none; }
+.hud b { font-weight: 600; color: var(--texto); }
+.hud span { color: var(--suave); }
+.estado { position: absolute; right: 12px; top: 12px; font: 600 12px/1 "JetBrains Mono", monospace; padding: 8px 12px; border-radius: 999px; border: 1px solid; pointer-events: none; }
+.estado.ok { color: var(--verde); border-color: rgba(94, 242, 180, 0.4); background: rgba(94, 242, 180, 0.08); }
+.estado.paro { color: var(--rojo); border-color: rgba(255, 93, 143, 0.5); background: rgba(255, 93, 143, 0.1); }
+.estado.espera { color: var(--ambar); border-color: rgba(255, 180, 84, 0.45); background: rgba(255, 180, 84, 0.08); }
+.pista { position: absolute; left: 12px; bottom: 12px; right: 12px; color: var(--tenue); font-size: 12px; pointer-events: none; }
+.panel { padding: 16px; display: flex; flex-direction: column; gap: 16px; }
+.grupo { display: flex; flex-direction: column; gap: 8px; }
+.botones { display: flex; flex-wrap: wrap; gap: 6px; }
+button, select { font: 500 13px/1 Inter, sans-serif; color: var(--texto); background: rgba(139, 123, 255, 0.12); border: 1px solid var(--borde); border-radius: 10px; padding: 9px 11px; cursor: pointer; }
+button:hover { background: rgba(139, 123, 255, 0.24); }
+button.activo { background: linear-gradient(135deg, rgba(139, 123, 255, 0.55), rgba(76, 201, 255, 0.35)); border-color: rgba(139, 123, 255, 0.7); }
+button.peligro { border-color: rgba(255, 93, 143, 0.45); background: rgba(255, 93, 143, 0.1); }
+select { width: 100%; }
+label.deslizador { display: grid; grid-template-columns: 1fr auto; gap: 4px 10px; font-size: 13px; color: var(--suave); }
+label.deslizador output { font: 600 13px "JetBrains Mono", monospace; color: var(--texto); }
+label.deslizador input { grid-column: 1 / -1; width: 100%; accent-color: var(--violeta); }
+.casilla { display: flex; align-items: center; gap: 8px; color: var(--suave); font-size: 13px; }
+.casilla input { accent-color: var(--violeta); }
+.graficas { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+@media (max-width: 900px) { .graficas { grid-template-columns: minmax(0, 1fr); } }
+.grafica { padding: 12px 12px 8px; }
+.grafica canvas { width: 100%; height: 170px; display: block; }
+.leyenda { display: flex; gap: 12px; flex-wrap: wrap; font-size: 12px; color: var(--suave); margin: 6px 0 2px; }
+.leyenda i { display: inline-block; width: 14px; height: 3px; border-radius: 2px; vertical-align: middle; margin-right: 5px; }
+.dos { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 16px; }
+@media (max-width: 900px) { .dos { grid-template-columns: minmax(0, 1fr); } }
+.seccion { padding: 16px; display: flex; flex-direction: column; gap: 10px; }
+.seccion p { margin: 0; color: var(--suave); max-width: 68ch; }
+.tabla-env { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-size: 13px; }
+th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid rgba(139, 123, 255, 0.12); }
+th { color: var(--suave); font-weight: 500; }
+td.num { font-family: "JetBrains Mono", monospace; text-align: right; white-space: nowrap; }
+.nota { font-size: 12px; color: var(--tenue); }
+#cargando { position: absolute; inset: 0; display: grid; place-items: center; color: var(--suave); font-family: "JetBrains Mono", monospace; }
+</style>
+</head>
+<body>
+
+<div class="envoltura">
+  <header class="cabeza">
+    <div>
+      <h1>Aero 2 · DQN en vivo</h1>
+      <p>El gemelo digital de 2 GDL corre aquí mismo, a 20 Hz como en QUARC, con la red del Equipo 2 controlando cabeceo y guiñada. Arrastra el Aero para sostenerlo o empujarlo y mira cómo regresa.</p>
+    </div>
+    <span class="chip" id="chipRed">cargando red…</span>
+  </header>
+
+  <div class="rejilla">
+    <div class="tarjeta vista">
+      <canvas id="lienzo"></canvas>
+      <div id="cargando">cargando…</div>
+      <div class="hud" id="hud"></div>
+      <div class="estado ok" id="estado">CONTROLANDO</div>
+      <div class="pista">Arrastra el cuerpo del Aero: horizontal mueve la guiñada, vertical el cabeceo. Arrastra el fondo para girar la cámara; la rueda acerca.</div>
+    </div>
+
+    <aside class="tarjeta panel">
+      <div class="grupo">
+        <h3>Modo del bloque</h3>
+        <div class="botones" id="modos">
+          <button data-modo="3" class="activo">Sostener</button>
+          <button data-modo="1">Secuencia</button>
+          <button data-modo="2">Perturbación V</button>
+          <button data-modo="0">Apagado</button>
+        </div>
+      </div>
+      <div class="grupo">
+        <h3>Referencia (modo sostener)</h3>
+        <label class="deslizador">Cabeceo <output id="oRp">0°</output><input id="rp" type="range" min="-20" max="20" step="1" value="0"></label>
+        <label class="deslizador">Guiñada <output id="oRy">0°</output><input id="ry" type="range" min="-180" max="180" step="5" value="0"></label>
+      </div>
+      <div class="grupo">
+        <h3>Perturbaciones</h3>
+        <div class="botones">
+          <button data-p="empY+">Empujón ψ →</button>
+          <button data-p="empY-">Empujón ψ ←</button>
+          <button data-p="empP+">Empujón θ ↑</button>
+          <button data-p="empP-">Empujón θ ↓</button>
+          <button data-p="sostY">Sostener ψ a +35° (6 s)</button>
+          <button data-p="sostP">Sostener θ a −10° (3 s)</button>
+          <button data-p="volt">+2.5 V en V1 (3 s)</button>
+          <button data-p="tirar" class="peligro">Tirar a 45° (paro y rearme)</button>
+        </div>
+      </div>
+      <div class="grupo">
+        <h3>Planta del gemelo</h3>
+        <select id="planta"></select>
+        <span class="nota" id="notaPlanta"></span>
+      </div>
+      <div class="grupo">
+        <h3>Simulación</h3>
+        <div class="botones">
+          <button id="pausa">Pausa</button>
+          <button id="reiniciar">Reiniciar</button>
+          <button data-vel="0.5">0.5×</button>
+          <button data-vel="1" class="activo">1×</button>
+          <button data-vel="2">2×</button>
+        </div>
+        <label class="casilla"><input type="checkbox" id="ruido" checked> Ruido de empuje y encoder</label>
+        <label class="casilla"><input type="checkbox" id="flechas" checked> Flechas de empuje</label>
+        <label class="casilla"><input type="checkbox" id="fantasma" checked> Mostrar referencia</label>
+      </div>
+    </aside>
+  </div>
+
+  <div class="graficas">
+    <div class="tarjeta grafica"><h3>Cabeceo θ</h3><div class="leyenda"><span><i style="background:var(--azul)"></i>θ</span><span><i style="background:rgba(76,201,255,.45)"></i>referencia</span></div><canvas id="gTh"></canvas></div>
+    <div class="tarjeta grafica"><h3>Guiñada ψ</h3><div class="leyenda"><span><i style="background:var(--violeta)"></i>ψ</span><span><i style="background:rgba(139,123,255,.45)"></i>referencia</span></div><canvas id="gPs"></canvas></div>
+    <div class="tarjeta grafica"><h3>Voltajes</h3><div class="leyenda"><span><i style="background:var(--azul)"></i>V0 frontal</span><span><i style="background:var(--magenta)"></i>V1 trasero</span><span><i style="background:rgba(255,93,143,.6)"></i>paro</span></div><canvas id="gV"></canvas></div>
+  </div>
+
+  <div class="dos">
+    <section class="tarjeta seccion">
+      <h2>Cómo aprendió</h2>
+      <p id="textoCurva"></p>
+      <div class="leyenda"><span><i style="background:var(--violeta)"></i>costo de validación J (bloque completo, menos es mejor)</span><span><i style="background:var(--ambar)"></i>red elegida</span></div>
+      <canvas id="gCurva" style="width:100%;height:200px;display:block"></canvas>
+      <p class="nota" id="notaCurva"></p>
+    </section>
+    <section class="tarjeta seccion">
+      <h2>Parámetros de la planta</h2>
+      <p>Lo que integra el gemelo en cada paso de 10 ms (RK4), con el par de reacción de los rotores, la fricción seca y viscosa y los acoplamientos.</p>
+      <div class="tabla-env"><table id="tabla"></table></div>
+    </section>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="sim.js"></script>
+<script>
+(async function () {
+  const D2R = Math.PI / 180;
+  let datos;
+  try {
+    datos = await (await fetch('red.json')).json();
+  } catch (e) {
+    document.getElementById('cargando').textContent = 'No se pudo cargar la red.';
+    return;
+  }
+  document.getElementById('cargando').remove();
+  const pol = datos.pol;
+  const aj = datos.ajustes;
+  document.getElementById('chipRed').textContent = datos.nombre;
+
+  const nombresPlanta = {
+    nominal: 'Nominal (centro del rango)',
+    cola_debil: 'Rotor trasero débil, poca fricción',
+    friccion_alta: 'Rotor trasero fuerte, mucha fricción',
+    ky_pos: 'Acoplamiento frontal → guiñada +1',
+    ky_neg: 'Acoplamiento frontal → guiñada −1'
+  };
+  const selPlanta = document.getElementById('planta');
+  Object.keys(datos.plantas).forEach(k => {
+    const o = document.createElement('option');
+    o.value = k; o.textContent = nombresPlanta[k] || k;
+    selPlanta.appendChild(o);
+  });
+
+  let modo = 3, ref = [0, 0], vel = 1, pausa = false, ruido = true;
+  let sim = null, eventos = [], historia = [];
+  const agarre = { activo: false, th: 0, ps: 0 };
+
+  function nuevaSim() {
+    const p = datos.plantas[selPlanta.value];
+    sim = new Aero.Simulador(p, pol, aj, { ruido });
+    eventos = []; historia = [];
+    const info = datos.info[selPlanta.value];
+    document.getElementById('notaPlanta').textContent = `Rotor trasero a 12 V: ${info.cola}× la fricción hacia adelante, ${info.cola_rev}× en reversa.`;
+    pintarTabla(p);
+  }
+
+  function pert(t, x) {
+    let tp = 0, ty = 0;
+    const p = sim.p;
+    eventos = eventos.filter(e => t < e.t1);
+    for (const e of eventos) {
+      if (t < e.t0) continue;
+      if (e.tipo === 'parY') ty += e.v;
+      if (e.tipo === 'parP') tp += e.v;
+      if (e.tipo === 'sostY') {
+        if (e.blanco === undefined) e.blanco = x[2] + e.d;
+        ty += -0.3 * (x[2] - e.blanco) - 0.08 * x[3];
+      }
+      if (e.tipo === 'sostP') {
+        if (e.blanco === undefined) e.blanco = e.d;
+        tp += -0.3 * (x[0] - e.blanco) - 0.08 * x[1];
+      }
+    }
+    if (agarre.activo) {
+      tp += -0.3 * (x[0] - agarre.th) - 0.08 * x[1];
+      ty += -0.3 * (x[2] - agarre.ps) - 0.08 * x[3];
+    }
+    return [tp, ty];
+  }
+
+  function voltExtra() {
+    return eventos.some(e => e.tipo === 'volt' && sim.t >= e.t0 && sim.t < e.t1);
+  }
+
+  document.querySelectorAll('[data-p]').forEach(b => b.addEventListener('click', () => {
+    const t = sim.t, p = sim.p;
+    const k = b.dataset.p;
+    if (k === 'empY+') eventos.push({ tipo: 'parY', t0: t, t1: t + 0.5, v: p.Jy0 * 0.8 / 0.5 });
+    if (k === 'empY-') eventos.push({ tipo: 'parY', t0: t, t1: t + 0.5, v: -p.Jy0 * 0.8 / 0.5 });
+    if (k === 'empP+') eventos.push({ tipo: 'parP', t0: t, t1: t + 0.3, v: p.Jp * 0.5 / 0.3 });
+    if (k === 'empP-') eventos.push({ tipo: 'parP', t0: t, t1: t + 0.3, v: -p.Jp * 0.5 / 0.3 });
+    if (k === 'sostY') eventos.push({ tipo: 'sostY', t0: t, t1: t + 6, d: 35 * D2R });
+    if (k === 'sostP') eventos.push({ tipo: 'sostP', t0: t, t1: t + 3, d: -10 * D2R });
+    if (k === 'volt') eventos.push({ tipo: 'volt', t0: t, t1: t + 3 });
+    if (k === 'tirar') eventos.push({ tipo: 'sostP', t0: t, t1: t + 2.5, d: 45 * D2R });
+  }));
+
+  document.querySelectorAll('#modos button').forEach(b => b.addEventListener('click', () => {
+    document.querySelectorAll('#modos button').forEach(x => x.classList.remove('activo'));
+    b.classList.add('activo');
+    modo = Number(b.dataset.modo);
+  }));
+  document.querySelectorAll('[data-vel]').forEach(b => b.addEventListener('click', () => {
+    document.querySelectorAll('[data-vel]').forEach(x => x.classList.remove('activo'));
+    b.classList.add('activo');
+    vel = Number(b.dataset.vel);
+  }));
+  const rp = document.getElementById('rp'), ry = document.getElementById('ry');
+  function leerRef() {
+    ref = [Number(rp.value), Number(ry.value)];
+    document.getElementById('oRp').textContent = `${ref[0]}°`;
+    document.getElementById('oRy').textContent = `${ref[1]}°`;
+  }
+  rp.addEventListener('input', leerRef); ry.addEventListener('input', leerRef);
+  document.getElementById('pausa').addEventListener('click', e => { pausa = !pausa; e.target.textContent = pausa ? 'Seguir' : 'Pausa'; e.target.classList.toggle('activo', pausa); });
+  document.getElementById('reiniciar').addEventListener('click', nuevaSim);
+  selPlanta.addEventListener('change', nuevaSim);
+  document.getElementById('ruido').addEventListener('change', e => { ruido = e.target.checked; nuevaSim(); });
+
+  const filas = [
+    ['Jp', 'Inercia de cabeceo', 'kg m²'], ['Ksp', 'Rigidez gravitacional', 'N m/rad'], ['th0', 'Equilibrio sin motores', 'rad'],
+    ['Dp', 'Fricción viscosa cabeceo', 'N m s/rad'], ['tc', 'Fricción seca cabeceo', 'N m'],
+    ['Jy0', 'Inercia de guiñada', 'kg m²'], ['Dy', 'Fricción viscosa guiñada', 'N m s/rad'], ['tcy', 'Fricción seca guiñada', 'N m'],
+    ['g0', 'Ganancia de empuje frontal', '×'], ['rinv', 'Empuje en reversa frontal', '×'], ['g1', 'Ganancia de empuje trasero', '×'], ['rinv1', 'Empuje en reversa trasero', '×'],
+    ['kp', 'Reacción trasero → cabeceo', '×'], ['ky', 'Reacción frontal → guiñada', '×'], ['Jeq', 'Inercia del rotor', 'kg m²'],
+    ['kf', 'Coeficiente de empuje', 'N/(rad/s)²'], ['kq', 'Coeficiente de par', 'N m/(rad/s)²'], ['Dt', 'Brazo de los rotores', 'm'], ['Rm', 'Resistencia del motor', 'Ω'], ['Vd', 'Zona muerta', 'V']
+  ];
+  function pintarTabla(p) {
+    const fmt = v => Math.abs(v) >= 0.01 || v === 0 ? v.toFixed(3) : v.toExponential(2);
+    document.getElementById('tabla').innerHTML = '<tr><th>Parámetro</th><th></th><th style="text-align:right">Valor</th><th>Unidad</th></tr>' +
+      filas.map(([k, n, u]) => `<tr><td>${n}</td><td class="nota">${k}</td><td class="num">${fmt(p[k])}</td><td class="nota">${u}</td></tr>`).join('');
+  }
+
+  const lienzo = document.getElementById('lienzo');
+  const renderer = new THREE.WebGLRenderer({ canvas: lienzo, antialias: true, alpha: true });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  const escena = new THREE.Scene();
+  const camara = new THREE.PerspectiveCamera(42, 1, 0.01, 50);
+  const orbita = { az: 0.95, el: 0.28, r: 2.5 };
+  function ponerCamara() {
+    camara.position.set(orbita.r * Math.cos(orbita.el) * Math.sin(orbita.az), 0.55 + orbita.r * Math.sin(orbita.el), orbita.r * Math.cos(orbita.el) * Math.cos(orbita.az));
+    camara.lookAt(0, 0.42, 0);
+  }
+  ponerCamara();
+
+  escena.add(new THREE.AmbientLight(0x6670ff, 0.55));
+  const luz = new THREE.DirectionalLight(0xffffff, 1.0); luz.position.set(2, 3, 2); escena.add(luz);
+  const luz2 = new THREE.PointLight(0x8b7bff, 1.2, 6); luz2.position.set(-1.5, 1.2, -1); escena.add(luz2);
+
+  const estrellas = new THREE.BufferGeometry();
+  const pos = new Float32Array(1800 * 3);
+  for (let i = 0; i < 1800; i++) {
+    const r = 8 + Math.random() * 10, a = Math.random() * Math.PI * 2, b = Math.acos(2 * Math.random() - 1);
+    pos[3 * i] = r * Math.sin(b) * Math.cos(a); pos[3 * i + 1] = r * Math.cos(b); pos[3 * i + 2] = r * Math.sin(b) * Math.sin(a);
+  }
+  estrellas.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  escena.add(new THREE.Points(estrellas, new THREE.PointsMaterial({ color: 0xb9b5ff, size: 0.03, transparent: true, opacity: 0.8 })));
+
+  const piso = new THREE.Mesh(new THREE.CircleGeometry(0.95, 64), new THREE.MeshBasicMaterial({ color: 0x2a2470, transparent: true, opacity: 0.25 }));
+  piso.rotation.x = -Math.PI / 2; escena.add(piso);
+  const anillo = new THREE.Mesh(new THREE.RingGeometry(0.92, 0.95, 96), new THREE.MeshBasicMaterial({ color: 0x8b7bff, transparent: true, opacity: 0.5, side: THREE.DoubleSide }));
+  anillo.rotation.x = -Math.PI / 2; anillo.position.y = 0.001; escena.add(anillo);
+
+  const negro = new THREE.MeshStandardMaterial({ color: 0x1a1b2e, metalness: 0.4, roughness: 0.5 });
+  const gris = new THREE.MeshStandardMaterial({ color: 0x8c90b8, metalness: 0.7, roughness: 0.3 });
+  const azulM = new THREE.MeshStandardMaterial({ color: 0x2a6dff, metalness: 0.3, roughness: 0.4, emissive: 0x0a2a80, emissiveIntensity: 0.4 });
+
+  const base = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.32, 0.12, 48), negro); base.position.y = 0.06; escena.add(base);
+  const led = new THREE.Mesh(new THREE.TorusGeometry(0.285, 0.008, 8, 64), new THREE.MeshBasicMaterial({ color: 0x4cc9ff }));
+  led.rotation.x = Math.PI / 2; led.position.y = 0.1; escena.add(led);
+  const poste = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.045, 0.42, 24), gris); poste.position.y = 0.33; escena.add(poste);
+
+  const grupoY = new THREE.Group(); grupoY.position.y = 0.56; escena.add(grupoY);
+  const yugo = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.07, 0.16), negro); grupoY.add(yugo);
+  const grupoP = new THREE.Group(); grupoY.add(grupoP);
+  const eje = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, 0.22, 16), gris); eje.rotation.x = Math.PI / 2; grupoP.add(eje);
+  const L = 0.5;
+  const viga = new THREE.Mesh(new THREE.BoxGeometry(2 * L, 0.045, 0.06), azulM); grupoP.add(viga);
+
+  function rotor(frontal) {
+    const g = new THREE.Group();
+    const guarda = new THREE.Mesh(new THREE.TorusGeometry(0.13, 0.012, 10, 48), new THREE.MeshStandardMaterial({ color: frontal ? 0x4cc9ff : 0xe879f9, metalness: 0.3, roughness: 0.4, emissive: frontal ? 0x0b3c55 : 0x4a1452, emissiveIntensity: 0.6 }));
+    const motor = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.07, 20), negro);
+    const helice = new THREE.Group();
+    const aspa = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.004, 0.028), new THREE.MeshStandardMaterial({ color: 0xdfe2ff, metalness: 0.2, roughness: 0.5, transparent: true, opacity: 0.92 }));
+    helice.add(aspa);
+    const aspa2 = aspa.clone(); aspa2.rotation.y = Math.PI / 2; helice.add(aspa2);
+    const disco = new THREE.Mesh(new THREE.CircleGeometry(0.12, 40), new THREE.MeshBasicMaterial({ color: frontal ? 0x4cc9ff : 0xe879f9, transparent: true, opacity: 0.0, side: THREE.DoubleSide }));
+    disco.rotation.x = -Math.PI / 2;
+    if (frontal) {
+      guarda.rotation.x = Math.PI / 2;
+      motor.position.y = -0.045; helice.position.y = 0.0;
+      g.add(guarda, motor, helice, disco);
+    } else {
+      const sub = new THREE.Group(); sub.rotation.x = Math.PI / 2;
+      guarda.rotation.x = Math.PI / 2; motor.position.y = -0.045;
+      sub.add(guarda, motor, helice, disco);
+      g.add(sub);
+    }
+    const soporte = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.05, 0.05), negro); g.add(soporte);
+    return { g, helice, disco };
+  }
+  const r0 = rotor(true); r0.g.position.x = L; grupoP.add(r0.g);
+  const r1 = rotor(false); r1.g.position.x = -L; grupoP.add(r1.g);
+  const nariz = new THREE.Mesh(new THREE.ConeGeometry(0.025, 0.06, 16), new THREE.MeshBasicMaterial({ color: 0x5ef2b4 }));
+  nariz.rotation.z = -Math.PI / 2; nariz.position.x = L + 0.17; grupoP.add(nariz);
+
+  const flecha0 = new THREE.ArrowHelper(new THREE.Vector3(0, 1, 0), new THREE.Vector3(L, 0.03, 0), 0.2, 0x4cc9ff, 0.05, 0.03); grupoP.add(flecha0);
+  const flecha1 = new THREE.ArrowHelper(new THREE.Vector3(0, 0, 1), new THREE.Vector3(-L, 0, 0.03), 0.2, 0xe879f9, 0.05, 0.03); grupoP.add(flecha1);
+
+  const fantY = new THREE.Group(); fantY.position.y = 0.56; escena.add(fantY);
+  const fantP = new THREE.Group(); fantY.add(fantP);
+  const fantViga = new THREE.Mesh(new THREE.BoxGeometry(2 * L + 0.3, 0.012, 0.012), new THREE.MeshBasicMaterial({ color: 0x5ef2b4, transparent: true, opacity: 0.45 }));
+  fantP.add(fantViga);
+  const mano = new THREE.Mesh(new THREE.SphereGeometry(0.035, 16, 16), new THREE.MeshBasicMaterial({ color: 0xffb454 }));
+  mano.visible = false; escena.add(mano);
+
+  function ajustar() {
+    const w = lienzo.clientWidth, h = lienzo.clientHeight;
+    renderer.setSize(w, h, false);
+    camara.aspect = w / h; camara.updateProjectionMatrix();
+  }
+  new ResizeObserver(ajustar).observe(lienzo);
+  ajustar();
+
+  const ray = new THREE.Raycaster();
+  let arrastre = null;
+  function punto(e) {
+    const r = lienzo.getBoundingClientRect();
+    return { x: ((e.clientX - r.left) / r.width) * 2 - 1, y: -((e.clientY - r.top) / r.height) * 2 + 1, px: e.clientX, py: e.clientY };
+  }
+  lienzo.addEventListener('pointerdown', e => {
+    const p = punto(e);
+    ray.setFromCamera(new THREE.Vector2(p.x, p.y), camara);
+    const toca = ray.intersectObjects(grupoP.children, true).length > 0;
+    lienzo.setPointerCapture(e.pointerId);
+    if (toca && sim) {
+      arrastre = { tipo: 'agarre', px: p.px, py: p.py, th: sim.x[0], ps: sim.x[2] };
+      agarre.activo = true; agarre.th = sim.x[0]; agarre.ps = sim.x[2];
+      lienzo.style.cursor = 'grabbing';
+    } else {
+      arrastre = { tipo: 'orbita', px: p.px, py: p.py, az: orbita.az, el: orbita.el };
+    }
+  });
+  lienzo.addEventListener('pointermove', e => {
+    if (!arrastre) return;
+    const dx = e.clientX - arrastre.px, dy = e.clientY - arrastre.py;
+    if (arrastre.tipo === 'orbita') {
+      orbita.az = arrastre.az - dx * 0.006;
+      orbita.el = Math.min(1.3, Math.max(-0.2, arrastre.el + dy * 0.004));
+      ponerCamara();
+    } else {
+      agarre.ps = arrastre.ps - dx * 0.006;
+      agarre.th = Math.max(-0.9, Math.min(0.9, arrastre.th - dy * 0.004));
+    }
+  });
+  function soltar() { arrastre = null; agarre.activo = false; lienzo.style.cursor = 'grab'; }
+  lienzo.addEventListener('pointerup', soltar);
+  lienzo.addEventListener('pointercancel', soltar);
+  lienzo.addEventListener('wheel', e => { e.preventDefault(); orbita.r = Math.min(4, Math.max(1, orbita.r * (1 + Math.sign(e.deltaY) * 0.08))); ponerCamara(); }, { passive: false });
+
+  const N = 400;
+  function grafica(id, series, rango, auto) {
+    const c = document.getElementById(id), ctx = c.getContext('2d');
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const w = c.clientWidth, h = c.clientHeight;
+    if (c.width !== Math.round(w * dpr)) { c.width = Math.round(w * dpr); c.height = Math.round(h * dpr); }
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, w, h);
+    let lo = rango[0], hi = rango[1];
+    if (auto && historia.length) {
+      for (const s of series) for (const d of historia) { const v = s.f(d); if (v < lo) lo = v; if (v > hi) hi = v; }
+      const m = (hi - lo) * 0.08; lo -= m; hi += m;
+    }
+    const y = v => h - 18 - (v - lo) / (hi - lo) * (h - 26);
+    ctx.font = '11px JetBrains Mono, monospace'; ctx.fillStyle = '#6b6f9e'; ctx.strokeStyle = 'rgba(139,123,255,0.12)'; ctx.lineWidth = 1;
+    const paso = (hi - lo) > 100 ? 45 : (hi - lo) > 30 ? 10 : (hi - lo) > 12 ? 5 : 2;
+    for (let v = Math.ceil(lo / paso) * paso; v <= hi; v += paso) {
+      ctx.beginPath(); ctx.moveTo(34, y(v)); ctx.lineTo(w, y(v)); ctx.stroke();
+      ctx.fillText(String(v), 0, y(v) + 4);
+    }
+    ctx.fillText('−20 s', 34, h - 4); ctx.fillText('ahora', w - 38, h - 4);
+    const x = i => 34 + (w - 34) * (i + N - historia.length) / (N - 1);
+    historia.forEach((d, i) => { if (d.paro > 0) { ctx.fillStyle = 'rgba(255,93,143,0.12)'; ctx.fillRect(x(i), 4, (w - 34) / N + 1, h - 22); } });
+    for (const s of series) {
+      ctx.strokeStyle = s.c; ctx.lineWidth = s.w || 1.8; ctx.setLineDash(s.dash || []);
+      ctx.beginPath();
+      historia.forEach((d, i) => { const yy = y(Math.max(lo, Math.min(hi, s.f(d)))); i ? ctx.lineTo(x(i), yy) : ctx.moveTo(x(i), yy); });
+      ctx.stroke();
+    }
+    ctx.setLineDash([]);
+  }
+
+  function curva() {
+    const c = document.getElementById('gCurva'), ctx = c.getContext('2d');
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const w = c.clientWidth, h = c.clientHeight;
+    c.width = Math.round(w * dpr); c.height = Math.round(h * dpr); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const cu = datos.curva;
+    const ep = cu.episodio, J = cu.J.map(v => Math.min(v, 12000));
+    const emax = ep[ep.length - 1], jmax = 12000;
+    const X = e => 40 + (w - 50) * e / emax, Y = v => h - 22 - (h - 32) * v / jmax;
+    ctx.font = '11px JetBrains Mono, monospace'; ctx.fillStyle = '#6b6f9e'; ctx.strokeStyle = 'rgba(139,123,255,0.12)';
+    for (let v = 0; v <= jmax; v += 3000) { ctx.beginPath(); ctx.moveTo(40, Y(v)); ctx.lineTo(w, Y(v)); ctx.stroke(); ctx.fillText(v >= 1000 ? (v / 1000) + 'k' : v, 4, Y(v) + 4); }
+    ctx.fillText('episodio', 40 + (w - 50) / 2 - 28, h - 4); ctx.fillText('0', 40, h - 4); ctx.fillText(String(emax), X(emax) - 30, h - 4);
+    ctx.strokeStyle = '#8b7bff'; ctx.lineWidth = 1.6; ctx.beginPath();
+    ep.forEach((e, i) => i ? ctx.lineTo(X(e), Y(J[i])) : ctx.moveTo(X(e), Y(J[i]))); ctx.stroke();
+    ctx.fillStyle = '#ffb454'; ctx.beginPath(); ctx.arc(X(cu.elegido), Y(Math.min(cu.Jelegido, jmax)), 5, 0, Math.PI * 2); ctx.fill();
+    document.getElementById('textoCurva').textContent = cu.texto;
+    document.getElementById('notaCurva').textContent = cu.nota;
+  }
+
+  function hud(r) {
+    const s = sim;
+    const w0 = s.x[4], w1 = s.x[5];
+    document.getElementById('hud').innerHTML =
+      `<span>θ</span><b>${r.reg[0].toFixed(1)}°</b><span>ψ</span><b>${r.reg[1].toFixed(1)}°</b>` +
+      `<span>ref θ</span><b>${r.reg[2].toFixed(1)}°</b><span>ref ψ</span><b>${r.reg[3].toFixed(1)}°</b>` +
+      `<span>V0</span><b>${r.v[0].toFixed(2)} V</b><span>V1</span><b>${r.v[1].toFixed(2)} V</b>` +
+      `<span>ω0</span><b>${(w0 * 60 / (2 * Math.PI)).toFixed(0)} rpm</b><span>ω1</span><b>${(w1 * 60 / (2 * Math.PI)).toFixed(0)} rpm</b>` +
+      `<span>t</span><b>${s.t.toFixed(1)} s</b><span>rearmes</span><b>${s.bloque.nre}</b>`;
+    const est = document.getElementById('estado');
+    const b = s.bloque;
+    if (r.reg[8] > 0) {
+      const falta = Math.max(0, aj.rearme_t - b.tOk);
+      est.className = 'estado paro';
+      est.textContent = b.tOk > 0 ? `PARO ${r.reg[8]} · rearme en ${falta.toFixed(1)} s` : `PARO ${r.reg[8]} · esperando rango`;
+    } else if (r.reg[6] <= 0) {
+      est.className = 'estado espera'; est.textContent = 'APAGADO';
+    } else if (r.reg[7] < 2) {
+      est.className = 'estado espera'; est.textContent = 'ARRANCANDO';
+    } else {
+      est.className = 'estado ok'; est.textContent = agarre.activo ? 'CONTROLANDO · lo sostienes' : 'CONTROLANDO';
+    }
+  }
+
+  nuevaSim(); leerRef(); curva();
+  window.addEventListener('resize', curva);
+
+  let ultimo = performance.now(), acum = 0, ultimoR = null, ang0 = 0, ang1 = 0;
+  function cuadro(ahora) {
+    const dt = Math.min(0.1, (ahora - ultimo) / 1000); ultimo = ahora;
+    if (!pausa) {
+      acum += dt * vel;
+      while (acum >= aj.Ts) {
+        acum -= aj.Ts;
+        ultimoR = sim.paso(modo, ref, pert, voltExtra() ? [0, 2.5] : null);
+        historia.push({ th: ultimoR.reg[0], ps: ultimoR.reg[1], rth: ultimoR.reg[2], rps: ultimoR.reg[3], v0: ultimoR.v[0], v1: ultimoR.v[1], paro: ultimoR.reg[8] });
+        if (historia.length > N) historia.shift();
+      }
+    }
+    const x = sim.x;
+    grupoY.rotation.y = x[2];
+    grupoP.rotation.z = x[0];
+    ang0 += x[4] * dt * 0.08; ang1 += x[5] * dt * 0.08;
+    r0.helice.rotation.y = ang0; r1.helice.rotation.y = ang1;
+    r0.disco.material.opacity = Math.min(0.35, Math.abs(x[4]) / 600);
+    r1.disco.material.opacity = Math.min(0.35, Math.abs(x[5]) / 600);
+    const flechas = document.getElementById('flechas').checked;
+    const F0 = Aero.empuje(x[4], sim.p, sim.p.g0, sim.p.rinv), F1 = Aero.empuje(x[5], sim.p, sim.p.g1, sim.p.rinv1);
+    flecha0.visible = flechas && Math.abs(F0) > 1e-4; flecha1.visible = flechas && Math.abs(F1) > 1e-4;
+    flecha0.setDirection(new THREE.Vector3(0, Math.sign(F0) || 1, 0)); flecha0.setLength(0.04 + Math.min(0.35, Math.abs(F0) * 2.2), 0.05, 0.03);
+    flecha1.setDirection(new THREE.Vector3(0, 0, Math.sign(F1) || 1)); flecha1.setLength(0.04 + Math.min(0.35, Math.abs(F1) * 2.2), 0.05, 0.03);
+    fantY.visible = document.getElementById('fantasma').checked && modo > 0;
+    if (ultimoR) { fantY.rotation.y = ultimoR.reg[3] * D2R; fantP.rotation.z = ultimoR.reg[2] * D2R; }
+    mano.visible = agarre.activo;
+    if (agarre.activo) {
+      const p = new THREE.Vector3(L * 0.6, 0.08, 0); p.applyAxisAngle(new THREE.Vector3(0, 0, 1), agarre.th); p.applyAxisAngle(new THREE.Vector3(0, 1, 0), agarre.ps); p.y += 0.56;
+      mano.position.copy(p);
+    }
+    renderer.render(escena, camara);
+    if (ultimoR) {
+      hud(ultimoR);
+      grafica('gTh', [{ f: d => d.rth, c: 'rgba(76,201,255,.45)', dash: [5, 4] }, { f: d => d.th, c: '#4cc9ff' }], [-20, 20], true);
+      grafica('gPs', [{ f: d => d.rps, c: 'rgba(139,123,255,.5)', dash: [5, 4] }, { f: d => d.ps, c: '#8b7bff' }], [-30, 30], true);
+      grafica('gV', [{ f: d => d.v0, c: '#4cc9ff' }, { f: d => d.v1, c: '#e879f9' }], [-12.5, 12.5], false);
+    }
+    requestAnimationFrame(cuadro);
+  }
+  requestAnimationFrame(cuadro);
+})();
+</script>
+</body>
+</html>

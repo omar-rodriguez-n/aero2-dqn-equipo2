@@ -109,7 +109,7 @@ class Bloque:
                         pol = self.n
                         ep = self.refp - theta
                         if self.primero == 0:
-                            self.zp = lim(self.zp + ep * Ts, 3 * pol['zn']); self.zy = lim(self.zy + ey * Ts, 3 * pol['zyn'])
+                            self.zp = lim(self.zp + ep * Ts, 3 * pol['zn']); self.zy = lim(self.zy * pol.get('fy', 1.0) + ey * Ts, 3 * pol['zyn'])
                         self.primero = 0
                         o = m.observacion(pol, ep, wp, self.refp, ey, wy, self.u[0], self.u[1], self.zp, self.zy)
                         j = m.politica(pol, o)
@@ -182,7 +182,7 @@ def simular(bloque, p, modo, ref_manual=(0.0, 0.0), T=80.0, sy=1.0, semilla=0, r
         if kn[1] > 0:
             n, n0, n1 = m.ruido(n, x, C, kn, rng)
         if pert is not None:
-            e0, e1 = pert(t)
+            e0, e1 = pert(t, x)
             n0 += e0; n1 += e1
         u = (v[0], v[1])
         x = m.avanzar(x, u, va, vb, n0, n1, C, h, m.NSUB, nd)
@@ -203,9 +203,32 @@ def empujones(t, Jy=0.0238, dw=0.9):
     return 0.0, 0.0
 
 
-def costo(pol, p, sy, semilla, T=None, modo=1):
-    T = T or {1: 82.0, 2: 62.0, 3: 57.0}[modo]
-    S = simular(Bloque('dqn', pol, dict(rearme=0.0)), p, modo, (0.0, 0.0), T, sy, semilla=500 + semilla, pert=(lambda t: empujones(t, p['Jy0'])) if modo == 3 else None)
+def mano(t, x, p):
+    if 15.0 <= t < 15.5:
+        return 0.0, p['Jy0'] * 0.8 / 0.5
+    if 26.0 <= t < 32.0:
+        return 0.0, -0.3 * (x[2] - 35 * math.pi / 180) - 0.08 * x[3]
+    if 42.0 <= t < 42.3:
+        return p['Jp'] * 0.5 / 0.3, 0.0
+    if 50.0 <= t < 53.0:
+        return -0.3 * (x[0] + 10 * math.pi / 180) - 0.08 * x[1], 0.0
+    return 0.0, 0.0
+
+
+def pert_costo(modo, p):
+    if modo == 3:
+        return lambda t, x: empujones(t, p['Jy0'])
+    if modo == 4:
+        return lambda t, x: mano(t, x, p)
+    return None
+
+
+def costo(pol, p, sy, semilla, T=None, modo=1, signo=None):
+    T = T or {1: 82.0, 2: 62.0, 3: 57.0, 4: 65.0}[modo]
+    aj = dict(rearme=0.0) if modo != 4 else dict(rearme=0.0, signo_guinada=1.0)
+    if signo is not None:
+        aj['signo_guinada'] = float(signo); sy = 1.0
+    S = simular(Bloque('dqn', pol, aj), p, 3 if modo == 4 else modo, (0.0, 0.0), T, 1.0 if modo == 4 else sy, semilla=500 + semilla, pert=pert_costo(modo, p))
     R = S['R']; Ts = 0.05
     k = np.where(R[:, 7] == 2)[0]
     if not len(k):
@@ -453,7 +476,7 @@ def codigo_dqn(nombre, pol, a):
     nucleo = f'''{matriz('            A', pol['A'])}{matriz('            W1', pol['W1'])}{matriz('            b1', pol['b1'].reshape(-1, 1))}{matriz('            W2', pol['W2'])}{matriz('            b2', pol['b2'].reshape(-1, 1))}{matriz('            W3', pol['W3'])}{matriz('            b3', pol['b3'].reshape(-1, 1))}            ep = refp - theta;
             if primero == 0
                 zp = min(max(zp + ep*Ts, -3*zn), 3*zn);
-                zy = min(max(zy + ey*Ts, -3*zyn), 3*zyn);
+                zy = min(max(zy*fy + ey*Ts, -3*zyn), 3*zyn);
             end
             primero = 0;
             o = [ep/thn; wp/wn; refp/thn; ey/psn; wy/rn; u_ant(1)/Vmax; u_ant(2)/Vmax; zp/zn; zy/zyn];
@@ -463,7 +486,7 @@ def codigo_dqn(nombre, pol, a):
             [~, j] = max(q);
             u_ant = [min(max(u_ant(1) + A(j, 1), -Vsat), Vsat); min(max(u_ant(2) + A(j, 2), -Vsat), Vsat)];
 '''
-    cons = '\n'.join(f'{k} = {pol[k]:.17g};' for k in ('thn', 'wn', 'psn', 'rn', 'zn', 'zyn', 'Vmax')) + '\n'
+    cons = '\n'.join(f'{k} = {pol[k]:.17g};' for k in ('thn', 'wn', 'psn', 'rn', 'zn', 'zyn', 'Vmax')) + f"\nfy = {pol.get('fy', 1.0):.17g};\n"
     return encabezado(nombre, a) + cons + CUERPO_INICIO + nucleo + CUERPO_FIN
 
 
