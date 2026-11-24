@@ -150,14 +150,15 @@ NOMBRES = dict(Jp='Inercia de cabeceo [kg m²]', Ksp='Rigidez de cabeceo [N m/ra
                kp='Reacción del rotor trasero sobre el cabeceo [–]', ky='Reacción del rotor frontal sobre la guiñada [–]', cg='Coeficiente giroscópico [kg m²]',
                g0='Factor de empuje del rotor frontal [–]', g1='Factor de empuje del rotor trasero [–]', rinv='Empuje en reversa / empuje adelante [–]', rho='Densidad del aire relativa (altitud) [–]',
                Vd='Zona muerta [V]', retardo='Retardo [s]', Rm='Resistencia del motor [Ω]', Jeq='Inercia del rotor [kg m²]', kv='Fricción viscosa del rotor', kq='Arrastre de la hélice',
-               pruido='Probabilidad de ruido del encoder [–]', sigF='Fluctuación del empuje [–]')
+               pruido='Probabilidad de ruido del encoder [–]', sigF='Fluctuación del empuje [–]', rinv1='Empuje en reversa del rotor trasero [–]',
+               tope_sup='Tope superior del cabeceo [rad]', tope_inf='Tope inferior del cabeceo [rad]', ktope='Rigidez del tope [N m/rad]', ctope='Amortiguamiento del tope [N m s/rad]')
 
 
 def tablas_config(config=None):
     import json
     c = json.load(open(config or m.CONFIG, encoding='utf-8'))
     filas = []
-    for k in ('Jp', 'Ksp', 'Dp', 'tc', 'Dt', 'Jy0', 'Jc', 'Dy', 'tcy', 'kp', 'ky', 'cg', 'g0', 'g1', 'rinv', 'rho', 'Vd', 'retardo'):
+    for k in ('Jp', 'Ksp', 'Dp', 'tc', 'Dt', 'Jy0', 'Jc', 'Dy', 'tcy', 'kp', 'ky', 'cg', 'g0', 'g1', 'rinv', 'rinv1', 'ktope', 'ctope', 'rho', 'Vd', 'retardo'):
         det = c['detalle'].get(k, c['detalle'].get('rotor') if k in ('rinv', 'Vd') else {})
         filas.append([NOMBRES.get(k, k), f'`{k}`', f'{c["nominal"][k]:.4g}', det.get('fuente', 'Gemelo de 1 GDL (mediciones de otro Aero 2)'), det.get('certeza', 'media')])
     tabla_md('2gdl_parametros.md', ['Parámetro', 'Símbolo', 'Valor', 'Fuente', 'Certeza'], filas)

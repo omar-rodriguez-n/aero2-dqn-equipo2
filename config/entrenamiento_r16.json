@@ -1,6 +1,6 @@
 {
- "config": "/home/claude/trabajo/gemelo2_r12.json",
- "inicio": "/home/claude/aero2-dqn-equipo2/resultados/2gdl/agente_gemelo2_r8_s5.mat",
+ "config": "config/gemelo2_aero2_r12.json",
+ "inicio": "resultados/2gdl/agente_gemelo2_r8_s5.mat",
  "nombre": "gemelo2_r16",
  "eps0": 0.06,
  "lr": 0.0001,
