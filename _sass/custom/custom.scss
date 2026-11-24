@@ -47,3 +47,10 @@
 
 .estado-ok { color: #74f2a6; }
 .estado-pend { color: #ffd166; }
+
+mjx-container[display="true"] {
+  display: block;
+  overflow-x: auto;
+  overflow-y: hidden;
+  max-width: 100%;
+}

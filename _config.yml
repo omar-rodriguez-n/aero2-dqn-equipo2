@@ -1,4 +1,4 @@
-title: Aero 2 · DQN de cabeceo
+title: Aero 2 · DQN de 2 GDL
 description: Equipo 2 · Control Inteligente y Laboratorio · IBERO Otoño 2026
 theme: just-the-docs
 color_scheme: galaxia
@@ -60,6 +60,7 @@ kramdown:
 
 exclude:
   - matlab/
+  - config/
   - datos/
   - resultados/
   - simulink/
@@ -71,3 +72,7 @@ exclude:
   - README.md
   - LICENSE
   - .github/
+  - web/aero2_3d/armar_red.py
+  - web/aero2_3d/armar_red2.py
+  - web/aero2_3d/exportar_js.py
+  - web/aero2_3d/verificar.js

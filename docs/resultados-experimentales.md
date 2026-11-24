@@ -1,9 +1,10 @@
 ---
-title: Resultados experimentales
-nav_order: 7
+title: Resultados experimentales (1 GDL)
+nav_order: 10
+parent: "Etapa 1: cabeceo (1 GDL)"
 ---
 
-# Resultados en la planta real
+# Resultados en la planta real (etapa 1)
 {: .no_toc }
 
 1. TOC

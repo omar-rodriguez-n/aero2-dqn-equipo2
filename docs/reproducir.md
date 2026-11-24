@@ -124,5 +124,12 @@ Para verlo localmente: `bundle install` y `bundle exec jekyll serve`.
 | Entrenar en Python | `python python/aero2_2gdl.py entrenar 1 2` | `resultados/2gdl/agente_gemelo2_s*.mat` |
 | Exportar el código de los bloques | `python python/bloque_2gdl.py` | `aero2_dqn_2gdl.m`, `aero2_lqr_2gdl.m`, `aero2_manual_2gdl.m` y los datos de prueba |
 | Verificar el código de los bloques | En MATLAB: `probar_bloque_2gdl` y `verificar_gemelo2` | Tablas PASA / FALLA |
-| Resultados en el gemelo | `python python/evaluar_bloque_2gdl.py` y `python python/evaluar_2gdl.py todo` | Tablas `2gdl_*.md` y figuras `2gdl_*.png` |
-| Ver una corrida del Aero | En MATLAB: `ver_corrida_2gdl('EXP2_seguimiento_dqn_01.mat')` | Gráfica real contra gemelo y métricas |
+| Resultados en el gemelo (red final y LQR+I) | `python python/evaluar_final_2gdl.py` | Tablas `2gdl_final_*.md` y figuras `2gdl_final_*.png` |
+| Parámetros del gemelo para el sitio | `python -c "import evaluar_2gdl as e; e.tablas_config()"` (desde `python/`) | `2gdl_parametros.md`, `2gdl_dr.md` |
+| Tabla de verificación con Octave | `python python/tabla_verificacion_octave.py` | `2gdl_verificacion.md` |
+| Corridas reales de 2 GDL | `python python/analisis/figuras_lab_2gdl.py` | `2gdl_lab_corridas.md` y figuras `2gdl_lab_*.png` |
+| Comprobar que una corrida real usó la red | `python python/analisis/reproducir_corrida_lab.py datos/laboratorio/<archivo>.mat` | Diferencia entre los voltajes grabados y los que calcula el bloque |
+| Entrenar la ronda 17 (desde la raíz del repositorio) | `python python/aero2_2gdl.py entrenar config/entrenamiento_r17.json 22` | Red y las 8 candidatas en `resultados/2gdl/` |
+| Elegir entre candidatas | `python python/evaluar_mano_2gdl.py salida.json 0 <candidatas>` | Paros y tiempos de regreso en 12 plantas nuevas |
+| Correr en el Aero | Ver el [manual de usuario](manual) | `EXP2_*.mat` |
+| Ver una corrida del Aero | En MATLAB: `ver_corrida_2gdl('EXP2_r17_01.mat')` | Gráfica real contra gemelo y métricas |

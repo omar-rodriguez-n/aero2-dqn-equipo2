@@ -25,6 +25,19 @@ La asignación es una **propuesta** para ajustarse en la primera reunión. Cada 
 {: .importante }
 La rúbrica pide que **todos dominen el proyecto completo**. Por eso hay dos sesiones de transferencia (cada quien explica su parte a las otras dos personas) y un ensayo de defensa con preguntas cruzadas.
 
+## Cómo resultó
+
+El cronograma de abajo fue el plan del 5 de noviembre. Lo que pasó en realidad:
+
+| Fecha | Qué se hizo |
+| --- | --- |
+| 5 al 12 nov | Etapa 1: gemelo de 1 GDL, agentes, RE+I y primera prueba de la red en el Aero real (12 nov) |
+| 13 nov | Se decidió pasar a 2 GDL (cabeceo y guiñada); corrida de identificación como helicóptero |
+| 17 nov | Primeras corridas del DQN en 2 GDL; rondas de entrenamiento 8 a 17 y red final r17 |
+| 24 nov | Se encontraron los motores volteados; con el Aero bien armado, r17 sostuvo [0 0] en ±1° (modelo final `q_aero2_2dofVORPrueba2.slx`) |
+| 24 nov | Resultados finales en el gemelo, LQR+I resintonizado, manual de usuario y sitio al día |
+| Pendiente | Reidentificar con los motores bien, LQR+I en el Aero real, ensayo de defensa |
+
 ## Cronograma
 
 Supuesto: la presentación cae en la semana del 30 de noviembre (la fecha oficial está por definir). Las sesiones de laboratorio se acomodan al horario del CPB05.

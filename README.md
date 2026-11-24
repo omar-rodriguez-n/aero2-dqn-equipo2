@@ -1,8 +1,12 @@
-# Aero 2 · Control de cabeceo con Deep Q-Learning
+# Aero 2 · Cabeceo y guiñada con Deep Q-Learning
 
 Proyecto final de Control Inteligente y Laboratorio (IBERO, Otoño 2026) — Equipo 2: Omar, Valerie y Regina.
 
-Agente DQN que controla el ángulo de cabeceo del Quanser Aero 2 (1 GDL), entrenado sobre un modelo no lineal identificado en la planta real y transferido con QUARC. Se compara contra una retroalimentación de estados con acción integral diseñada por reubicación de autovalores.
+Un agente DQN controla a la vez el cabeceo y la guiñada del Quanser Aero 2 armado como helicóptero de 2 GDL. Se entrenó en un gemelo digital identificado con el Aero real y corre en QUARC dentro de un bloque *MATLAB Function*. En el Aero real, la red final (r17) sostiene [0° 0°] dentro de ±1° y aguanta empujones con la mano. Se compara contra un LQR con integrador.
+
+**Para correrlo en el laboratorio:** abre `simulink/laboratorio/q_aero2_2dofVORPrueba2.slx` y sigue el manual de usuario (`docs/manual.md`). Los resultados reales están en `docs/experimentos2.md`.
+
+La etapa 1 (solo cabeceo, 1 GDL) se describe abajo y en `docs/etapa1.md`.
 
 **Sitio del proyecto:** https://USUARIO.github.io/aero2-dqn-equipo2/ (reemplazar `USUARIO` aquí y en `_config.yml`)
 

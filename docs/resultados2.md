@@ -9,6 +9,11 @@ nav_order: 5
 1. TOC
 {:toc}
 
+Todas las corridas de esta página usan **el código exacto del bloque de Simulink** (`python/bloque_2gdl.py`, idéntico al bit con el `.m`): arranque de 1 s con los motores en 0, `signo_guinada = 1` como en el laboratorio, referencias en rampa, rearme automático, ruido en los encoders y en el empuje, y saturación de ±12 V. La planta es el gemelo nominal de `config/gemelo2_aero2.json`. Las tablas y figuras las genera `python/evaluar_final_2gdl.py`.
+
+{: .nota }
+Este gemelo se identificó con las corridas del 17 de noviembre, cuando los motores del Aero estaban volteados (ver [resultados en el Aero real](experimentos2)). Los números de esta página comparan la red y el LQR+I **en el gemelo**; lo que pasó en el Aero bien armado está en esa otra página.
+
 ## Controlador de comparación: LQR con integrador
 
 El enunciado pide comparar contra un controlador clásico. El de 2 GDL es un **LQR con acción integral en los dos ejes**, diseñado sobre el modelo lineal en pares
@@ -21,50 +26,56 @@ con estado $$[\theta - \theta_{ref},\ \dot\theta,\ \psi - \psi_{ref},\ \dot\psi,
 
 1. Se suma el par de gravedad de la referencia, $$K_{sp}\sin\theta_{ref}$$.
 2. Se invierte el empuje cuadrático del rotor frontal para obtener $$V_0$$, restando el par de reacción que mete el rotor trasero en el cabeceo.
-3. Se invierte el empuje del rotor trasero para obtener $$V_1$$, restando el par de reacción que el rotor frontal mete en la guiñada (desacoplo).
+3. Se invierte el empuje del rotor trasero para obtener $$V_1$$.
 
-Cerca de 0 V el empuje cuadrático tiene ganancia casi nula y su inversa ganancia infinita, así que por debajo de 8 V la inversión se reemplaza por una recta; sin eso el voltaje castañeteaba. La velocidad se filtra con una constante de tiempo de 0.4 s. Es un controlador clásico fuerte: usa el modelo para cancelar la gravedad, la no linealidad del empuje y el acoplamiento, que es justo lo que el agente tiene que aprender solo.
+Cerca de 0 V el empuje cuadrático tiene ganancia casi nula y su inversa ganancia infinita, así que por debajo de 10 V la inversión se reemplaza por una recta; sin eso el voltaje castañeteaba. La velocidad se filtra con una constante de tiempo de 0.25 s y las integrales se limitan a ±0.5 rad s.
 
-## Con el bloque que va al Aero
+**Resintonización con el gemelo identificado (24 nov).** Con los pesos anteriores, el LQR+I llegaba al paro de cabeceo en el modo 1 del gemelo nuevo. Se probaron 144 combinaciones de pesos, filtro y límite de las integrales con los dos modos del enunciado y la prueba con manos. Se eligió duplicar el peso de los dos ángulos: $$Q = \mathrm{diag}\big(2/(8°)^2,\ 0.05,\ 2/(8°)^2,\ 0.05,\ 5,\ 2\big)$$ y $$R = \mathrm{diag}(1/0.002^2,\ 1/0.002^2)$$. Es un controlador clásico fuerte: usa el modelo para cancelar la gravedad, la no linealidad del empuje y el acoplamiento, que es justo lo que el agente tiene que aprender solo.
 
-Estas corridas usan el código exacto del bloque de Simulink, con la detección del signo de la guiñada al inicio (franja amarilla), ruido en los encoders y en el empuje, y la saturación de ±12 V.
+## Prueba principal: sostener [0 0] con manos
 
-{% include tablas/2gdl_bloque.md %}
+Es la prueba que más se parece a la demostración: el Aero sostiene [0 0] mientras alguien lo empuja o lo detiene con la mano.
 
-![Modo 1](../assets/img/2gdl_bloque_modo1.png)
+| Tiempo | Qué hace la "mano" |
+| --- | --- |
+| 15 s | Empujón de guiñada: le da 0.8 rad/s en medio segundo |
+| 26 a 32 s | Sostiene la guiñada en +35° (resorte y amortiguador, como una mano) |
+| 42 s | Empujón de cabeceo: le da 0.5 rad/s en 0.3 s |
+| 50 a 53 s | Sostiene el cabeceo en −10° |
 
-![Modo 2](../assets/img/2gdl_bloque_modo2.png)
+El **regreso** es el tiempo desde que la mano suelta hasta que el error (promediado en 0.5 s) queda dentro de ±8° en guiñada o ±3° en cabeceo.
 
-### Plantas con lo que no se pudo medir
+{% include tablas/2gdl_final_mano.md %}
 
-Modo 1, cambiando una cosa a la vez respecto al gemelo calibrado, y 20 plantas sorteadas con el encoder de guiñada al azar en uno u otro sentido:
+![Sostener con manos](../assets/img/2gdl_final_mano.png)
 
-{% include tablas/2gdl_bloque_variantes.md %}
+El DQN regresa el cabeceo en 3.7 a 4.1 s y el LQR+I en 5.6 a 6 s: la red aprendió a usar los ±12 V completos en cuanto ve que el cabeceo se va, mientras que el LQR+I no puede ser más agresivo sin castañetear. En la guiñada los dos tardan unos 4 s (el límite físico con ±12 V es de 3 a 3.5 s para 35°). Quieto, el LQR+I deja la guiñada casi en 0 gracias a su integrador sin fuga, pero el cabeceo a 1°; la red deja los dos a 0.4°–0.5°.
 
-## Comparación con los escenarios de simulación
+## Modos 1 y 2 del enunciado
 
-{: .nota }
-El LQR+I tiene un compromiso que no se pudo resolver: con ganancias altas sigue bien la guiñada pero los voltajes castañetean de tope a tope (±8 V) porque el modelo lineal ignora el retardo de los rotores y el golpe de su par de reacción; con ganancias bajas (las de abajo) los voltajes son suaves pero la fricción de la guiñada lo deja 2° a 4° lejos de la referencia. El DQN aprendió a dar el empujón que vence la fricción y luego bajar el voltaje.
+{% include tablas/2gdl_final_bloque.md %}
 
+![Modo 1](../assets/img/2gdl_final_modo1.png)
 
-{% include tablas/2gdl_metricas.md %}
+![Modo 2](../assets/img/2gdl_final_modo2.png)
 
-![Escalones en los dos ejes](../assets/img/2gdl_seguimiento.png)
-
-![Escalones pequeños](../assets/img/2gdl_suave.png)
-
-![Perturbaciones](../assets/img/2gdl_perturbacion.png)
+{: .importante }
+La red r17 se entrenó para **sostener [0 0] y aguantar perturbaciones**, que es lo que el equipo eligió como objetivo de la demostración. En los cambios grandes de referencia (modo 1) el cabeceo oscila más que con el LQR+I y la guiñada se queda hasta 7° lejos de la referencia; con las perturbaciones de voltaje (modo 2), el LQR+I es claramente mejor. Una red entrenada para seguir referencias grandes daría otro resultado en estos dos modos.
 
 ## Robustez ±2 %
 
-Se varían ±2 % las inercias, la rigidez, los amortiguamientos y los empujes de los dos rotores ($$J_p, K_{sp}, D_p, J_{y0}, D_y, g_0, g_1$$): uno a la vez hacia arriba y hacia abajo (14 casos) y 40 combinaciones al azar. El IAE combinado es $$\mathrm{IAE}_\theta + \tfrac13\mathrm{IAE}_\psi$$.
+Se varían ±2 % las inercias, la rigidez, los amortiguamientos y los empujes de los dos rotores ($$J_p, K_{sp}, D_p, J_{y0}, D_y, g_0, g_1$$): uno a la vez hacia arriba y hacia abajo (14 casos) y 40 combinaciones al azar. En cada caso se corren el modo 1 (cambio del IAE combinado $$\mathrm{IAE}_\theta + \tfrac13\mathrm{IAE}_\psi$$) y la prueba con manos (cambio de la suma de los cuatro regresos).
 
-{% include tablas/2gdl_robustez.md %}
+{% include tablas/2gdl_final_robustez.md %}
 
-![Robustez](../assets/img/2gdl_robustez.png)
+![Robustez](../assets/img/2gdl_final_robustez.png)
+
+Ninguno de los dos pierde el control en los 54 casos. El DQN es más sensible: su IAE cambia hasta 13 % y la suma de regresos hasta 5.5 s, mientras que el LQR+I cambia menos de 2 %. Es lo que se espera de una política aprendida, que es una función discontinua (un $$\arg\max$$ sobre 49 acciones): un cambio pequeño en la planta hace que la red tome otra acción en algún instante y la trayectoria se separa. Aun así, con las variaciones del enunciado la red sigue regresando a [0 0] sin paros.
 
 ## Plantas que ninguno vio
 
-30 plantas sorteadas del rango de aleatorización (más anchas que ±2 %), escenario de validación:
+30 plantas sorteadas del rango de aleatorización (más anchas que ±2 %; ver [gemelo](gemelo2#aleatorización-de-dominio)), con la prueba de manos. Cada celda es mediana / percentil 90 del regreso:
 
-{% include tablas/2gdl_plantas.md %}
+{% include tablas/2gdl_final_plantas.md %}
+
+La red no tuvo paros en las 30 plantas; el LQR+I llegó al paro en 6, porque su modelo lineal se aleja de la planta cuando cambian la fricción y el acoplamiento (en esas plantas el rearme lo volvió a encender). En la mediana, el LQR+I regresa la guiñada más rápido (4.6 s contra 6.3 s después del empujón) y la red regresa más rápido el cabeceo (5.4 s contra 7.5 s). Las medianas cuentan todas las plantas.
