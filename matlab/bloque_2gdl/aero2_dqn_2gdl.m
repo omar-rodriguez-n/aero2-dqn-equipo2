@@ -1,5 +1,5 @@
 function [V, registro] = aero2_dqn_2gdl(cuentas_cab, cuentas_gui, modo, ref_manual, t)
-signo_guinada = 0;
+signo_guinada = 1;
 Vsat = 12;
 paro_cabeceo_grados = 40;
 paro_guinada_grados = 250;

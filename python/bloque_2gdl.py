@@ -5,7 +5,7 @@ import aero2_2gdl as m
 
 SALIDA = os.path.join(m.RAIZ, 'matlab', 'bloque_2gdl')
 D = 180 / math.pi
-AJUSTES = dict(signo_guinada=0.0, Vsat=12.0, paro_cabeceo_grados=40.0, paro_guinada_grados=250.0, Ts=0.05, espera=1.0, rampa=1.0, Vdet=12.0,
+AJUSTES = dict(signo_guinada=1.0, Vsat=12.0, paro_cabeceo_grados=40.0, paro_guinada_grados=250.0, Ts=0.05, espera=1.0, rampa=1.0, Vdet=12.0,
                umbral_grados=8.0, tdet=4.0, dpert=2.5, refp_max=20.0, kpd=25.0, kdd=8.0, V0det=8.0,
                rearme=1.0, rearme_cab=10.0, rearme_vcab=20.0, rearme_gui=200.0, rearme_vgui=30.0, rearme_t=1.5, rearme_max=20.0, vref_cab=15.0, vref_gui=20.0)
 SEC_P = [0.0, 10.0, 10.0, -10.0, -10.0, 15.0, 15.0, 0.0, 0.0]
@@ -610,9 +610,9 @@ def bloques(pol, lqr, ajustes=None):
     return dict(dqn=Bloque('dqn', pol, ajustes), lqr=Bloque('lqr', lqr, ajustes))
 
 
-CASOS = [('aero2_dqn_2gdl', 'dqn', 1, (0.0, 0.0), 82.0, -1.0), ('aero2_dqn_2gdl', 'dqn', 2, (0.0, 0.0), 62.0, 1.0),
+CASOS = [('aero2_dqn_2gdl', 'dqn', 1, (0.0, 0.0), 82.0, 1.0), ('aero2_dqn_2gdl', 'dqn', 2, (0.0, 0.0), 62.0, 1.0),
          ('aero2_dqn_2gdl', 'dqn', 3, (6.0, -30.0), 40.0, 1.0), ('aero2_lqr_2gdl', 'lqr', 1, (0.0, 0.0), 82.0, 1.0),
-         ('aero2_lqr_2gdl', 'lqr', 2, (0.0, 0.0), 62.0, -1.0)]
+         ('aero2_lqr_2gdl', 'lqr', 2, (0.0, 0.0), 62.0, 1.0)]
 
 
 def cuentas_rearme(N=200):
@@ -660,8 +660,8 @@ def exportar(agente=None, config=None):
 def verificacion(pnom, pol, lqr):
     p = dict(pnom, pruido=0.0, sigF=0.0)
     datos = {}
-    casos = [('aero2_dqn_2gdl', 'dqn', 1, (0.0, 0.0), 82.0, 1.0), ('aero2_dqn_2gdl', 'dqn', 1, (0.0, 0.0), 82.0, -1.0), ('aero2_dqn_2gdl', 'dqn', 2, (0.0, 0.0), 62.0, 1.0),
-             ('aero2_lqr_2gdl', 'lqr', 1, (0.0, 0.0), 82.0, -1.0)]
+    casos = [('aero2_dqn_2gdl', 'dqn', 1, (0.0, 0.0), 82.0, 1.0), ('aero2_dqn_2gdl', 'dqn', 3, (0.0, 0.0), 65.0, 1.0), ('aero2_dqn_2gdl', 'dqn', 2, (0.0, 0.0), 62.0, 1.0),
+             ('aero2_lqr_2gdl', 'lqr', 1, (0.0, 0.0), 82.0, 1.0)]
     for i, (nombre, tipo, modo, rm, T, sy) in enumerate(casos):
         b = bloques(pol, lqr)[tipo]
         S = simular(b, p, modo, rm, T, sy, ruido=False)
