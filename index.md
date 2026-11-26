@@ -33,18 +33,17 @@ El proyecto se hizo en dos etapas. La [etapa 1](docs/etapa1) resolvió el cabece
 ## Flujo del proyecto
 
 ```mermaid
-flowchart LR
-    A[Aero 2 real<br/>corridas de identificación] --> B[Gemelo de 2 GDL<br/>Python y MATLAB]
-    B --> C[MDP de 2 ejes<br/>9 entradas, 49 acciones]
-    C --> D[DQN doble<br/>manos, empujones<br/>y aleatorización]
-    D --> E[8 mejores redes<br/>elegida en plantas nuevas]
-    E --> F[Bloque DQN 2 GDL<br/>MATLAB Function]
+flowchart TB
+    A[Aero 2 real: corridas de identificación] --> B[Gemelo de 2 GDL en Python y MATLAB]
+    B --> C[MDP de 2 ejes: 9 entradas, 49 acciones]
+    C --> D[DQN doble con manos, empujones y aleatorización]
+    D --> E[8 mejores redes; se elige en plantas nuevas]
+    E --> F[Bloque DQN 2 GDL en MATLAB Function]
     B -.-> G[LQR+I 2 GDL]
-    G --> F2[Bloque LQR+I 2 GDL]
-    F --> H[QUARC<br/>Aero 2 real]
-    F2 -.-> H
-    H -->|corridas EXP2| I[Brecha<br/>simulación-realidad]
-    I -.->|motores volteados,<br/>reidentificar| A
+    F --> H[QUARC: Aero 2 real]
+    G -.-> H
+    H -->|corridas EXP2| I[Brecha simulación-realidad]
+    I -.->|motores volteados: reidentificar| A
 ```
 
 ## Estado
