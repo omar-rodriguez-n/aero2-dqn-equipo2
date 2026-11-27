@@ -8,7 +8,7 @@ Un agente DQN controla a la vez el cabeceo y la guiñada del Quanser Aero 2 arma
 
 La etapa 1 (solo cabeceo, 1 GDL) se describe abajo y en `docs/etapa1.md`.
 
-**Sitio del proyecto:** https://omar-rodriguez-n.github.io/aero2-dqn-equipo2/ (reemplazar `omar-rodriguez-n` aquí y en `_config.yml`)
+**Sitio del proyecto:** https://omar-rodriguez-n.github.io/aero2-dqn-equipo2/
 
 ## Inicio rápido
 

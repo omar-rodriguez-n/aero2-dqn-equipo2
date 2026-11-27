@@ -108,10 +108,7 @@ Con el gemelo digital (no necesita MATLAB ni el laboratorio):
 
 ## Sitio web
 
-1. Crear el repositorio en GitHub y subir esta carpeta.
-2. Reemplazar `USUARIO` en `_config.yml` por la cuenta u organización real.
-3. En *Settings → Pages*, elegir **GitHub Actions** como fuente.
-4. Cada *push* a `main` vuelve a publicar el sitio.
+El sitio está en https://omar-rodriguez-n.github.io/aero2-dqn-equipo2/ y se publica con GitHub Actions (*Settings → Pages → GitHub Actions*): cada *push* a `main` lo vuelve a compilar y publicar. Si el repositorio cambia de cuenta, hay que cambiar `omar-rodriguez-n` en `_config.yml` y en el README.
 
 Para verlo localmente: `bundle install` y `bundle exec jekyll serve`.
 
