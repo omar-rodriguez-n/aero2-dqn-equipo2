@@ -10,17 +10,17 @@ nav_order: 6
 {:toc}
 
 {: .nota }
-Para correrlo paso a paso, sin entrar en detalles, está el [manual de usuario](manual). El modelo final del laboratorio se describe en [resultados en el Aero real](experimentos2#modelo-de-simulink-final).
+Para correrlo paso a paso,  está el [manual de usuario](manual). El modelo final del laboratorio se describe en [resultados en el Aero real](experimentos2#modelo-de-simulink-final).
 
 ## Qué es
 
-`matlab/bloque_2gdl/crear_bloque_2gdl.m` arma `bloque_2gdl.slx` con tres bloques que tienen **las mismas 4 entradas y 2 salidas**, así que se cambia uno por otro sin recablear:
+`matlab/bloque_2gdl/crear_bloque_2gdl.m` arma `bloque_2gdl.slx` con tres bloques que tienen las mismas 4 entradas y 2 salidas, así que se cambia uno por otro sin recablear:
 
 | Bloque | Qué hace |
 | --- | --- |
-| **Aero2 DQN 2GDL** | La red r17 entrenada en el gemelo. Decide los dos voltajes cada 50 ms |
-| **Aero2 LQR+I 2GDL** | El controlador clásico de comparación, con la misma lógica de arranque, escenarios, paro y rearme |
-| **Aero2 voltaje manual** | Manda los voltajes que escribes en `ref_manual` (máximo 10 V). Sirve para revisar el armado y para identificar |
+| Aero2 DQN 2GDL | La red r17 entrenada en el gemelo. Decide los dos voltajes cada 50 ms |
+| Aero2 LQR+I 2GDL | El controlador clásico de comparación, con la misma lógica de arranque, escenarios, paro y rearme |
+| Aero2 voltaje manual | Manda los voltajes que escribes en `ref_manual` (máximo 10 V). Sirve para revisar el armado y para identificar |
 
 Adentro de cada uno hay un *MATLAB Function* con los números escritos (pesos de la red o ganancias del LQR) y un reloj. El modelo de Quanser corre a 2 ms y el bloque decide cada 50 ms. Los archivos `aero2_dqn_2gdl.m`, `aero2_lqr_2gdl.m` y `aero2_manual_2gdl.m` los genera `python/bloque_2gdl.py`; el de la red es idéntico, carácter por carácter, al que está dentro de `simulink/laboratorio/q_aero2_2dofVORPrueba2.slx`.
 
@@ -28,8 +28,8 @@ Adentro de cada uno hay un *MATLAB Function* con los números escritos (pesos de
 
 | Puerto | Qué es | Conexión |
 | --- | --- | --- |
-| `cuentas_cab` | Cuentas crudas del encoder de cabeceo | Puerto marcado **2** del *HIL Read Encoder Timebase*, antes de la ganancia a radianes |
-| `cuentas_gui` | Cuentas crudas del encoder de guiñada | Puerto marcado **3**, antes de la ganancia |
+| `cuentas_cab` | Cuentas crudas del encoder de cabeceo | Puerto marcado 2 del *HIL Read Encoder Timebase*, antes de la ganancia a radianes |
+| `cuentas_gui` | Cuentas crudas del encoder de guiñada | Puerto marcado 3, antes de la ganancia |
 | `modo` | 0 apagado, 1 cambios de referencia, 2 perturbaciones, 3 referencias manuales | *Constant* (en el modelo final, 3), o un *Manual Switch* entre 3 y 0; se puede cambiar mientras corre |
 | `ref_manual` | [cabeceo guiñada] en grados, solo en modo 3 (cabeceo limitado a ±20°) | *Constant* `[0 0]`; se puede cambiar mientras corre |
 | `V0_V1` | Voltajes de los dos rotores | *Demux* de 2 → *HIL Write Analog* canales 0 y 1 |
@@ -54,17 +54,10 @@ flowchart LR
 
 **Paro.** Si el cabeceo pasa de 40° (paro 1) o la guiñada de 250° desde el arranque (paro 2), los motores se apagan.
 
-**Rearme automático.** Durante un paro 1 o 2, si el Aero se queda **1.5 s seguidos** con $$\lvert\theta\rvert < 10°$$, $$\lvert\dot\theta\rvert < 20°/s$$, $$\lvert\psi\rvert < 200°$$ y $$\lvert\dot\psi\rvert < 30°/s$$, el control vuelve a entrar solo, con las integrales en 0 y la referencia en rampa desde donde está. Se rearma hasta 20 veces por corrida. El paro 3 (la guiñada no se mueve en la detección) no se rearma.
+**Rearme automático.** Durante un paro 1 o 2, si el Aero se queda 1.5 s seguidos con $$\lvert\theta\rvert < 10°$$, $$\lvert\dot\theta\rvert < 20°/s$$, $$\lvert\psi\rvert < 200°$$ y $$\lvert\dot\psi\rvert < 30°/s$$, el control vuelve a entrar solo, con las integrales en 0 y la referencia en rampa desde donde está. Se rearma hasta 20 veces por corrida. El paro 3 (la guiñada no se mueve en la detección) no se rearma.
 
-**Interruptor.** `modo = 0` apaga los motores y borra cualquier paro; al regresar a 3, el control entra de inmediato con las integrales en 0. Se puede hacer con un *Manual Switch* entre dos *Constant* (3 y 0) o cambiando el valor del *Constant* mientras corre.
+Interruptor. `modo = 0` apaga los motores y borra cualquier paro; al regresar a 3, el control entra de inmediato con las integrales en 0. Se puede hacer con un *Manual Switch* entre dos *Constant* (3 y 0) o cambiando el valor del *Constant* mientras corre.
 
-**Escenarios.**
-
-| Modo | Referencias | Para qué |
-| --- | --- | --- |
-| 1 | Cada 8 s: cabeceo `[0 10 10 -10 -10 15 15 0 0]`°, guiñada `[0 0 40 40 -40 -40 0 0 0]`° (72 s) | Cambios de referencia en los dos ejes |
-| 2 | Cabeceo 10°, guiñada 20°; +2.5 V extra en V0 de 20 a 23 s y en V1 de 40 a 43 s | Perturbaciones repetibles |
-| 3 | Las de `ref_manual` | Mantenerse donde se le diga; con `[0 0]` es la demostración |
 
 ## Verificación
 
