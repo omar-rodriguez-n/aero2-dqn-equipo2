@@ -63,8 +63,4 @@ El modelo final es [`q_aero2_2dofVORPrueba2.slx`](https://github.com/omar-rodrig
 | Gemelo, entrenamiento y evaluación | [`python/`](https://github.com/omar-rodriguez-n/aero2-dqn-equipo2/tree/main/python) |
 | Parámetros del gemelo y del entrenamiento | [`config/`](https://github.com/omar-rodriguez-n/aero2-dqn-equipo2/tree/main/config) |
 
-## Historial del trabajo
-
-- Todos los cambios, con fecha y autor: [commits del repositorio](https://github.com/omar-rodriguez-n/aero2-dqn-equipo2/commits/main).
-- Qué hizo cada quien y cuándo: [bitácora](bitacora).
 - El Aero simulado con la red, en el navegador: [vista 3D en vivo]({{ '/web/aero2_3d/' | relative_url }}).
