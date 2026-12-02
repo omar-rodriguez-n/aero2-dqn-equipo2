@@ -49,17 +49,3 @@ Con DQN, el desempeño sale de tres decisiones:
 - La discretización de las acciones: con incrementos de 7 niveles por motor la red logra voltajes finos con solo 49 acciones, pero eso mismo la hace sensible a cambios pequeños de la planta.
 - La aleatorización de dominio: entrenar con muchas plantas le dio robustez ante cambios grandes (cero paros en 30 plantas nuevas) sin rediseñar nada, a cambio de un error quieto un poco mayor.
 
-## Qué falta
-
-- Volver a identificar el gemelo con los motores bien armados.
-- Quitar el residuo de guiñada después de un empujón, con antiwindup en el bloque o reentrenando con el gemelo nuevo.
-- Correr el LQR+I en el Aero real para tener la comparación también en la planta.
-
-## Relación con los objetivos del curso
-
-- Trabajo en equipo: roles con responsable y revisor en el [plan](plan) y registro en la [bitácora](bitacora).
-- Modelo no lineal identificado y validado con corridas del Aero ([modelo](gemelo2)).
-- MDP justificado: estado con integrales, acciones incrementales y recompensa ([agente](agente2)).
-- Entrenamiento en simulación y transferencia a la planta real ([resultados reales](experimentos2)).
-- Análisis crítico frente a un controlador clásico ([resultados en simulación](resultados2)).
-- Comunicación: este sitio y el [manual de usuario](manual).
