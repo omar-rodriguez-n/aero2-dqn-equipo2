@@ -16,12 +16,12 @@ La red final es la **r17** (`resultados/2gdl/agente_gemelo2.mat`, ronda 17, semi
 
 | Decisión | Elección | Por qué |
 | --- | --- | --- |
-| Número de agentes | **Uno** que decide los dos voltajes | Los ejes están acoplados: el voltaje que sostiene el cabeceo tuerce la guiñada. Un solo agente ve los dos errores y aprende la compensación; dos agentes separados se estorban |
-| Acciones | Incrementos de voltaje por rotor, 7 niveles cada uno: −2, −0.6, −0.15, 0, +0.15, +0.6, +2 V. Juntos son **7 × 7 = 49 acciones** | Como en 1 GDL: los incrementos dan voltajes finos con pocas acciones y evitan saltos. Los pasos grandes llevan rápido a la zona de trabajo y los chicos ajustan |
-| Saturación | **±12 V** por rotor | Con 3 V la guiñada no se movió. Con 12 V sobra para vencer su fricción, y el rotor frontal alcanza a compensar el golpe que el trasero le da al cabeceo |
+| Número de agentes | Uno que decide los dos voltajes | Los ejes están acoplados: el voltaje que sostiene el cabeceo tuerce la guiñada. Un solo agente ve los dos errores y aprende la compensación; dos agentes separados se estorban |
+| Acciones | Incrementos de voltaje por rotor, 7 niveles cada uno: −2, −0.6, −0.15, 0, +0.15, +0.6, +2 V. Juntos son 7 × 7 = 49 acciones | Como en 1 GDL: los incrementos dan voltajes finos con pocas acciones y evitan saltos. Los pasos grandes llevan rápido a la zona de trabajo y los chicos ajustan |
+| Saturación | ±12 V por rotor | Con 3 V la guiñada no se movió. Con 12 V sobra para vencer su fricción, y el rotor frontal alcanza a compensar el golpe que el trasero le da al cabeceo |
 | Periodo | 50 ms (20 Hz) | Igual que en 1 GDL y que el bloque de Simulink |
 | Error de guiñada | Envuelto a (−180°, 180°] | La guiñada gira sin tope; el agente toma el camino corto y no hay discontinuidad cuando da la vuelta |
-| Objetivo de la red final | **Sostener [0 0] y aguantar perturbaciones** con la mano | Es la demostración que eligió el equipo: que regrese rápido, sin brusquedad, en los dos ejes a la vez |
+| Objetivo de la red final | Sostener [0 0] y aguantar perturbaciones con la mano | Es la demostración que eligió el equipo: que regrese rápido, sin brusquedad, en los dos ejes a la vez |
 
 ## Estado (9 entradas)
 
@@ -32,7 +32,7 @@ $$
 - $$e_\theta = \theta_{ref} - \theta$$ y $$e_\psi = \mathrm{envolver}(\psi_{ref} - \psi)$$.
 - $$\theta_{ref}$$ entra porque el voltaje que sostiene el cabeceo depende del ángulo (gravedad). La guiñada no tiene gravedad, así que $$\psi_{ref}$$ no hace falta.
 - $$z_\theta$$ y $$z_\psi$$ son las integrales del error, saturadas en ±3 veces su escala.
-- **Fuga en la integral de guiñada.** En la red final, $$z_{\psi,k} = 0.9875\,z_{\psi,k-1} + e_{\psi,k}T_s$$: una constante de tiempo de 4 s. Sin fuga, cuando alguien sostenía la guiñada la integral se llenaba y al soltarla la red se pasaba de largo.
+- Fuga en la integral de guiñada. En la red final, $$z_{\psi,k} = 0.9875\,z_{\psi,k-1} + e_{\psi,k}T_s$$: una constante de tiempo de 4 s. Sin fuga, cuando alguien sostenía la guiñada la integral se llenaba y al soltarla la red se pasaba de largo.
 - Los voltajes anteriores entran porque las acciones son incrementos y porque el par de reacción de un rotor depende de su voltaje.
 
 ## Recompensa
@@ -44,7 +44,7 @@ $$
 Es la forma que funcionó en 1 GDL, repartida entre los dos ejes: campanas para la precisión, un término lineal que empuja a acercarse desde lejos, uno que pide amortiguar y uno que castiga los cambios bruscos de voltaje. La red final agrega dos cosas:
 
 - Una campana ancha de guiñada (20°), porque la de 4° casi no da señal cuando una mano dejó la guiñada a 30° de la referencia.
-- Una **recompensa por avanzar**, basada en potencial, que no cambia cuál es la mejor política pero premia cada paso que acerca el Aero a la referencia:
+- Una recompensa por avanzar, basada en potencial, que no cambia cuál es la mejor política pero premia cada paso que acerca el Aero a la referencia:
 
 $$
 r^{prog}_k = 10\,\frac{\lvert e_{\theta,k-1}\rvert - \gamma\lvert e_{\theta,k}\rvert}{30°} + 20\,\frac{\lvert e_{\psi,k-1}\rvert - \gamma\lvert e_{\psi,k}\rvert}{60°}
@@ -78,7 +78,7 @@ Las referencias de los escalones cambian en rampa, como en el bloque (15°/s en 
 | γ | 0.99 |
 | Memoria | 200 000 transiciones, lotes de 64 |
 | Ronda 17 | Parte de la red de la ronda 16; 1500 episodios; ε de 0.06 a 0.03; Adam de 10⁻⁴ a 3×10⁻⁵ |
-| Validación | Cada 25 episodios se corre **el bloque completo** con `signo_guinada = 1` desde el reposo, como en el laboratorio, en 8 casos: la prueba con manos, el modo 1 y el modo 2. Se guardan las 8 redes con menor costo |
+| Validación | Cada 25 episodios se corre el bloque completo con `signo_guinada = 1` desde el reposo, como en el laboratorio, en 8 casos: la prueba con manos, el modo 1 y el modo 2. Se guardan las 8 redes con menor costo |
 | Selección | Las 8 candidatas se prueban en 12 plantas que el entrenamiento no usó (`python/evaluar_mano_2gdl.py`): paros, tiempos de regreso tras empujones y tras soltar, error quieto y los modos 1 y 2. La elegida fue la del episodio 325 |
 
 {% include tablas/2gdl_final_agente.md %}
@@ -100,4 +100,4 @@ Cada ronda parte de la red anterior y cambia pocas cosas a la vez. Los registros
 | Rondas 11 a 13 | Plantas sorteadas imposibles (inercias negativas, pares de reacción que se alimentan solos) hacían que el entrenamiento explotara | Se descartan las plantas imposibles |
 | Rondas 14 y 15 | En el gemelo regresaban rápido, pero oscilaban al arrancar desde el reposo con el signo fijo, como en el laboratorio | Toda la validación y la selección se hacen con `signo_guinada = 1` desde el reposo |
 | Ronda 16 | La guiñada se pasaba al soltarla y tardaba en arrancar hacia la referencia | Fuga de 4 s en la integral de guiñada, recompensa por avanzar y más episodios de sostener [0 0] |
-| Ronda 17 | La aleatorización ancha volvía tímida a la red, y el cabeceo atravesaba el cuerpo con empujones fuertes | Guiñada identificada con tramos limpios, rangos más angostos y topes mecánicos de ±50° en el gemelo: **red final** |
+| Ronda 17 | La aleatorización ancha volvía tímida a la red, y el cabeceo atravesaba el cuerpo con empujones fuertes | Guiñada identificada con tramos limpios, rangos más angostos y topes mecánicos de ±50° en el gemelo: red final |
