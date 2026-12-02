@@ -18,7 +18,9 @@ Qué se hizo, quién y dónde está la evidencia en el repositorio.
 | 24 nov | Equipo | Se encuentran los motores volteados; con el Aero bien armado la r17 mantiene [0 0] y aguanta un empujón | `datos/laboratorio/lab_24nov_*.mat`, `simulink/laboratorio/q_aero2_2dofVORPrueba2.slx` |
 | 24 nov | Omar | LQR+I resintonizado, resultados finales en simulación y manual de usuario | `python/evaluar_final_2gdl.py` |
 | 27 nov | Omar | Repositorio en GitHub y sitio publicado | GitHub Pages |
+| 2 dic | Regina | Revisión del sitio: menos negritas y texto, roles y nombres completos | commits del 2 dic en GitHub |
 | 2 dic | Omar | Sitio más corto y directo, con los comentarios del equipo | commit del 2 dic |
+| 2 dic | Equipo | Video de la prueba de paro y rearme en el laboratorio | `assets/video/aero2_lab.mp4` |
 
 ## Notas de laboratorio
 

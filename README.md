@@ -1,6 +1,6 @@
 # Aero 2 · Cabeceo y guiñada con Deep Q-Learning
 
-Proyecto final de Control Inteligente y Laboratorio (IBERO, Otoño 2026) — Equipo 2: Omar, Valerie y Regina.
+Proyecto final de Control Inteligente y Laboratorio (IBERO, Otoño 2026) — Equipo 2: Omar Rodriguez, Valerie Santos y Regina Cándano.
 
 Una red DQN controla a la vez el cabeceo y la guiñada del Quanser Aero 2 armado como helicóptero. Se entrenó en un gemelo digital identificado con el Aero real y corre en QUARC dentro de un bloque *MATLAB Function*. En el Aero real mantiene [0° 0°] dentro de ±1° y aguanta empujones. Se compara contra un LQR con integrador.
 

@@ -16,11 +16,11 @@ Cada parte tiene una persona responsable y otra que la revisa, para que al menos
 | Rol | Responsable | Revisa |
 | --- | --- | --- |
 | Diseño y entrenamiento del agente | Omar | Valerie |
-| Modelado e identificación del Aero | Valerie | Regina |
-| Implementación en el Aero (QUARC, seguridad) y controlador clásico | Regina | Omar |
+| Modelado e identificación del Aero | Regina | Valerie |
+| Implementación en el Aero (QUARC, seguridad) y controlador clásico | Valerie | Omar |
 | Análisis de robustez ±2 % | Valerie | Omar |
 | Repositorio y sitio | Omar | Regina |
-| Documentación | Todos | Quien revisa cada parte |
+| Documentación | Todos | Todos |
 
 ## Cronograma
 

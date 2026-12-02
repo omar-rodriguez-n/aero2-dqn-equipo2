@@ -7,7 +7,7 @@ nav_order: 1
 # Control de cabeceo y guiñada del Aero 2 con Deep Q-Learning
 {: .fs-8 }
 
-Equipo 2 · Omar · Valerie · Regina — Control Inteligente y Laboratorio, IBERO Otoño 2026
+Equipo 2 · Omar Rodriguez · Valerie Santos · Regina Cándano — Control Inteligente y Laboratorio, IBERO Otoño 2026
 {: .fs-5 .fw-300 }
 
 [Manual de usuario](docs/manual){: .btn .btn-primary .mr-2 } [Resultados en el Aero real](docs/experimentos2){: .btn .mr-2 } [Vista 3D en vivo]({{ '/web/aero2_3d/' | relative_url }}){: .btn .mr-2 } [Repositorio]({{ site.repo_url }}){: .btn }
