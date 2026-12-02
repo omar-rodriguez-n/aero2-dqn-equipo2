@@ -9,14 +9,12 @@ nav_order: 5
 1. TOC
 {:toc}
 
-Todas las corridas de esta página usan **el código exacto del bloque de Simulink** (`python/bloque_2gdl.py`, idéntico al bit con el `.m`): arranque de 1 s con los motores en 0, `signo_guinada = 1` como en el laboratorio, referencias en rampa, rearme automático, ruido en los encoders y en el empuje, y saturación de ±12 V. La planta es el gemelo nominal de `config/gemelo2_aero2.json`. Las tablas y figuras las genera `python/evaluar_final_2gdl.py`.
+Todas las corridas de esta página usan el código exacto del bloque de Simulink (`python/bloque_2gdl.py`, idéntico al bit con el `.m`): arranque de 1 s con los motores en 0, `signo_guinada = 1` como en el laboratorio, referencias en rampa, rearme automático, ruido en los encoders y en el empuje, y saturación de ±12 V. La planta es el gemelo nominal de `config/gemelo2_aero2.json`. Las tablas y figuras las genera `python/evaluar_final_2gdl.py`.
 
-{: .nota }
-Este gemelo se identificó con las corridas del 17 de noviembre, cuando los motores del Aero estaban volteados (ver [resultados en el Aero real](experimentos2)). Los números de esta página comparan la red y el LQR+I **en el gemelo**; lo que pasó en el Aero bien armado está en esa otra página.
 
 ## Controlador de comparación: LQR con integrador
 
-El enunciado pide comparar contra un controlador clásico. El de 2 GDL es un **LQR con acción integral en los dos ejes**, diseñado sobre el modelo lineal en pares
+El enunciado pide comparar contra un controlador clásico. El de 2 GDL es un LQR con acción integral en los dos ejes, diseñado sobre el modelo lineal en pares
 
 $$
 J_p\ddot\theta + D_p\dot\theta + K_{sp}\theta = \tau_p, \qquad J_{y}\ddot\psi + D_y\dot\psi = \tau_y
@@ -43,7 +41,7 @@ Es la prueba que más se parece a la demostración: el Aero sostiene [0 0] mient
 | 42 s | Empujón de cabeceo: le da 0.5 rad/s en 0.3 s |
 | 50 a 53 s | Sostiene el cabeceo en −10° |
 
-El **regreso** es el tiempo desde que la mano suelta hasta que el error (promediado en 0.5 s) queda dentro de ±8° en guiñada o ±3° en cabeceo.
+El regreso es el tiempo desde que la mano suelta hasta que el error (promediado en 0.5 s) queda dentro de ±8° en guiñada o ±3° en cabeceo.
 
 {% include tablas/2gdl_final_mano.md %}
 
@@ -60,7 +58,7 @@ El DQN regresa el cabeceo en 3.7 a 4.1 s y el LQR+I en 5.6 a 6 s: la red aprendi
 ![Modo 2](../assets/img/2gdl_final_modo2.png)
 
 {: .importante }
-La red r17 se entrenó para **sostener [0 0] y aguantar perturbaciones**, que es lo que el equipo eligió como objetivo de la demostración. En los cambios grandes de referencia (modo 1) el cabeceo oscila más que con el LQR+I y la guiñada se queda hasta 7° lejos de la referencia; con las perturbaciones de voltaje (modo 2), el LQR+I es claramente mejor. Una red entrenada para seguir referencias grandes daría otro resultado en estos dos modos.
+La red r17 se entrenó para sostener [0 0] y aguantar perturbaciones, que es lo que el equipo eligió como objetivo de la demostración. En los cambios grandes de referencia (modo 1) el cabeceo oscila más que con el LQR+I y la guiñada se queda hasta 7° lejos de la referencia; con las perturbaciones de voltaje (modo 2), el LQR+I es claramente mejor. Una red entrenada para seguir referencias grandes daría otro resultado en estos dos modos.
 
 ## Robustez ±2 %
 
@@ -72,10 +70,3 @@ Se varían ±2 % las inercias, la rigidez, los amortiguamientos y los empujes de
 
 Ninguno de los dos pierde el control en los 54 casos. El DQN es más sensible: su IAE cambia hasta 13 % y la suma de regresos hasta 5.5 s, mientras que el LQR+I cambia menos de 2 %. Es lo que se espera de una política aprendida, que es una función discontinua (un $$\arg\max$$ sobre 49 acciones): un cambio pequeño en la planta hace que la red tome otra acción en algún instante y la trayectoria se separa. Aun así, con las variaciones del enunciado la red sigue regresando a [0 0] sin paros.
 
-## Plantas que ninguno vio
-
-30 plantas sorteadas del rango de aleatorización (más anchas que ±2 %; ver [gemelo](gemelo2#aleatorización-de-dominio)), con la prueba de manos. Cada celda es mediana / percentil 90 del regreso:
-
-{% include tablas/2gdl_final_plantas.md %}
-
-La red no tuvo paros en las 30 plantas; el LQR+I llegó al paro en 6, porque su modelo lineal se aleja de la planta cuando cambian la fricción y el acoplamiento (en esas plantas el rearme lo volvió a encender). En la mediana, el LQR+I regresa la guiñada más rápido (4.6 s contra 6.3 s después del empujón) y la red regresa más rápido el cabeceo (5.4 s contra 7.5 s). Las medianas cuentan todas las plantas.
