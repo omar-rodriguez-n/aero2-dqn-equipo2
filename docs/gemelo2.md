@@ -108,8 +108,3 @@ La primera calibración mezclaba tramos en que la guiñada se movía sola con tr
 
 El error quedó en 2.6° en ventanas de 1 s. Con este gemelo, un LQR+I agresivo a ±12 V tarda de 3 a 3.5 s en regresar 35° de guiñada y unos 2 s en regresar el cabeceo después de un empujón: son los límites físicos contra los que se compara la red (`python/analisis/benchmark_ident.py`).
 
-## Mismo código en Python, MATLAB y el bloque
-
-`matlab/gemelo2/` tiene el gemelo en MATLAB y `simular_2gdl('red_dqn_2gdl', 'seguimiento')` lo corre con el mismo archivo que va dentro del bloque de Simulink. `verificar_gemelo2` compara contra Python:
-
-{% include tablas/2gdl_verificacion.md %}
