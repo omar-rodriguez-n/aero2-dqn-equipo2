@@ -7,7 +7,7 @@ nav_order: 1
 # Control de cabeceo y guiñada del Aero 2 con Deep Q-Learning
 {: .fs-8 }
 
-Equipo 2 · Omar · Valerie · Regina — Control Inteligente y Laboratorio, IBERO Otoño 2026
+Equipo 2 · Omar Rodriguez · Valerie Santos · Regina Cándano — Control Inteligente y Laboratorio, IBERO Otoño 2026
 {: .fs-5 .fw-300 }
 
 [Manual de usuario](docs/manual){: .btn .btn-primary .mr-2 } [Resultados en el Aero real](docs/experimentos2){: .btn .mr-2 } [Vista 3D en vivo]({{ '/web/aero2_3d/' | relative_url }}){: .btn .mr-2 } [Repositorio]({{ site.repo_url }}){: .btn }
@@ -16,10 +16,10 @@ Equipo 2 · Omar · Valerie · Regina — Control Inteligente y Laboratorio, IBE
 
 ## Objetivo
 
-Diseñar, entrenar e implementar **un agente DQN (Deep Q-Network)** que controle a la vez el **cabeceo** $$\theta$$ y la **guiñada** $$\psi$$ del Quanser Aero 2 en configuración de **helicóptero de 2 GDL** (rotor frontal horizontal, rotor trasero vertical), primero en un gemelo digital y después en la planta real, evaluando su desempeño ante perturbaciones y variaciones paramétricas y comparándolo con un controlador clásico (LQR con integrador).
+Diseñar, entrenar e implementar un agente DQN (Deep Q-Network) que controle a la vez el cabeceo $$\theta$$ y la guiñada $$\psi$$ del Quanser Aero 2 en configuración de helicóptero de 2 GDL (rotor frontal (0) horizontal, rotor trasero(1) vertical), primero en un gemelo digital y después en la planta real, evaluando su desempeño ante perturbaciones y variaciones paramétricas y comparándolo con un controlador clásico (LQR con integrador).
 
 {: .importante }
-**Resultado.** En el Aero real bien armado, la red final **r17** sostiene cabeceo y guiñada en [0° 0°] dentro de **±1°**, sin paros. Después de un empujón de −11° y −10° en los dos ejes a la vez, el cabeceo cruza 0 en unos 2 s y queda en ±1° en unos 4 s; la guiñada regresa hasta quedar a 3°–4° de 0. Ver [resultados en el Aero real](docs/experimentos2).
+Resultado. En el Aero real bien armado, la red final r17 sostiene cabeceo y guiñada en [0° 0°] dentro de ±1°, sin paros. Después de un empujón de −11° y −10° en los dos ejes a la vez, el cabeceo cruza 0 en unos 2 s y queda en ±1° en unos 4 s; la guiñada regresa hasta quedar a 3°–4° de 0. Ver [resultados en el Aero real](docs/experimentos2).
 
 El proyecto se hizo en dos etapas. La [etapa 1](docs/etapa1) resolvió el cabeceo con la guiñada bloqueada y probó la red en el Aero real. La etapa 2 extiende el agente a los dos ejes acoplados, que es el reto de 2 GDL del enunciado.
 
@@ -45,19 +45,6 @@ flowchart TB
     H -->|corridas EXP2| I[Brecha simulación-realidad]
     I -.->|motores volteados: reidentificar| A
 ```
-
-## Estado
-
-| Entregable del enunciado | Dónde | Estado |
-| --- | --- | --- |
-| Modelo o gemelo validado | [Gemelo de 2 GDL](docs/gemelo2) | <span class="estado-ok">gemelo identificado</span> · <span class="estado-pend">volver a identificar con los motores bien armados</span> |
-| MDP, red y entrenamiento | [MDP y agente](docs/agente2) | <span class="estado-ok">red final r17</span> |
-| Resultados en simulación contra controlador clásico | [Resultados de 2 GDL](docs/resultados2) | <span class="estado-ok">listos en el gemelo</span> |
-| Robustez ±2 % | [Resultados de 2 GDL](docs/resultados2#robustez-2-) | <span class="estado-ok">lista</span> |
-| Resultados experimentales | [Resultados en el Aero real](docs/experimentos2) | <span class="estado-ok">DQN probado en el Aero en 2 GDL</span> · <span class="estado-pend">LQR+I en el Aero real</span> |
-| Conclusiones | [Conclusiones](docs/conclusiones) | <span class="estado-ok">listas</span> |
-| Manual de usuario | [Manual](docs/manual) | <span class="estado-ok">listo</span> |
-| Plan de trabajo, roles y cronograma | [Plan](docs/plan) | <span class="estado-ok">listo</span> |
 
 ## Planta y especificaciones de trabajo
 
