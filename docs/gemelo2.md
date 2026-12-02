@@ -75,8 +75,3 @@ En cada episodio de entrenamiento la planta cambia dentro de estos rangos, para 
 
 {% include tablas/2gdl_dr.md %}
 
-## Validación del código
-
-El gemelo y el código del bloque de Simulink existen en Python y en MATLAB. Corrimos los dos con las mismas entradas y dan lo mismo, hasta el error de redondeo:
-
-{% include tablas/2gdl_verificacion.md %}
