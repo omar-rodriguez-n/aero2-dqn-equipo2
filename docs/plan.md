@@ -11,8 +11,6 @@ nav_order: 3
 
 ## Roles
 
-Cada parte tiene una persona responsable y otra que la revisa, para que al menos dos la conozcan y en la defensa cualquiera pueda responder.
-
 | Rol | Responsable | Revisa |
 | --- | --- | --- |
 | Diseño y entrenamiento del agente | Omar | Valerie |
@@ -41,18 +39,3 @@ Cada parte tiene una persona responsable y otra que la revisa, para que al menos
 | 17 nov | Primeras pruebas del DQN en 2 GDL | Cabeceo quieto en ±1.5°, guiñada atorada tras sostenerla (motores volteados, sin saberlo) |
 | 24 nov | Prueba de la red final | Con los motores bien armados: [0 0] dentro de ±1° y aguanta empujones |
 
-## Reglas del repositorio
-
-- Cada integrante hace commits desde su propia cuenta; el historial es evidencia del trabajo en equipo.
-- Mensajes de commit en español: `Agrega corrida del 24 nov`.
-- Los datos del laboratorio se suben el mismo día de la sesión.
-- Las tablas y figuras del sitio las generan los scripts; no se editan a mano.
-
-## Riesgos
-
-| Riesgo | Cómo lo cubrimos |
-| --- | --- |
-| El gemelo no se parece al Aero real | Identificación con corridas del Aero y aleatorización de dominio |
-| Poco tiempo de laboratorio | Un solo bloque de Simulink para todo y pruebas en simulación antes de cada sesión |
-| La red no transfiere | Se prueba en el gemelo con el código exacto del bloque; el LQR+I queda de respaldo |
-| Daño al equipo | ±12 V, paro automático y Stop siempre a la mano |
