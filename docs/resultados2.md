@@ -62,10 +62,3 @@ Variamos ±2 % las inercias, la rigidez, los amortiguamientos y los empujes ($$J
 
 Ninguno de los dos pierde el control en los 54 casos. La red es más sensible: su IAE cambia hasta 13 % y sus tiempos de regreso hasta 5.5 s, contra menos de 2 % del LQR+I. Una red que elige entre 49 acciones cambia de decisión con cambios pequeños de la planta, y la trayectoria se separa, aunque siga regresando a [0 0].
 
-## Plantas que ninguno vio
-
-30 plantas sorteadas de los rangos de aleatorización, más distintas que ±2 %, con la prueba de manos. Cada celda es mediana / percentil 90 del regreso:
-
-{% include tablas/2gdl_final_plantas.md %}
-
-La red no tuvo paros; el LQR+I sí, en 6 plantas, porque su modelo lineal se aleja de la planta cuando cambian la fricción y el acoplamiento.
