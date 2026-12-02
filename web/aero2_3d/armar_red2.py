@@ -1,5 +1,7 @@
 import sys, json, re, numpy as np
-sys.path.insert(0, '/home/claude/aero2-dqn-equipo2/python')
+import os
+RAIZ = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+sys.path.insert(0, os.path.join(RAIZ, 'python'))
 import aero2_2gdl as m, bloque_2gdl as bq
 
 config, salida = sys.argv[1], sys.argv[2]

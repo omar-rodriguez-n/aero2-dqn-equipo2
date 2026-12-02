@@ -29,4 +29,4 @@
 | Tope superior del cabeceo [rad] | `tope_sup` | 0.8727 | 0.83 a 0.92 |
 | Tope inferior del cabeceo [rad] | `tope_inf` | -0.8727 | -0.92 a -0.83 |
 
-<small>Generada automaticamente el 2026-11-24 14:41</small>
+<small>Generada automaticamente el 2026-12-02 13:38</small>

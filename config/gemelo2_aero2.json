@@ -45,79 +45,79 @@
  },
  "detalle": {
   "Jp": {
-   "fuente": "Manual del Aero 2 (CAD): 2.32e-2 kg m2",
+   "fuente": "Manual del Aero 2 (CAD)",
    "certeza": "alta"
   },
   "Ksp": {
-   "fuente": "Recalibrado con las Corridas del 17 nov (EXP2_ident_guinada_01 y EXP2_manual_dqn_01; con los motores volteados, ver resultados experimentales); el 13 nov habia dado 0.0074, igual que Quanser para el helicoptero",
+   "fuente": "Corridas del Aero, 17 nov",
    "certeza": "media"
   },
   "Dp": {
-   "fuente": "Recalibrado con las Corridas del 17 nov (EXP2_ident_guinada_01 y EXP2_manual_dqn_01; con los motores volteados, ver resultados experimentales)",
+   "fuente": "Corridas del Aero, 17 nov",
    "certeza": "media"
   },
   "Dt": {
-   "fuente": "Manual del Aero 2: 0.168 m",
+   "fuente": "Manual del Aero 2",
    "certeza": "alta"
   },
   "Jy0": {
-   "fuente": "Manual del Aero 2 (CAD): 2.38e-2 kg m2",
+   "fuente": "Manual del Aero 2 (CAD)",
    "certeza": "alta"
   },
   "Jc": {
-   "fuente": "Masa de los dos conjuntos de rotor a 0.168 m del pivote (~0.43 kg cada uno): la inercia de guinada baja como Jy0 - Jc sin^2(theta)",
+   "fuente": "Masa de los rotores a 0.168 m del pivote",
    "certeza": "media"
   },
   "Dy": {
-   "fuente": "Identificado el 17 nov solo con tramos en que la guinada se mueve sin manos (EXP2_dqn_final_01 y EXP2_manual_dqn_01), con Jy0 fija; los motores estaban volteados: 0.015 a 0.024",
+   "fuente": "Tramos limpios de guiñada, 17 nov",
    "certeza": "media-baja"
   },
   "tcy": {
-   "fuente": "Identificado el 17 nov solo con tramos en que la guinada se mueve sin manos (EXP2_dqn_final_01 y EXP2_manual_dqn_01), con Jy0 fija; los motores estaban volteados: 0.0017 a 0.0039",
+   "fuente": "Tramos limpios de guiñada, 17 nov",
    "certeza": "media-baja"
   },
   "kp": {
-   "fuente": "Recalibrado con las Corridas del 17 nov (EXP2_ident_guinada_01 y EXP2_manual_dqn_01; con los motores volteados, ver resultados experimentales)",
+   "fuente": "Corridas del Aero, 17 nov",
    "certeza": "media"
   },
   "ky": {
-   "fuente": "Identificado el 17 nov solo con tramos en que la guinada se mueve sin manos (EXP2_dqn_final_01 y EXP2_manual_dqn_01), con Jy0 fija; los motores estaban volteados: -0.12 a 0 (casi sin efecto del rotor frontal sobre la guinada)",
+   "fuente": "Tramos limpios de guiñada, 17 nov",
    "certeza": "baja"
   },
   "cg": {
-   "fuente": "Efecto giroscopico Jeq*omega del rotor frontal; el signo depende del sentido de giro de la helice",
+   "fuente": "Física del rotor (giróscopo)",
    "certeza": "baja"
   },
   "g0": {
-   "fuente": "Recalibrado con las Corridas del 17 nov (EXP2_ident_guinada_01 y EXP2_manual_dqn_01; con los motores volteados, ver resultados experimentales)",
+   "fuente": "Corridas del Aero, 17 nov",
    "certeza": "media"
   },
   "g1": {
-   "fuente": "Identificado el 17 nov solo con tramos en que la guinada se mueve sin manos (EXP2_dqn_final_01 y EXP2_manual_dqn_01), con Jy0 fija; los motores estaban volteados: 0.64 a 0.72",
+   "fuente": "Tramos limpios de guiñada, 17 nov",
    "certeza": "media-baja"
   },
   "rotor": {
-   "fuente": "Rm, kt, km, Jeq, kv, kq, kf, rinv, Vd ajustados con mediciones de otro Aero 2 real (Politecnico di Milano) y Vd con nuestro Aero",
+   "fuente": "Mediciones de otro Aero 2 real (Politecnico di Milano)",
    "certeza": "alta"
   },
   "tc": {
-   "fuente": "Recalibrado con las Corridas del 17 nov (EXP2_ident_guinada_01 y EXP2_manual_dqn_01; con los motores volteados, ver resultados experimentales)",
+   "fuente": "Corridas del Aero, 17 nov",
    "certeza": "media"
   },
   "th0": {
-   "fuente": "Ajustado con la corrida del 13 nov en nuestro Aero como helicoptero (datos/laboratorio/lab_13nov_ident2dof.mat)",
+   "fuente": "Corrida del Aero, 13 nov",
    "certeza": "media"
   },
   "rinv1": {
-   "fuente": "Identificado el 17 nov solo con tramos en que la guinada se mueve sin manos (EXP2_dqn_final_01 y EXP2_manual_dqn_01), con Jy0 fija; los motores estaban volteados",
+   "fuente": "Tramos limpios de guiñada, 17 nov",
    "certeza": "media-baja"
   },
   "ktope": {
-   "fuente": "Topes mecanicos del cabeceo en +-50 grados, ajustados a los rebotes reales en +49.5, +52.5 y -50 grados (restitucion ~0.3)",
+   "fuente": "Rebotes reales en los topes",
    "certeza": "media"
   },
   "ctope": {
-   "fuente": "Topes mecanicos del cabeceo en +-50 grados, ajustados a los rebotes reales en +49.5, +52.5 y -50 grados (restitucion ~0.3)",
+   "fuente": "Rebotes reales en los topes",
    "certeza": "media"
   }
  },

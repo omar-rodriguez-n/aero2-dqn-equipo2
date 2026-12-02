@@ -1,8 +1,8 @@
 import sys, os, json, math, numpy as np
-sys.path.insert(0, '/home/claude/aero2-dqn-equipo2/python')
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import aero2_2gdl as m, bloque_2gdl as bq
 d = m.preparar(None)
-pn = m.cargar_config(os.environ.get('GEMELO', '/home/claude/trabajo/gemelo2_r12.json'))[0]
+pn = m.cargar_config(os.environ.get('GEMELO', os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'config', 'gemelo2_aero2.json')))[0]
 VS = float(os.environ.get('VSAT', '12'))
 COLA = None if os.environ.get('GEMELO') else ([1.3, 3.5], 1.1)
 semilla = int(sys.argv[2]); salida = sys.argv[1]

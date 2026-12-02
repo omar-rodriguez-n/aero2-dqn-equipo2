@@ -2,10 +2,12 @@ import sys, math, json, numpy as np
 from scipy.io import loadmat
 from scipy.signal import savgol_filter
 from scipy.optimize import least_squares
-sys.path.insert(0, '/home/claude/aero2-dqn-equipo2/python')
+import os
+RAIZ = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+sys.path.insert(0, os.path.join(RAIZ, 'python'))
 import aero2_2gdl as m
 
-base = m.cargar_config('/home/claude/trabajo/gemelo2_r12.json')[0]
+base = m.cargar_config(os.path.join(RAIZ, 'config', 'gemelo2_aero2_r12.json'))[0]
 base['retardo'] = 0.0
 base['Jy0'] = 0.0238
 h = 0.01
@@ -29,8 +31,8 @@ def rotores(D, p):
 
 
 L = 100
-DATOS = [cargar('/home/claude/datos_lab/EXP2_dqn_final_01.mat', [(13.8, 22.0), (23.4, 28.0), (53.2, 58.6), (64.0, 67.5)]),
-         cargar('/home/claude/datos_lab/EXP2_manual_dqn_01.mat', [(12.6, 36.4)])]
+DATOS = [cargar(os.path.join(RAIZ, 'datos', 'laboratorio', 'lab_17nov_EXP2_dqn_final_01.mat'), [(13.8, 22.0), (23.4, 28.0), (53.2, 58.6), (64.0, 67.5)]),
+         cargar(os.path.join(RAIZ, 'datos', 'laboratorio', 'lab_17nov_EXP2_manual_dqn_01.mat'), [(12.6, 36.4)])]
 VENT = []
 for D in DATOS:
     v = []
@@ -72,4 +74,4 @@ if __name__ == '__main__':
         rms = float(np.sqrt(np.mean(s.fun ** 2)))
         print(nombre, 'RMS', round(rms, 3), {k: round(float(v), 5) for k, v in zip(NOM, s.x)}, flush=True)
         sal[nombre] = dict(rms=rms, **dict(zip(NOM, s.x.tolist())))
-    json.dump(sal, open('/home/claude/trabajo/ident/guinada3.json', 'w'), indent=1)
+    json.dump(sal, open(os.path.join(RAIZ, 'resultados', '2gdl', 'ajuste_guinada.json'), 'w'), indent=1)

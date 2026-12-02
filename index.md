@@ -14,59 +14,44 @@ Equipo 2 · Omar · Valerie · Regina — Control Inteligente y Laboratorio, IBE
 
 ---
 
-## Objetivo
+## Qué hicimos
 
-Diseñar, entrenar e implementar **un agente DQN (Deep Q-Network)** que controle a la vez el **cabeceo** $$\theta$$ y la **guiñada** $$\psi$$ del Quanser Aero 2 en configuración de **helicóptero de 2 GDL** (rotor frontal horizontal, rotor trasero vertical), primero en un gemelo digital y después en la planta real, evaluando su desempeño ante perturbaciones y variaciones paramétricas y comparándolo con un controlador clásico (LQR con integrador).
+Entrenamos una red DQN que mueve los dos motores del Quanser Aero 2, armado como helicóptero, para mantener el cabeceo θ y la guiñada ψ en su referencia aunque alguien lo empuje o lo detenga con la mano. La red aprendió en un gemelo digital del Aero y después corrió en el Aero real con QUARC, sin reentrenarla. La comparamos con un LQR con integrador.
 
 {: .importante }
-**Resultado.** En el Aero real bien armado, la red final **r17** sostiene cabeceo y guiñada en [0° 0°] dentro de **±1°**, sin paros. Después de un empujón de −11° y −10° en los dos ejes a la vez, el cabeceo cruza 0 en unos 2 s y queda en ±1° en unos 4 s; la guiñada regresa hasta quedar a 3°–4° de 0. Ver [resultados en el Aero real](docs/experimentos2).
+Lo probamos en el Aero real el 24 de noviembre, con los motores bien armados, y funcionó: sin tocarlo, la red mantuvo cabeceo y guiñada dentro de ±1° de [0° 0°] en las dos corridas, sin ningún paro. Después de un empujón de −11° en cabeceo y −10° en guiñada, el cabeceo regresó a ±1° en unos 4 s; la guiñada se quedó a 3°–4° de 0.
 
-El proyecto se hizo en dos etapas. La [etapa 1](docs/etapa1) resolvió el cabeceo con la guiñada bloqueada y probó la red en el Aero real. La etapa 2 extiende el agente a los dos ejes acoplados, que es el reto de 2 GDL del enunciado.
+![Corrida en el Aero real con empujón](assets/img/2gdl_lab_empujon.png)
 
-<div class="tarjetas">
-  <div class="tarjeta"><strong>1 · Gemelo de 2 GDL</strong>Rotores con empuje cuadrático, pares de reacción cruzados, fuerza centrífuga, giróscopo, fricción, topes del cabeceo y encoders. Guiñada identificada con tramos limpios del Aero.</div>
-  <div class="tarjeta"><strong>2 · Agente</strong>Un DQN de 9 entradas y 49 acciones (incrementos de voltaje de cada rotor), entrenado con empujones, manos que lo sostienen y aleatorización de dominio.</div>
-  <div class="tarjeta"><strong>3 · Comparación</strong>LQR con integrador, compensación de gravedad, inversión del empuje y desacoplo del par de reacción, resintonizado con el gemelo final.</div>
-  <div class="tarjeta"><strong>4 · Planta real</strong>Un bloque MATLAB Function con la red escrita, paro, rearme automático e interruptor, idéntico al bit con la versión de Python.</div>
-</div>
+## Qué pide el enunciado y dónde está
 
-## Flujo del proyecto
+| Entregable | Página |
+| --- | --- |
+| Modelo no lineal identificado y validado | [Modelo y gemelo digital](docs/gemelo2) |
+| MDP, red y entrenamiento | [Agente DQN](docs/agente2) |
+| Resultados en simulación contra un controlador clásico | [Resultados en simulación](docs/resultados2) |
+| Robustez ±2 % | [Resultados en simulación](docs/resultados2#robustez-2-) |
+| Resultados en la planta real | [Resultados en el Aero real](docs/experimentos2) |
+| Conclusiones | [Conclusiones](docs/conclusiones) |
+| Plan de trabajo, roles y cronograma | [Plan de trabajo](docs/plan) |
 
-```mermaid
-flowchart TB
-    A[Aero 2 real: corridas de identificación] --> B[Gemelo de 2 GDL en Python y MATLAB]
-    B --> C[MDP de 2 ejes: 9 entradas, 49 acciones]
-    C --> D[DQN doble con manos, empujones y aleatorización]
-    D --> E[8 mejores redes; se elige en plantas nuevas]
-    E --> F[Bloque DQN 2 GDL en MATLAB Function]
-    B -.-> G[LQR+I 2 GDL]
-    F --> H[QUARC: Aero 2 real]
-    G -.-> H
-    H -->|corridas EXP2| I[Brecha simulación-realidad]
-    I -.->|motores volteados: reidentificar| A
-```
-
-## Estado
-
-| Entregable del enunciado | Dónde | Estado |
-| --- | --- | --- |
-| Modelo o gemelo validado | [Gemelo de 2 GDL](docs/gemelo2) | <span class="estado-ok">gemelo identificado</span> · <span class="estado-pend">volver a identificar con los motores bien armados</span> |
-| MDP, red y entrenamiento | [MDP y agente](docs/agente2) | <span class="estado-ok">red final r17</span> |
-| Resultados en simulación contra controlador clásico | [Resultados de 2 GDL](docs/resultados2) | <span class="estado-ok">listos en el gemelo</span> |
-| Robustez ±2 % | [Resultados de 2 GDL](docs/resultados2#robustez-2-) | <span class="estado-ok">lista</span> |
-| Resultados experimentales | [Resultados en el Aero real](docs/experimentos2) | <span class="estado-ok">DQN probado en el Aero en 2 GDL</span> · <span class="estado-pend">LQR+I en el Aero real</span> |
-| Conclusiones | [Conclusiones](docs/conclusiones) | <span class="estado-ok">listas</span> |
-| Manual de usuario | [Manual](docs/manual) | <span class="estado-ok">listo</span> |
-| Plan de trabajo, roles y cronograma | [Plan](docs/plan) | <span class="estado-ok">listo</span> |
-
-## Planta y especificaciones de trabajo
+## La planta y el control
 
 | Concepto | Valor |
 | --- | --- |
-| Configuración | Aero 2, helicóptero de 2 GDL: rotor frontal horizontal (canal 0), trasero vertical (canal 1) |
-| Referencias | Demostración: sostener [0° 0°]. El bloque también genera las del enunciado (modo 1: cambios de referencia; modo 2: perturbaciones) o mantiene las que se le den (modo 3, cabeceo hasta ±20°) |
-| Periodo del agente $$T_s$$ | 0.05 s (20 Hz); QUARC corre a 2 ms |
-| Saturación | ±12 V por rotor (el fabricante permite ±24 V y recomienda ±18 V). Con 3 V la guiñada no vence su fricción |
-| Paro automático | $$\lvert\theta\rvert > 40°$$ o $$\lvert\psi\rvert > 250°$$ desde el arranque |
-| Rearme automático | 1.5 s con $$\lvert\theta\rvert < 10°$$, $$\lvert\dot\theta\rvert < 20°/s$$, $$\lvert\psi\rvert < 200°$$, $$\lvert\dot\psi\rvert < 30°/s$$; hasta 20 veces. El modo 0 apaga los motores y borra el paro |
-| Encoders | Cabeceo 2880 cuentas por vuelta (0.125°), guiñada 4096 (0.088°); la guiñada gira sin tope |
+| Configuración | Helicóptero de 2 GDL: el rotor frontal (canal 0) mueve el cabeceo y el trasero (canal 1) la guiñada |
+| Periodo del agente | 50 ms; QUARC corre a 2 ms |
+| Voltaje | ±12 V por motor |
+| Seguridad | Paro si θ pasa de 40° o ψ de 250°; el control vuelve a entrar solo tras 1.5 s quieto cerca de 0 |
+| Encoders | 0.125° por cuenta en cabeceo y 0.088° en guiñada |
+
+## Archivos
+
+| Qué | Dónde |
+| --- | --- |
+| Modelo de Simulink que usamos en el laboratorio | `simulink/laboratorio/q_aero2_2dofVORPrueba2.slx` |
+| Código del bloque (red y LQR+I) | `matlab/bloque_2gdl/` |
+| Pesos de la red final | `resultados/2gdl/agente_gemelo2.mat` |
+| Gemelo y entrenamiento | `python/aero2_2gdl.py`, `config/` |
+| Corridas del laboratorio | `datos/laboratorio/` |
+| Cómo reproducir cada tabla y figura | `README.md` del repositorio |
