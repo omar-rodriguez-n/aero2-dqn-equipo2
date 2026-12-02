@@ -11,6 +11,16 @@ Todo lo que respalda los resultados está en el repositorio. Esta página lo jun
 1. TOC
 {:toc}
 
+## Video en el laboratorio
+
+Empujamos el Aero hasta pasar el límite de seguridad: el control se apaga y, cuando el Aero vuelve a quedar cerca de 0, el control entra de nuevo.
+
+<video controls playsinline preload="metadata" poster="{{ '/assets/video/aero2_lab_poster.jpg' | relative_url }}" style="display:block; max-width:100%; max-height:75vh; margin:0 auto;">
+  <source src="{{ '/assets/video/aero2_lab.mp4' | relative_url }}" type="video/mp4">
+</video>
+
+Si no se reproduce, [descárgalo aquí]({{ '/assets/video/aero2_lab.mp4' | relative_url }}).
+
 ## Pruebas en el Aero real
 
 Las dos corridas del 24 de noviembre con los motores bien armados. A la izquierda, la red sostiene [0 0] y aguanta un empujón a los 36 s; a la derecha, solo sostiene [0 0] durante 36 s.

@@ -34,6 +34,7 @@ Lo probamos en el Aero real el 24 de noviembre, con los motores bien armados, y 
 | Resultados en la planta real | [Resultados en el Aero real](docs/experimentos2) |
 | Conclusiones | [Conclusiones](docs/conclusiones) |
 | Plan de trabajo, roles y cronograma | [Plan de trabajo](docs/plan) |
+| Evidencias: video, datos, modelo y pesos | [Evidencias](docs/evidencias) |
 
 ## La planta y el control
 

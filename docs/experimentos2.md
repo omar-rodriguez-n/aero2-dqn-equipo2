@@ -27,7 +27,7 @@ flowchart LR
 
 - Arranque: los encoders empiezan en 0, el bloque espera 1 s con los motores apagados y luego entra la red.
 - Paro: si el cabeceo pasa de 40° o la guiñada de 250°, apaga los motores.
-- Rearme: si después de un paro el Aero queda 1.5 s quieto cerca de 0, el control vuelve a entrar solo.
+- Rearme: si después de un paro el Aero queda 1.5 s quieto cerca de 0, el control vuelve a entrar solo. Se ve en el [video](evidencias#video-en-el-laboratorio).
 - Interruptor: el modo 0 apaga los motores y borra el paro; el modo 3 los vuelve a encender.
 
 El código del bloque es idéntico al que probamos en simulación. Lo comprobamos con las corridas reales: al pasar las cuentas grabadas por la versión de Python del bloque, los voltajes salen iguales a los que se mandaron al Aero. Los pasos para correrlo están en el [manual de usuario](manual).
