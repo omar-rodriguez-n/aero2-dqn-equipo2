@@ -50,9 +50,9 @@ Lo probamos en el Aero real el 24 de noviembre, con los motores bien armados, y 
 
 | Qué | Dónde |
 | --- | --- |
-| Modelo de Simulink que usamos en el laboratorio | ([`simulink/laboratorio/q_aero2_2dofVORPrueba2.slx`](simulink/laboratorio/q_aero2_2dofVORPrueba2.slx`)) |
-| Código del bloque (red y LQR+I) | ([`matlab/bloque_2gdl/`](`matlab/bloque_2gdl/`)) |
-| Pesos de la red final | ([`resultados/2gdl/agente_gemelo2.mat`](`resultados/2gdl/agente_gemelo2.mat`)) |
-| Gemelo y entrenamiento | ([`python/aero2_2gdl.py`, `config/`](`python/aero2_2gdl.py`, `config/`)) |
-| Corridas del laboratorio | ([`datos/laboratorio/`](`datos/laboratorio/`)) |
-| Cómo reproducir cada tabla y figura | ([`README.md`](`README.md`)) del repositorio |
+| Modelo de Simulink que usamos en el laboratorio | `simulink/laboratorio/q_aero2_2dofVORPrueba2.slx` |
+| Código del bloque (red y LQR+I) | `matlab/bloque_2gdl/` |
+| Pesos de la red final | `resultados/2gdl/agente_gemelo2.mat` |
+| Gemelo y entrenamiento | `python/aero2_2gdl.py`, `config/` |
+| Corridas del laboratorio | `datos/laboratorio/` |
+| Cómo reproducir cada tabla y figura | `README.md` del repositorio |
